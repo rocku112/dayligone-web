@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-shop="zaomou">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>早謀遠算 · 台灣退休規劃試算 | Dayligone Studio</title>
+<meta name="description" content="整合勞保年金、勞退新制、勞基法舊制與投資複利，依生命表與現行法令估算退休月領，算出缺口與每月該再投資多少。免費、免帳號，所有計算在你的瀏覽器裡進行。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="早謀遠算 · 台灣退休規劃試算">
+<meta property="og:description" content="退休金不夠不是命，是沒算清楚。勞保、勞退、投資一次算清楚，免費免帳號。">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://dayligone.com/tools/zaomou/">
+<meta property="og:image" content="https://dayligone.com/tools/zaomou/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="早謀遠算：勞保、勞退、投資，一次算清楚">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#dc7a55">
+<link rel="canonical" href="https://dayligone.com/tools/zaomou/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/landing.css">
+<link rel="preload" href="../../street/sign.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../street/kit.css?v=121d444a">
+<link rel="stylesheet" href="../../street/zaomou.css?v=3f224681">
+<link rel="stylesheet" href="../../street/clip.css?v=8428bc4e">
+<script>/* 先套用使用者指定的主題，避免載入時閃一下 */try{var t=JSON.parse(localStorage.getItem('zaomou_ui')||'{}').theme;if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="../../" title="回 Dayligone Studio 首頁">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><clipPath id="zm-logo1"><circle cx="32" cy="32" r="32"/></clipPath><g clip-path="url(#zm-logo1)"><rect width="64" height="64" fill="#e2a423"/><circle cx="32" cy="29" r="19" fill="#fff0b8"/><path d="M-4 68V52H16V44H28V36H40V28H52V20H68V68z" fill="#14233a"/><circle cx="32" cy="32" r="30.500" fill="none" stroke="#fff1d6" stroke-width="3"/></g></svg>
+      <span><b>早謀遠算</b><small>Dayligone Studio</small></span>
+    </a>
+    <nav class="nav-links" aria-label="頁面導覽">
+      <a href="#layers">退休金從哪來</a>
+      <a href="#tools">快速試算</a>
+      <a href="#method">計算依據</a>
+      <a href="#faq">常見問題</a>
+      <a href="zitui.html">勞退自提指南</a>
+    </nav>
+    <button type="button" class="theme-btn" id="btn-theme" title="切換主題" aria-label="切換主題：自動"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
+    <a class="btn btn-ink btn-sm" href="easy.html">開始試算</a>
+  </div>
+</header>
+
+<main>
+  <!-- 首屏：真的能算的迷你試算 -->
+  <section class="hero">
+    <svg class="sun" viewBox="0 0 800 420" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+      <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4C860"/><stop offset="1" stop-color="#E59A4F"/></linearGradient></defs>
+      <path d="M160 300a240 240 0 0 1 480 0z" fill="url(#sg)" opacity=".9"/>
+      <g stroke="#F6F1E7" stroke-linecap="round"><line x1="120" y1="322" x2="680" y2="322" stroke-width="14"/><line x1="190" y1="352" x2="610" y2="352" stroke-width="11"/><line x1="270" y1="378" x2="530" y2="378" stroke-width="8"/><line x1="340" y1="400" x2="460" y2="400" stroke-width="6"/></g>
+    </svg>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">台灣退休規劃試算</p>
+        <h1>早謀，<br>才能遠算。</h1>
+        <p class="lead">勞保年金、勞退新制、舊制年資、你自己的投資——一次算出退休後每個月能領多少，還差多少，現在每月該多存多少。</p>
+        <div class="cta-row">
+          <a class="btn btn-ink" href="easy.html">回答 7 題，3 分鐘算完 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-line" href="app.html">我想自己調整所有細節</a>
+        </div>
+        <ul class="trust">
+          <li>免費、免帳號</li>
+          <li>資料只存在你的瀏覽器</li>
+          <li>依 116 年度法令參數</li>
+        </ul>
+      </div>
+
+      <form class="mini" id="mini" aria-labelledby="mini-title" onsubmit="return false">
+        <button type="button" class="st-clip" data-clip="media/intro.mp4" aria-haspopup="dialog" aria-label="看 30 秒介紹短片，有聲音"><span class="st-clip-face"><img src="media/intro-cover.webp" alt="" width="540" height="960" loading="lazy" decoding="async"><span class="st-clip-play" aria-hidden="true"></span><span class="st-clip-label">30 秒<wbr>介紹</span></span></button>
+        <div class="mini-h">
+          <h2 id="mini-title">三個數字，先算個大概</h2>
+          <span class="tag">即時試算</span>
+        </div>
+        <label class="mini-f"><span>目前年齡</span><output id="m-age-v">35 歲</output>
+          <input type="range" id="m-age" min="20" max="60" step="1" value="35"></label>
+        <label class="mini-f"><span>目前月薪</span><output id="m-sal-v">$45,000</output>
+          <input type="range" id="m-sal" min="29500" max="150000" step="500" value="45000"></label>
+        <label class="mini-f"><span>每月可另外投資</span><output id="m-inv-v">$10,000</output>
+          <input type="range" id="m-inv" min="0" max="50000" step="1000" value="10000"></label>
+        <div class="mini-out">
+          <small>65 歲退休後，每月可用（以今天的購買力計）</small>
+          <strong id="m-total" class="num">—</strong>
+          <span id="m-pv" class="pv"></span>
+          <div class="mini-stack" id="m-stack" aria-hidden="true"></div>
+          <ul class="mini-legend" id="m-legend"></ul>
+        </div>
+        <button type="button" class="btn btn-gold btn-block" id="m-go">帶著這些數字，繼續算 →</button>
+        <p class="fine">假設：23 歲開始投保、已有存款與投資約 80 萬、薪資年增 2%、勞退收益 4%、投資年化 6%、通膨 2%。完整版可逐項調整。</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- 三層退休金 -->
+  <section class="sec" id="layers">
+    <div class="wrap">
+      <header class="sec-h">
+        <p class="eyebrow">退休金從哪來</p>
+        <h2>三層收入，疊起來才是你的退休月領</h2>
+        <p>多數人只知道「勞保會給」，但真正決定退休生活品質的，往往是第二層和第三層。</p>
+      </header>
+      <ol class="layers">
+        <li class="layer l1">
+          <span class="layer-n">1</span>
+          <div><h3>勞保老年年金</h3><p>國家給付。依投保薪資與年資計算，A/B 式擇優；提前請領每年減 4%，延後每年加 4%。投保薪資上限 45,800 元，高薪者也領不多。</p></div>
+          <span class="layer-who">政府</span>
+        </li>
+        <li class="layer l2">
+          <span class="layer-n">2</span>
+          <div><h3>勞退新制個人專戶</h3><p>雇主每月提繳 6%，你可以再自提最多 6%（自提部分免稅）。這筆錢放在你自己的帳戶，跟著你換工作，退休時一次或月領。</p></div>
+          <span class="layer-who">雇主＋自己</span>
+        </li>
+        <li class="layer l3">
+          <span class="layer-n">3</span>
+          <div><h3>自己的投資與儲蓄</h3><p>前兩層通常只夠基本生活。想過得從容，要靠你自己累積的資產池——越早開始，複利替你做的事越多。</p></div>
+          <span class="layer-who">自己</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 快速試算工具 -->
+  <section class="sec sec-paper" id="tools">
+    <div class="wrap">
+      <header class="sec-h">
+        <p class="eyebrow">快速試算</p>
+        <h2>單一問題，直接算</h2>
+      </header>
+      <div class="tools">
+        <div class="seg" role="tablist" aria-label="快速試算工具">
+          <button type="button" role="tab" aria-selected="true" aria-controls="t-pension" id="tab-pension">勞保年金</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="t-compound" id="tab-compound">定期定額複利</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="t-gap" id="tab-gap">退休缺口</button>
+        </div>
+
+        <div class="tool" role="tabpanel" id="t-pension" aria-labelledby="tab-pension">
+          <div class="tool-in">
+            <label class="mini-f"><span>月投保薪資</span><output id="p-sal-v"></output><input type="range" id="p-sal" min="0" max="9" step="1" value="9"></label>
+            <label class="mini-f"><span>投保年資</span><output id="p-yrs-v"></output><input type="range" id="p-yrs" min="5" max="45" step="1" value="30"></label>
+          </div>
+          <div class="tool-out"><small>65 歲起，每月約可領</small><strong id="p-out" class="num"></strong><p id="p-note"></p></div>
+        </div>
+
+        <div class="tool" role="tabpanel" id="t-compound" aria-labelledby="tab-compound" hidden>
+          <div class="tool-in">
+            <label class="mini-f"><span>每月投入</span><output id="c-mon-v"></output><input type="range" id="c-mon" min="1000" max="50000" step="1000" value="10000"></label>
+            <label class="mini-f"><span>年化報酬</span><output id="c-rate-v"></output><input type="range" id="c-rate" min="1" max="12" step="0.5" value="6"></label>
+            <label class="mini-f"><span>投資年數</span><output id="c-yrs-v"></output><input type="range" id="c-yrs" min="5" max="40" step="1" value="25"></label>
+          </div>
+          <div class="tool-out"><small>到期資產</small><strong id="c-out" class="num"></strong><p id="c-note"></p></div>
+        </div>
+
+        <div class="tool" role="tabpanel" id="t-gap" aria-labelledby="tab-gap" hidden>
+          <div class="tool-in">
+            <label class="mini-f"><span>希望退休後每月有</span><output id="g-tgt-v"></output><input type="range" id="g-tgt" min="20000" max="150000" step="5000" value="60000"></label>
+            <label class="mini-f"><span>預估勞保＋勞退每月</span><output id="g-base-v"></output><input type="range" id="g-base" min="10000" max="80000" step="1000" value="35000"></label>
+            <label class="mini-f"><span>距離退休</span><output id="g-yrs-v"></output><input type="range" id="g-yrs" min="5" max="40" step="1" value="25"></label>
+          </div>
+          <div class="tool-out"><small>每月還需投資（年化 6%）</small><strong id="g-out" class="num"></strong>
+            <div class="meter" aria-hidden="true"><i id="g-bar"></i></div><p id="g-note"></p></div>
+        </div>
+      </div>
+      <a class="guide" href="zitui.html">
+        <span class="guide-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9c-1-2-3-4-7-4-5 0-8 3-8 7 0 2 1 4 3 5v3h3v-2h4v2h3v-3c1-1 2-2 2-3h2v-4h-2z"/><circle cx="15" cy="10" r="1"/></svg></span>
+        <span class="guide-t"><small>專題指南</small><b>勞退自提適合誰？</b><span>不是看薪水高低，而是比較這筆錢不自提會去哪。拖拉滑桿就能比較自提、放銀行與自己投資。</span></span>
+        <span class="guide-go" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 完整版功能 -->
+  <section class="sec" id="features">
+    <div class="wrap">
+      <header class="sec-h">
+        <p class="eyebrow">完整版</p>
+        <h2>五個步驟，從起點算到目標</h2>
+      </header>
+      <ol class="steps">
+        <li><span class="step-n">01</span><h3>起點設定</h3><p>從 5 種範本一鍵開始，再調整年齡、薪資、勞退自提、配偶雙薪、晚年照護費與勞保打折壓力測試。</p></li>
+        <li><span class="step-n">02</span><h3>保底收入</h3><p>勞保年金、勞退月領、舊制退休金、企業福利信託逐項列出，每一筆都附公式與假設。</p></li>
+        <li><span class="step-n">03</span><h3>投資資產</h3><p>台股、美股、現金與多組定期投資，加上買房、子女教育等人生重大事件的機會成本。</p></li>
+        <li><span class="step-n">04</span><h3>目標與行動</h3><p>算出還差多少、六種補法一鍵套用，整理成今年的行動清單，每年回來記錄進度、看超前或落後。</p></li>
+        <li><span class="step-n">05</span><h3>分析圖表</h3><p>蒙地卡羅計畫成功率、全生命週期資產、敏感度分析、方案比較，並可輸出 PDF 報告。</p></li>
+      </ol>
+      <div class="center"><a class="btn btn-ink" href="easy.html">開始試算 <span aria-hidden="true">→</span></a></div>
+    </div>
+  </section>
+
+  <!-- 計算依據 -->
+  <section class="sec sec-ink" id="method">
+    <div class="wrap">
+      <header class="sec-h">
+        <p class="eyebrow">計算依據</p>
+        <h2>不是黑盒子，每個數字都說得出來源</h2>
+      </header>
+      <dl class="method">
+        <div><dt>勞保老年年金</dt><dd>A 式：投保薪資 × 年資 × 0.775% + 3,000；B 式：投保薪資 × 年資 × 1.55%，擇優給付。依出生年次決定法定請領年齡，年資未滿 15 年改算一次金。</dd></div>
+        <div><dt>勞保投保薪資</dt><dd>116 年分級表，第 1 級 30,900 元、最高第 10 級 45,800 元。</dd></div>
+        <div><dt>勞退新制</dt><dd>雇主 6% ＋ 自提 0–6%，月提繳工資上限 150,000 元，依薪資成長逐月累積、月複利滾存。</dd></div>
+        <div><dt>提領月數</dt><dd>依退休年齡與性別查生命表平均餘命，不用一般試算常見的固定 240 個月；也可自訂預期壽命。</dd></div>
+        <div><dt>生活費</dt><dd>衛福部與六都公告之 116 年度最低生活費，可依居住地快選不同生活水準。</dd></div>
+        <div><dt>限制</dt><dd>不計稅負、保費與勞保年金的 CPI 調整；投資報酬是假設，不是保證。實際給付以勞保局核定為準。</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 常見問題 -->
+  <section class="sec" id="faq">
+    <div class="wrap narrow">
+      <header class="sec-h">
+        <p class="eyebrow">常見問題</p>
+        <h2>使用前你可能想知道</h2>
+      </header>
+      <div class="faq">
+        <details><summary>我輸入的薪資與資產會被上傳嗎？</summary><p>不會。所有計算都在你的瀏覽器裡進行，設定只存在這台裝置的瀏覽器儲存空間，沒有帳號、沒有伺服器端資料庫。換裝置時可以匯出設定檔再匯入。</p></details>
+        <details><summary>勞退專戶目前累積多少，要去哪裡查？</summary><p>可以用勞保局「e 化服務系統」或「勞動保障卡」App 查詢個人專戶金額。填入後，試算會從這個金額往後累積，比依年資回推更準。</p></details>
+        <details><summary>「生命表除數」和「年金化」差在哪？</summary><p>生命表除數是把退休時的資產池直接除以預期提領月數，不計退休後的投資報酬，較保守。年金化則假設資產在退休後仍以你設定的報酬率滾存、到預期壽命剛好領完，月領會較高，但也假設你退休後仍持續投資。</p></details>
+        <details><summary>為什麼「退休月領」和「今日幣值」差這麼多？</summary><p>退休月領是退休那一年拿到的名目金額。以通膨 2% 計，30 年後的一塊錢只剩今天約五成五的購買力；今日幣值就是把那筆錢換算回今天的物價，比較好想像。</p></details>
+        <details><summary>以前用舊版存的設定還在嗎？</summary><p>在。舊版存在瀏覽器裡的設定，以及舊版匯出的 JSON 檔，打開完整版時都會自動轉成新格式。</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap narrow center">
+      <h2>退休金不夠不是命，<br>是沒算清楚。</h2>
+      <p>花十分鐘，把那個數字看清楚。</p>
+      <a class="btn btn-gold" href="easy.html">開始試算 <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</main>
+
+<!--sdf--><footer class="sdf"><div class="sdf-in"><div class="sdf-id"><a class="sdf-brand" href="../../" title="回日落工作室首頁"><svg aria-hidden="true" viewBox="0 0 64 64"><clipPath id="sdf-logo"><circle cx="32" cy="32" r="32"/></clipPath><g clip-path="url(#sdf-logo)"><rect width="64" height="64" fill="#1e3554"/><path d="M8 32v-2a24 22 0 0 1 48 0v2z" fill="#e8b84b"/><path d="M8 36h48v4H8zM12 44h40v4H12zM20 52h24v4H20z" fill="#ffffff"/><circle cx="32" cy="32" r="30.500" fill="none" stroke="#fff1d6" stroke-width="3"/></g></svg><span><b>日落工作室</b><small>Dayligone Studio</small></span></a><span class="sdf-sns"><a class="sdf-x" href="https://x.com/dayligonestudio" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a><a class="sdf-ig" href="https://www.instagram.com/dayligonestudio/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.1"><rect x="1.5" y="1.5" width="21" height="21" rx="6"/><circle cx="12" cy="12" r="4.9"/></g><circle cx="18" cy="6" r="1.4"/></svg></a><a class="sdf-th" href="https://www.threads.com/@dayligonestudio" target="_blank" rel="noopener" aria-label="Threads" title="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z"/></svg></a><a class="sdf-fb" href="https://www.facebook.com/dayligonestudio/" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 24v-8.289H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246V24z"/></svg></a></span></div><div class="sdf-more"><nav aria-label="頁尾"><a href="../../">所有工具</a><a href="easy.html">簡單版</a><a href="app.html">完整版</a><a href="zitui.html">勞退自提指南</a><a href="#method">計算依據</a></nav><p>試算結果僅供參考，不構成理財建議；勞保、勞退實際給付以勞動部勞工保險局核定為準。</p><p>早謀遠算　台灣在地專業工具　© 2025–2026 日落工作室</p></div></div></footer><!--/sdf-->
+
+<script type="module" src="js/landing.js"></script>
+<script src="../../street/clip.js?v=05536794"></script>
+</body>
+</html>

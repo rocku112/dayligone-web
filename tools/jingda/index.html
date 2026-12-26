@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>匯出舊案件 · 日落工作室</title><meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>*{box-sizing:border-box;margin:0}body{min-height:100vh;background:linear-gradient(#dc7a55 0 13%,#e6915f 0 28%,#f0ab6c 0 46%,#f7c583 0 66%,#fbdca2 0);color:#14233a;font:17px/1.7 'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif;display:grid;place-items:center;padding:24px 16px}
+main{width:100%;max-width:580px;background:#fff8ea;border:2px solid #1e3554;border-radius:6px;padding:24px 28px 22px}
+.lg{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;margin-bottom:12px}.lg svg{width:32px;height:32px;flex:none}
+h1{font-size:25px;line-height:1.35;margin-bottom:8px}ul{list-style:none;padding:0;margin:12px 0;border-top:1px solid #dcc9a0}li{padding:7px 0;border-bottom:1px solid #dcc9a0;display:flex;flex-wrap:wrap;gap:0 14px;font-size:16px}li b{flex:0 0 7.4em}li span{flex:1 1 200px}
+.b{display:block;width:100%;min-height:52px;padding:12px 18px;border:2px solid #1e3554;border-radius:4px;background:#1e3554;color:#fff8ea;font:700 17px/1.4 inherit;font-family:inherit;font-size:17px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;margin-top:12px}.b:hover{background:#2c4a72}
+.b.s{background:none;color:#1e3554;font-size:16px;min-height:46px}.b.s:hover{background:#f3e3c0}
+.n{font-size:15px;color:#4a4a42;margin-top:14px}.bad{background:#fbe0d3;border-left:4px solid #a83a1c;padding:10px 14px;margin-top:14px}
+:focus-visible{outline:3px solid #c0622a;outline-offset:3px}[hidden]{display:none!important}
+@media(max-width:420px){main{padding:22px 18px 18px}h1{font-size:22px}}
+.ok{background:#e6eed8;border-left:4px solid #4d7038;padding:10px 14px;margin-top:14px}.n a{color:#8a3d14;font-weight:700}.home{display:block;text-align:center;margin-top:16px;color:#14233a;text-underline-offset:4px;padding:8px}</style></head><body>
+<main>
+<div class="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="c"><circle cx="32" cy="32" r="32"/></clipPath><g clip-path="url(#c)"><rect width="64" height="64" fill="#1e3554"/><path d="M8 32v-2a24 22 0 0 1 48 0v2z" fill="#e8b84b"/><path d="M8 36h48v4H8zM12 44h40v4H12zM20 52h24v4H20z" fill="#fff"/></g></svg><span>日落工作室</span></div>
+<h1>賴打諮詢委員會收起來了</h1><p id="p">要開啟 JavaScript 才能匯出。</p><ul id="l" hidden></ul>
+<div id="b"></div>
+<div id="ok" class="ok" role="status" hidden></div><button class="b s" id="cp" type="button" hidden></button>
+<p class="n" id="n" hidden>檔案只存到你的電腦，不會上傳。瀏覽器裡的也不會刪。</p>
+<p class="n" id="old" hidden>更早在 rocku112.github.io 存過案件的話，<a href="https://rocku112.github.io/sundown-studio/tools/jingda/#again">到舊網址搬過來</a>，再回這裡匯出。</p>
+<a class="home" href="/">回日落工作室首頁</a>
+</main>
+<script>
+/* 只讀這個瀏覽器裡 scf_ 開頭的存檔，包成賴打「匯出備份」的格式。不寫入、不刪除、不連網。 */
+(function(){
+  var $=function(i){return document.getElementById(i)},LS;
+  function isO(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
+  function js(s){try{return JSON.parse(s)}catch(e){return undefined}}
+  function arr(k){var v=js(get(k));return Array.isArray(v)?v:[]}
+  function get(k){return LS.getItem(k)}
+  function day(){var d=new Date();return ''+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)}
+  function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+  function hasState(c){return isO(c.state)}
+
+  function read(){
+    var r={cases:[],cur:'',trash:[],fee:[],bad:[]},raw=get('scf_cases_v1'),i,k,d;
+    if(raw){
+      d=js(raw);
+      var list=isO(d)&&Array.isArray(d.cases)?d.cases:null;
+      if(list){r.cases=list.filter(isO);r.cur=d.currentId}
+      if(!list||r.cases.length!==list.length)r.bad.push(raw)}
+    if(!r.cases.some(hasState)){   // 很早的版本只存一份
+      raw=get('scf_state_v1');d=raw&&js(raw);
+      if(isO(d))r.cases=[{id:'c'+hash(raw),name:'案件 1',savedAt:Date.now(),state:d}];
+      else if(raw&&d!==null)r.bad.push(raw)}
+    if(!r.cases.some(hasState))r.cases=[];   // 只有沒填過的空白案件，等於沒有
+    if(!r.cases.some(function(c){return c.id===r.cur}))r.cur=r.cases.length?r.cases[0].id:'';
+    r.trash=arr('scf_trash_v1').filter(isO).filter(hasState);
+    r.fee=arr('scf_fee_db_v1').filter(isO);
+    for(i=0;i<LS.length;i++){k=LS.key(i);if(k&&k.indexOf('scf_cases_bad_')===0)r.bad.push(get(k))}
+    ['scf_trash_v1','scf_fee_db_v1'].forEach(function(k){var s=get(k);if(s&&js(s)===undefined)r.bad.push(s)});
+    return r}
+
+  function save(name,text,type){
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));a.download=name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},60000);return name}
+  function backup(cases,cur,fee){
+    return JSON.stringify({app:'理賠精算系統',type:'scf-backup',version:1,appVer:78,exportedAt:new Date().toISOString(),data:{cases:cases,currentId:cur},fee:fee})}
+  /* 有沒有真的存下來，網頁看不到，所以只說檔名，並留一個不靠下載的方法 */
+  function out(name,text,type,tip){
+    save(name,text,type);
+    $('ok').textContent='檔名是「'+name+'」。請先到下載資料夾看到這個檔，再關掉這頁。'+(tip||'');$('ok').hidden=false;
+    $('cp').hidden=!navigator.clipboard;$('cp').textContent='沒有下載到？改成複製內容';
+    $('cp').onclick=function(){navigator.clipboard.writeText(text).then(function(){$('cp').textContent='複製好了，貼到記事本，存成「'+name+'」'},function(){$('cp').textContent='瀏覽器不讓複製，請換電腦的 Chrome 或 Edge 打開'})}}
+  var TIP='要用的時候，在賴打按「匯入備份」選這個檔。裡面有案件資料，請收好。';
+  function row(a,b){var li=document.createElement('li'),x=document.createElement('b'),y=document.createElement('span');x.textContent=a;y.textContent=b;li.appendChild(x);li.appendChild(y);$('l').appendChild(li)}
+  function btn(t,f,main){var b=document.createElement('button');b.type='button';b.className=main?'b':'b s';b.textContent=t;b.onclick=f;$('b').appendChild(b)}
+
+  function draw(){
+    var r;$('l').innerHTML=$('b').innerHTML='';
+    try{LS=window.localStorage;r=read()}catch(e){$('p').textContent='這個瀏覽器不讓網頁讀存檔，請關掉無痕模式或換回平常用的瀏覽器再打開。';return}
+    var some=r.cases.length||r.trash.length||r.bad.length;
+    $('p').textContent=some?'這裡只能把舊案件匯出。這個瀏覽器存過的都還在，請匯出收好。':
+      '這個瀏覽器沒有存過案件。以前在別台電腦或別的瀏覽器用的話，要用那一個打開這一頁。';
+    if(r.cases.length){row('案件',r.cases.length+' 筆')}
+    if(r.trash.length)row('刪掉的案件',r.trash.length+' 筆，還救得回來');
+    if(r.bad.length)row('壞掉的存檔',r.bad.length+' 份，只能照原樣留著');
+    if(r.fee.length)row('診斷書行情',r.fee.length+' 筆，包含原本內建的');
+    $('l').hidden=!$('l').children.length;
+    /* 按下去時重讀一次，別的分頁剛改過的也會帶到 */
+    if(r.cases.length)btn('匯出案件'+(r.fee.length?'和診斷書行情':''),function(){var n=read();out('賴打諮詢委員會_全部案件備份_'+day()+'.json',backup(n.cases,n.cur,n.fee),'application/json',TIP)},1);
+    if(r.trash.length)btn('另外匯出刪掉的案件',function(){
+      var c=read().trash.map(function(x){var o={};for(var k in x)o[k]=x[k];o.name=String(x.name||'案件').slice(0,74)+'（刪掉的）';return o});
+      out('賴打諮詢委員會_刪掉的案件_'+day()+'.json',backup(c,c[0].id,[]),'application/json',TIP)});
+    /* 舊的單機檔匯入備份時不會帶行情，要用這個檔在行情那一頁匯入 */
+    if(r.fee.length)btn(r.cases.length?'只要診斷書行情':'匯出診斷書行情',function(){
+      out('賴打諮詢委員會_診斷書行情_'+day()+'.json',JSON.stringify({app:'理賠精算系統',type:'scf-fee-db',version:1,exportedAt:new Date().toISOString(),records:read().fee}),'application/json','在賴打的診斷書行情那一頁匯入。')},!some);
+    r.bad.forEach(function(raw,i){btn('下載壞掉的存檔'+(r.bad.length>1?' '+(i+1):''),function(){out('賴打諮詢委員會_壞掉的存檔_'+day()+(r.bad.length>1?'_'+(i+1):'')+'.txt',raw,'text/plain','裡面有案件資料，請收好。')})});
+    $('n').hidden=!$('b').children.length;$('old').hidden=false}
+
+  draw();
+  window.addEventListener('storage',draw);
+  window.addEventListener('pageshow',function(e){if(e.persisted)draw()});
+})();
+</script></body></html>

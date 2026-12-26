@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搬資料 · 日落工作室</title><meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>*{box-sizing:border-box;margin:0}body{min-height:100vh;background:linear-gradient(#dc7a55 0 13%,#e6915f 0 28%,#f0ab6c 0 46%,#f7c583 0 66%,#fbdca2 0);color:#14233a;font:17px/1.7 'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif;display:grid;place-items:center;padding:24px 16px}
+main{width:100%;max-width:580px;background:#fff8ea;border:2px solid #1e3554;border-radius:6px;padding:24px 28px 22px}
+.lg{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;margin-bottom:12px}.lg svg{width:32px;height:32px;flex:none}
+h1{font-size:25px;line-height:1.35;margin-bottom:8px}ul{list-style:none;padding:0;margin:12px 0;border-top:1px solid #dcc9a0}li{padding:7px 0;border-bottom:1px solid #dcc9a0;display:flex;flex-wrap:wrap;gap:0 14px;font-size:16px}li b{flex:0 0 7.4em}li span{flex:1 1 200px}li a{color:#8a3d14;font-weight:700;padding:0 4px}li label{flex:1 0 100%}li label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}li input{width:20px;height:20px;flex:none;accent-color:#1e3554}
+.b{display:block;width:100%;min-height:52px;padding:12px 18px;border:2px solid #1e3554;border-radius:4px;background:#1e3554;color:#fff8ea;font:700 17px/1.4 inherit;font-family:inherit;font-size:17px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;margin-top:12px}.b:hover{background:#2c4a72}
+.b.s{background:none;color:#1e3554;font-size:16px;min-height:46px}.b.s:hover{background:#f3e3c0}
+.n{font-size:15px;color:#4a4a42;margin-top:14px}.bad{background:#fbe0d3;border-left:4px solid #a83a1c;padding:10px 14px;margin-top:14px}
+:focus-visible{outline:3px solid #c0622a;outline-offset:3px}[hidden]{display:none!important}
+@media(max-width:420px){main{padding:22px 18px 18px}h1{font-size:22px}}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:420px){.r{grid-template-columns:1fr}}
+details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:underline;text-underline-offset:4px}textarea{width:100%;font:14px/1.5 monospace;padding:8px;border:2px solid #1e3554;border-radius:4px;background:#fff}#cp{grid-column:1/-1}</style></head><body>
+<main>
+<div class="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="c"><circle cx="32" cy="32" r="32"/></clipPath><g clip-path="url(#c)"><rect width="64" height="64" fill="#1e3554"/><path d="M8 32v-2a24 22 0 0 1 48 0v2z" fill="#e8b84b"/><path d="M8 36h48v4H8zM12 44h40v4H12zM20 52h24v4H20z" fill="#fff"/></g></svg><span>日落工作室</span></div>
+<h1 id="h">把舊網址的資料搬過來</h1><p id="p"></p><ul id="l" hidden></ul>
+<div class="bad" id="bad" role="alert" hidden></div>
+<button class="b" id="ok" type="button" hidden></button>
+<a class="b" id="go" hidden></a><button class="b s" id="un" type="button" hidden>選錯了，復原</button>
+<div id="man" hidden>
+<a class="b" id="from" href="https://rocku112.github.io/sundown-studio/#again">到舊網址搬</a>
+<label class="b s" for="f">選搬家檔</label><input type="file" id="f" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px">
+<details><summary>用貼的</summary><textarea id="pt" rows="4" aria-label="貼上舊網址複製的文字"></textarea><button class="b s" id="pg" type="button">搬進來</button></details>
+<p class="n">以前在 rocku112.github.io 存過案件、作答紀錄或試算，才需要搬。每台電腦、每個瀏覽器各搬一次。資料只在你的瀏覽器裡，不會上傳。</p></div>
+</main>
+<script>/* 搬家用的共用規則：哪些資料要搬、怎麼算數量、新舊都有時怎麼合。純函式，不碰畫面。 */
+var Move=(function(){
+  var OLD='https://rocku112.github.io',NEW='https://dayligone.com';
+  var T=[
+    {id:'jingda',zh:'賴打諮詢委員會',en:'賴打諮詢委員會',path:'/tools/jingda/',own:function(k){return k.indexOf('scf_')===0}},
+    {id:'esg',zh:'永續知幾',en:'永續知幾',path:'/learn/esg/',own:function(k){return k.indexOf('susdev_')===0||k==='_anon_id'}},
+    {id:'zaomou',zh:'早謀遠算',en:'早謀遠算',path:'/tools/zaomou/',own:function(k){return k.indexOf('zaomou_')===0||k==='nuclear_retirement_v1'}},
+    {id:'mubu',zh:'暮卜先知',en:'暮卜先知',path:'/tools/mubu/',own:function(k){return /^mubu[.-]/.test(k)}},
+    {id:'other',zh:'落霞千頁設定、首頁小遊戲',en:'File tool settings',path:'/',own:function(k){return k==='sds_luoxia_settings_v1'||k==='sbPref'||k.indexOf('sds-street')===0}}
+  ];
+  function isO(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
+  function js(s){try{return JSON.parse(s)}catch(e){return undefined}}
+  function cnt(s){var v=js(s);return isO(v)?Object.keys(v).length:0}
+  function arr(s){var v=js(s);return Array.isArray(v)?v:[]}
+  function of(k){for(var i=0;i<T.length;i++)if(T[i].own(k))return T[i];return null}
+  function part(t,it){var o={};Object.keys(it).forEach(function(k){if(t.own(k))o[k]=it[k]});return o}
+  function read(st){var o={};for(var i=0;i<st.length;i++){var k=st.key(i);if(k!==null&&of(k))o[k]=st.getItem(k)}return o}
+  function cases(s){var v=js(s);return isO(v)&&Array.isArray(v.cases)?v.cases:null}
+  /* 這份資料裡真的有東西嗎？有什麼？ */
+  function sum(t,p){
+    var a=[],real=false,x;
+    if(t.id==='jingda'){
+      if(p.scf_cases_v1){x=cases(p.scf_cases_v1);
+        if(!x){real=true;a.push('案件（檔案有損壞，照原樣搬）')}
+        else{var n=x.filter(function(c){return c&&isO(c.state)}).length;if(n){real=true;a.push(n+' 筆案件')}}}
+      else if(isO(js(p.scf_state_v1))){real=true;a.push('1 筆案件')}
+      if(arr(p.scf_trash_v1).length){real=true;a.push('可救回的刪除案件 '+arr(p.scf_trash_v1).length+' 筆')}
+      if(Object.keys(p).some(function(k){return k.indexOf('scf_cases_bad_')===0})){real=true;a.push('損壞檔的備份')}
+      if(real&&arr(p.scf_fee_db_v1).length)a.push('診斷書行情 '+arr(p.scf_fee_db_v1).length+' 筆');
+    }
+    if(t.id==='esg'){
+      x=js(p.susdev_progress);var h=isO(x)&&Array.isArray(x.history)?x.history.length:0;
+      if(h){real=true;a.push('作答紀錄 '+h+' 次')}
+      if(cnt(p.susdev_wrong_answers)){real=true;a.push('錯題 '+cnt(p.susdev_wrong_answers)+' 題')}
+      if(cnt(p.susdev_bookmarks)){real=true;a.push('收藏 '+cnt(p.susdev_bookmarks)+' 題')}
+      if(Object.keys(p).some(function(k){return k.indexOf('susdev_resume_')===0})){real=true;a.push('做到一半的題目')}
+      if(arr(p.susdev_concepts_viewed).length){real=true;a.push('看過的重點 '+arr(p.susdev_concepts_viewed).length+' 個')}
+      if(p.susdev_progress&&!isO(x)){real=true;a.push('作答紀錄（檔案有損壞，照原樣搬）')}
+    }
+    if(t.id==='zaomou'){
+      if(p.zaomou_v2||p.nuclear_retirement_v1){real=true;a.push('試算設定')}
+      if(arr(p.zaomou_scenarios_v1).length){real=true;a.push('方案 '+arr(p.zaomou_scenarios_v1).length+' 組')}
+    }
+    if(t.id==='mubu'){
+      if(arr(p['mubu.history']).length){real=true;a.push('占卜紀錄 '+arr(p['mubu.history']).length+' 筆')}
+      x=js(p['mubu.ai.config']);if(isO(x)&&x.apiKey){real=true;a.push('AI 金鑰設定')}
+    }
+    return {real:real,text:a.join('、')};
+  }
+  function list(it){return T.map(function(t){var p=part(t,it),s=sum(t,p);return {t:t,p:p,real:s.real,text:s.text}})}
+  function hash(it){ /* 只看有內容的那幾款，用來判斷搬過之後舊網址有沒有再改 */
+    var s='';list(it).forEach(function(g){if(g.real&&g.t.id!=='other')Object.keys(g.p).sort().forEach(function(k){s+=k+'\u0001'+g.p[k]+'\u0002'})});
+    return fnv(s)+'-'+s.length}
+  function clean(it){ /* 收到的東西只留認得的 */
+    var o={};if(isO(it))Object.keys(it).forEach(function(k){if(of(k)&&typeof it[k]==='string')o[k]=it[k]});return o}
+  /* 新網址也已經有內容、需要他選的工具 */
+  function ask(oldIt,newIt){return T.filter(function(t){return t.id==='esg'||t.id==='zaomou'}).filter(function(t){
+    var a=part(t,oldIt),b=part(t,newIt);return sum(t,a).real&&sum(t,b).real&&JSON.stringify(sorted(a))!==JSON.stringify(sorted(b))})}
+  function sorted(o){return Object.keys(o).sort().map(function(k){return [k,o[k]]})}
+  /* 只比填的內容；換頁籤（view、sumTab）不算改過，跟賴打自己的規則一樣 */
+  function st(x){var o={};Object.keys(x||{}).forEach(function(k){if(k!=='view'&&k!=='sumTab')o[k]=x[k]});return JSON.stringify(o)}
+  function fnv(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+  function uid(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+  /* 賴打：兩邊都有案件就都留。完全一樣的不重複；同一筆但內容不同，兩份都留 */
+  function mergeCases(nw,od){
+    var cur=nw.cases,adds=[];
+    od.cases.forEach(function(c){
+      if(!c||!isO(c.state))return;
+      var o=cur.concat(adds).filter(function(x){return x&&x.id===c.id})[0];
+      if(o&&st(o.state)===st(c.state))return;
+      if(o){var d={};for(var k in c)d[k]=c[k];d.id=uid();d.name=String(c.name||'案件')+'（舊網址）';
+        if(cur.concat(adds).some(function(x){return x&&x.name===d.name&&st(x.state)===st(c.state)}))return;   // 重搬時不再加一份
+        adds.push(d)}
+      else adds.push(c)});
+    return {cases:cur.concat(adds),currentId:adds.length?adds[0].id:nw.currentId,added:adds.length}}
+  /* 排出要寫入和要拿掉的東西。pick[工具]='old'|'new'，只有 ask() 列出的才需要 */
+  function plan(oldIt,newIt,pick){
+    var set={},del=[],log=[];pick=pick||{};
+    function copy(p){Object.keys(p).forEach(function(k){set[k]=p[k]})}
+    function fill(p,q){Object.keys(p).forEach(function(k){if(!(k in q))set[k]=p[k]})}
+    function fees(a,b){if(!a.scf_fee_db_v1)return;var key=function(r){return [r&&r.name,r&&r.type,r&&r.amount,r&&r.date].join('|')},f=arr(b.scf_fee_db_v1),has={};f.forEach(function(r){has[key(r)]=1});
+      var more=arr(a.scf_fee_db_v1).filter(function(r){return isO(r)&&!has[key(r)]});if(more.length)set.scf_fee_db_v1=JSON.stringify(f.concat(more));else delete set.scf_fee_db_v1}
+    T.forEach(function(t){
+      var a=part(t,oldIt),b=part(t,newIt),A=sum(t,a),B=sum(t,b);
+      if(!Object.keys(a).length)return;
+      if(!B.real&&(A.real||!Object.keys(b).length)){Object.keys(b).forEach(function(k){if(!(k in a))del.push(k)});copy(a);
+        if(t.id==='jingda'&&b.scf_fee_db_v1){fees(a,b);del=del.filter(function(k){return k!=='scf_fee_db_v1'})}   // 新網址自己加過的行情留著
+        if(A.real)log.push({t:t,text:A.text});return}
+      if(!A.real){fill(a,b);return}
+      if(t.id==='jingda'){
+        fill(a,b);
+        var nc=b.scf_cases_v1?cases(b.scf_cases_v1):[],oc=a.scf_cases_v1?cases(a.scf_cases_v1):isO(js(a.scf_state_v1))?[{id:'c'+fnv(a.scf_state_v1),name:'案件 1',savedAt:Date.now(),state:js(a.scf_state_v1)}]:[];
+        delete set.scf_state_v1;
+        if(nc===null){   // 新網址的檔壞了：原樣另存（匯出頁可以下載），案件用舊網址的
+          set['scf_cases_bad_'+Date.now()+'n']=b.scf_cases_v1;
+          if(a.scf_cases_v1)set.scf_cases_v1=a.scf_cases_v1;else if(oc.length)set.scf_cases_v1=JSON.stringify({cases:oc,currentId:oc[0].id});else del.push('scf_cases_v1');
+          log.push({t:t,text:A.text+'；新網址原本那份檔案壞了，另外留著'})}
+        else if(oc===null){set['scf_cases_bad_'+Date.now()]=a.scf_cases_v1;log.push({t:t,text:'舊網址的案件檔有損壞，另外留一份，匯出頁可以下載'})}
+        else if(b.scf_cases_v1){var m=mergeCases(js(b.scf_cases_v1),{cases:oc});set.scf_cases_v1=JSON.stringify({cases:m.cases,currentId:m.currentId});
+          log.push({t:t,text:m.added?'加入 '+m.added+' 筆案件，新網址原本的都留著':'案件都已經在新網址，沒有重複加'})}
+        else{if(oc.length&&!a.scf_cases_v1)set.scf_cases_v1=JSON.stringify({cases:oc,currentId:oc[0].id});log.push({t:t,text:A.text})}
+        /* 舊網址的行情是舊版的：拿掉「已更新」的記號。過期的價格由賴打在匯入備份時略過 */
+        Object.keys(b).forEach(function(k){if(/^scf_fee_seeded_v/.test(k)&&!(k in a))del.push(k)});
+        if(b.scf_fee_db_v1)fees(a,b);
+        if(a.scf_trash_v1&&b.scf_trash_v1){var tr=arr(b.scf_trash_v1),tk=tr.map(function(x){return JSON.stringify(x)});
+          set.scf_trash_v1=JSON.stringify(tr.concat(arr(a.scf_trash_v1).filter(function(x){return tk.indexOf(JSON.stringify(x))<0})))}
+        return}
+      if(t.id==='mubu'){
+        fill(a,b);var h=arr(b['mubu.history']),ids={};h.forEach(function(x){if(x)ids[x.id]=1});
+        var add=arr(a['mubu.history']).filter(function(x){return x&&!ids[x.id]});
+        var all=h.concat(add).sort(function(x,y){return (+y.id||0)-(+x.id||0)});if(all.length)set['mubu.history']=JSON.stringify(all);
+        var ob=js(b['mubu.ai.config']);if(a['mubu.ai.config']&&!(isO(ob)&&ob.apiKey))set['mubu.ai.config']=a['mubu.ai.config'];
+        log.push({t:t,text:A.text});return}
+      if(JSON.stringify(sorted(a))===JSON.stringify(sorted(b))){log.push({t:t,text:'新舊一樣，不用搬'});return}
+      if(pick[t.id]==='old'){Object.keys(b).forEach(function(k){if(!(k in a))del.push(k)});copy(a);log.push({t:t,text:A.text})}
+      else if(pick[t.id]==='new'){log.push({t:t,text:'保留新網址的'})}
+      else throw new Error('還沒選 '+t.zh);
+    });
+    return {set:set,del:del,log:log}}
+  /* 寫入。任何一步失敗就全部放回原樣 */
+  function write(st,p){
+    var keys=Object.keys(p.set).concat(p.del),back={};keys.forEach(function(k){back[k]=st.getItem(k)});
+    try{p.del.forEach(function(k){st.removeItem(k)});
+      Object.keys(p.set).forEach(function(k){st.setItem(k,p.set[k]);if(st.getItem(k)!==p.set[k])throw new Error('寫入後對不上')});return true}
+    catch(e){keys.forEach(function(k){st.removeItem(k)});keys.forEach(function(k){if(back[k]!==null)st.setItem(k,back[k])});throw e}}
+  function file(it){var o={};Object.keys(it).forEach(function(k){o[k]=it[k]});var c=js(o['mubu.ai.config']);   // 金鑰不寫進檔案
+    if(isO(c)&&c.apiKey){delete c.apiKey;o['mubu.ai.config']=JSON.stringify(c)}
+    return {app:'日落工作室搬家檔',type:'dayligone-move',version:1,exportedAt:new Date().toISOString(),items:o}}
+  function save(name,obj){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},60000)}
+  function day(){var d=new Date();return ''+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)}
+  return {OLD:OLD,NEW:NEW,T:T,read:read,list:list,hash:hash,clean:clean,ask:ask,plan:plan,write:write,file:file,save:save,day:day,sum:sum,part:part}
+})();
+
+(function(){
+if(location.origin!==Move.NEW){location.replace(Move.NEW+'/move/'+location.hash);return}   // http 或 www 開的，資料會存到別的地方
+var $=function(i){return document.getElementById(i)},to=(/[#&]to=([^&]*)/.exec(location.hash)||[])[1]||'%2F',op=window.opener,got=false,ping=null;
+try{to=decodeURIComponent(to)}catch(e){to='/'}
+try{var tu=new URL(to,Move.NEW);to=/^\/(?![\/\\])/.test(to)&&tu.origin===Move.NEW?tu.pathname+tu.search+tu.hash:'/'}catch(e){to='/'}
+function bad(t){$('bad').textContent=t||'';$('bad').hidden=!t}
+function manual(t){$('p').textContent=t||'';$('man').hidden=false}
+function tell(t){try{if(op)op.postMessage({t:t},Move.OLD)}catch(e){}}
+function row(name,text){var li=document.createElement('li'),b=document.createElement('b');b.textContent=name;li.appendChild(b);if(text){var sp=document.createElement('span');sp.textContent=text;li.appendChild(sp)}$('l').appendChild(li);return li}
+function take(raw,viaFile){
+  var it=Move.clean(raw),now=Move.read(localStorage),need=Move.ask(it,now);bad('');$('l').innerHTML='';$('man').hidden=true;
+  if(!Move.list(it).some(function(x){return x.real})){manual();bad('裡面沒有可以搬的資料。');return}
+  if(!need.length){finish(it,{},viaFile);return}
+  $('h').textContent='新舊網址都有資料，留哪一份？';$('p').textContent='沒選的那一份會先存起來，按錯可以復原。請先關掉新網址的其他分頁。'+(Move.list(it)[0].real?'賴打的案件不用選，兩邊都會留。':'');$('l').hidden=false;
+  need.forEach(function(t){var li=row(t.zh);[['old','用舊網址的：',it],['new','用新網址的：',now]].forEach(function(o,i){
+    var lb=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name=t.id;r.value=o[0];lb.appendChild(r);lb.appendChild(document.createTextNode(o[1]+Move.sum(t,Move.part(t,o[2])).text));li.appendChild(lb)})});
+  $('ok').textContent='照這樣搬';$('ok').hidden=false;
+  $('ok').onclick=function(){var pick={},lose={};if(need.some(function(t){return !document.querySelector('input[name='+t.id+']:checked')})){bad('每一款都要選一個。');return}bad('');
+    need.forEach(function(t){var v=document.querySelector('input[name='+t.id+']:checked').value;pick[t.id]=v;var p=Move.part(t,v==='old'?Move.read(localStorage):it);Object.keys(p).forEach(function(k){lose[k]=p[k]})});
+    Move.save('日落工作室_沒用到的那份_'+Move.day()+'.json',Move.file(lose));$('ok').hidden=true;finish(it,pick,viaFile)}}
+function finish(it,pick,viaFile){
+  var p,was;try{was=Move.read(localStorage);p=Move.plan(it,was,pick);Move.write(localStorage,p);
+    if(Object.keys(pick).some(function(k){return pick[k]==='old'}))try{var lost={};Move.ask(it,was).forEach(function(t){if(pick[t.id]==='old'){var q=Move.part(t,was);Object.keys(q).forEach(function(k){lost[k]=q[k]})}});localStorage.setItem('dayligone_before_move',JSON.stringify(lost))}catch(e){}}
+  catch(e){tell('dayligone-fail');$('h').textContent='沒有搬成功';$('l').hidden=true;manual('新舊網址的資料都沒有動。');bad('原因：'+(e&&e.name==='QuotaExceededError'?'瀏覽器的儲存空間不夠。':(e&&e.message||'不明'))+' 舊網址的資料還在，可以先按那邊的「改用檔案搬」存一份。');return}
+  tell('dayligone-done');$('h').textContent='搬好了';$('p').textContent=viaFile?'搬家檔可以刪掉了。':'舊網址那邊的資料還在，沒有刪。';
+  $('l').innerHTML='';$('l').hidden=false;p.log.forEach(function(x){var li=row(x.t.zh,x.text);var a=document.createElement('a');a.href=x.t.path;a.textContent=x.t.id==='jingda'?'去匯出':'打開';li.appendChild(a)});
+  $('go').href=to;$('go').textContent=to==='/'?'回首頁':to.indexOf('/tools/jingda/')===0?'匯出舊案件':'打開'+((Move.T.filter(function(t){return t.path!=='/'&&to.indexOf(t.path)===0})[0]||{}).zh||'剛才那一頁');$('go').hidden=false;
+  if(Object.keys(pick).some(function(k){return pick[k]==='old'})){$('un').hidden=false;$('un').onclick=function(){try{var now=Move.read(localStorage);Move.write(localStorage,{set:was,del:Object.keys(now).filter(function(k){return !(k in was)})});$('h').textContent='復原了';$('p').textContent='新網址回到搬之前的樣子，剛才搬來的也拿掉了。要再搬，按「到舊網址搬」。';$('l').hidden=$('un').hidden=true;$('man').hidden=false}catch(e){bad('復原失敗，資料沒有動。')}}}}
+function safe(raw,f){try{take(raw,f)}catch(e){tell('dayligone-fail');manual();bad('沒有搬成功，資料沒有動。原因：'+(e&&e.message||'不明'))}}
+$('f').onchange=function(){var f=this.files[0],me=this;if(!f)return;var r=new FileReader();r.onload=function(){me.value='';var d;try{d=JSON.parse(r.result)}catch(e){}
+  if(d&&d.type==='scf-backup'){bad('這是賴打的備份檔，已經是匯出好的，不用搬，收好就可以。');return}
+  if(!d||d.type!=='dayligone-move'){bad('這不是搬家檔。請選檔名開頭是「日落工作室_搬家檔」的檔案。');return}safe(d.items,true)};r.readAsText(f)};
+$('pg').onclick=function(){var d;try{d=JSON.parse($('pt').value)}catch(e){}if(!d||d.type!=='dayligone-move'){bad('這不是搬家的文字，請回舊網址再複製一次。');return}$('pt').value='';safe(d.items,true)};
+window.addEventListener('message',function(e){if(e.origin!==Move.OLD||e.source!==op||!e.data||e.data.t!=='dayligone-data'||got)return;got=true;clearInterval(ping);safe(e.data.items)});
+if(op&&/[#&]to=/.test(location.hash)){$('p').textContent='搬家中…';var n=0;tell('dayligone-ready');ping=setInterval(function(){if(++n>50){clearInterval(ping);manual('舊網址的分頁沒有回應。');return}tell('dayligone-ready')},300)}
+else manual();
+})();
+</script></body></html>

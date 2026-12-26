@@ -1,0 +1,103 @@
+/* 日落工作室 · 街上四間店共用的樣子
+   顏色、字體、按鈕、招牌、天空都在這一份，改這裡四款工具一起變。
+   每款工具自己的差異在同資料夾的 zaomou.css、esg.css、luoxia.css、mubu.css。
+   圖檔由 make-assets.py 從首頁取出。招牌字 WDXL Lubrifont TC（SIL OFL）。 */
+@font-face { font-family:'SD Sign'; font-weight:400 900; font-display:swap; src:url(sign.woff2) format('woff2'); }
+
+:root {
+  /* 街景的顏色 */
+  --st-ink:#14233a; --st-road:#25303f; --st-pave:#39465a; --st-cream:#fff1d6; --st-lamp:#ffd894;
+  /* 頁面 */
+  --st-paper:#fbf1de; --st-paper2:#f4e4c6; --st-card:#fffaf0; --st-field:#fff;
+  --st-line:#e6d2ad; --st-line2:#c9ae80;
+  --st-text:#14233a; --st-text2:#4d5566; --st-text3:#5e6573;
+  --st-focus:#b0561c;
+  /* 字 */
+  --st-sign:'SD Sign','SD Sign More','Noto Sans TC','Microsoft JhengHei',sans-serif;
+  --st-body:'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif;
+  /* 形狀：平的、方角 */
+  --st-r:4px; --st-btn-r:3px; --st-btn-h:44px;
+  /* 天空 */
+  --st-sky:url(sky.svg); --st-sun:url(sun.svg); --st-ridge:url(ridge.svg); --st-ridge-in:url(ridge-plain.svg); --st-dusk:#c9795f;
+  --st-on-sky:#14233a; --st-band:300px;
+  color-scheme:light;
+}
+/* 四間店：招牌底色、招牌字、按鈕色、滑過、外牆 */
+[data-shop=zaomou] { --st-sg:#e2a423; --st-sgx:#3a2400; --st-c:#946005; --st-c2:#7a4f04; --st-wall:#7a5a5a; --st-tint:#fbe7b8; --st-awning:url(awning-zaomou.svg); --st-shop:url(shop-zaomou.svg); --st-front:url(front-zaomou.svg); }
+[data-shop=esg]    { --st-sg:#527a3b; --st-sgx:#fff6e4; --st-c:#4d7038; --st-c2:#3c592b; --st-wall:#4f6669; --st-tint:#e4ecd2; --st-awning:url(awning-esg.svg); --st-shop:url(shop-esg.svg); --st-front:url(front-esg.svg); }
+[data-shop=luoxia] { --st-sg:#bf3b28; --st-sgx:#fff6e4; --st-c:#b03020; --st-c2:#8f2417; --st-wall:#79523f; --st-tint:#fbe0d0; --st-awning:url(awning-luoxia.svg); --st-shop:url(shop-luoxia.svg); --st-front:url(front-luoxia.svg); }
+[data-shop=mubu]   { --st-sg:#2f5482; --st-sgx:#fff6e4; --st-c:#3a6599; --st-c2:#2b4f7c; --st-wall:#4d5474; --st-tint:#dfe5e4; --st-awning:url(awning-mubu.svg); --st-shop:url(shop-mubu.svg); --st-front:url(front-mubu.svg); }
+
+body { font-family:var(--st-body); background:var(--st-paper); color:var(--st-text); }
+:focus-visible { outline:3px solid var(--st-focus); outline-offset:2px; }
+button, input, select, textarea { font-family:inherit; }
+h1, h2, h3 { text-wrap:balance; }
+[tabindex="-1"]:focus-visible { outline:none; }
+
+/* ── 招牌：工作畫面最上面那一條，下緣掛雨遮 ── */
+.top, .ez-top, .zn, .topbar, #topbar, #app-header, #sidebar-header {
+  background:var(--st-sg); color:var(--st-sgx); border:0; box-shadow:inset 0 4px 0 #ffffff40, inset 0 -4px 0 #00000026; backdrop-filter:none;
+}
+.top::after, .ez-top::after, .zn::after, .topbar::after, #topbar::after, #sidebar-header::after, .st-awn::after {
+  content:''; position:absolute; left:0; right:0; top:100%; height:16px; background:var(--st-awning) 0 0 / 48px 16px repeat-x; pointer-events:none;
+}
+
+/* ── 傍晚的天空：介紹頁第一個畫面 ── */
+section.hero, header > .hero, .lp-hero, header.site, .hm-hero {
+  background-color:var(--st-dusk);
+  background-image:linear-gradient(#f3c47e,#f3c47e), linear-gradient(#6c7484,#6c7484), var(--st-ridge-in), var(--st-sun), var(--st-sky);
+  background-repeat:no-repeat;
+  background-position:0 calc(100% - 12px), 0 100%, 50% calc(100% - 24px), var(--st-sun-x,56%) var(--st-sun-y,44%), 0 0;
+  background-size:100% 12px, 100% 12px, max(1440px,100%) 170px, var(--st-sun-w,250px) auto, 100% 100%;
+  color:var(--st-on-sky);
+}
+
+/* ── 內頁最上面也有一段傍晚的天空和馬路，卡片疊在前面 ── */
+[data-shop=zaomou] body:has(.layout), [data-shop=mubu] body:has(.module-view), #content, .tool-layout, [data-shop=zaomou] body:has(.ez-top) {
+  background-color:var(--st-paper);
+  background-image:linear-gradient(#f3c47e,#f3c47e), linear-gradient(#6c7484,#6c7484), var(--st-ridge-in), var(--st-sun), var(--st-sky);
+  background-repeat:no-repeat;
+  background-position:0 calc(var(--st-band) - 16px), 0 calc(var(--st-band) - 8px), 50% calc(var(--st-band) - 126px), var(--st-band-sun,94%) calc(var(--st-band) - 190px), 0 0;
+  background-size:100% 8px, 100% 8px, max(1440px,100%) 110px, 150px auto, 100% var(--st-band);
+}
+
+/* ── 按鈕 ── */
+.btn, .ez-btn, .cta-btn, .hm-btn, .drop-btn, .fb-btn, .chain-btn, .zn-cta, .settings-fab, .btn-back {
+  border-radius:var(--st-btn-r); min-height:var(--st-btn-h); font-family:var(--st-body); font-weight:700; letter-spacing:0; box-shadow:none; transform:none; transition:background .15s,border-color .15s,color .15s,filter .15s;
+}
+.btn:hover, .ez-btn:hover, .hm-btn:hover, .settings-fab:hover { transform:none; box-shadow:none; }
+.btn-ink, .btn.primary, .btn-p, .drop-btn, .hm-btn-primary, .chain-btn:not(.x), [data-shop=mubu] .btn:not(.ghost) { background:var(--st-c); color:#fff; border-color:var(--st-c); }
+.btn-ink:hover, .btn.primary:hover, .btn-p:hover, .drop-btn:hover, .hm-btn-primary:hover, .chain-btn:not(.x):hover, [data-shop=mubu] .btn:not(.ghost):hover { background:var(--st-c2); border-color:var(--st-c2); color:#fff; filter:none; }
+
+/* sdf ── 頁尾：每一頁同一個版型。左邊品牌（連回首頁），右邊放那一頁自己的連結和說明 ── */
+@font-face { font-family:'SD Foot'; font-display:swap; src:url(data:font/woff2;base64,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) format('woff2'); unicode-range:U+4E00-9FFF; }
+@font-face { font-family:'SD Foot'; font-display:swap; src:url(data:font/woff2;base64,d09GMgABAAAAAAXIABIAAAAADSAAAAVrAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYFGGiobHhxABmAAgQQRCAqMGIlwCyAAATYCJAM8BCAFhFgHIAwHFyQYIBuiCsgEnuffzTo3SbtMktqIQ8VexaA24hnVmkLLuMKuN+tif+L2/Po1tXsJu7TCsvG15mb3HySvyKQrbFUrAVnIOofHcMsDHViB+sHqiBG3+IpHI0A7AW7GIsWbt2QN4cGezQOC4rSBenpv7Nm5mRxS2R1nYlFEHtsJVTTjfzeSTLpxEc5AjLcRSmgOh1IxAjAWGAif3tLMrET0+XBpvC/WG++L7Yz3R7ds37JpM5rucugvGLhYiE8a1trUWOXYTGQQUrkBLIcMrf0YiZjOdFIPL+3bt30jRQPboxsoIu4schahqBjhu79l/CinkwLGkNHM4xff1iOdhCWfwwxTe+CyeauX8Dg57DPv0KPAOp1vyAzSAuQz41mel4M9JcorbyQm1IzEYiv/3FgyMQmQg8dqeogyQJyNbGEX+4iZje7+8M3sfKT+SD+qb9dX6Sv05foyfYm+WJ+vzwk7jkNbQbQmgymlhexx0MGoA6Pd3mkxdRivhnmEaKzOETcrKytruDs71x3r5rIvSHPd0Fi3LFTalOaLmbTdIYxE27mSvM5x/GtIjFxxtj00es3QhSLJixx/1Mpzqk9oWnWuJMesPs/xL4DE+fbQGi7YHa627aFr1zp+WdlN41OSpaU32rN9sRJNZtJxfIzEvLxp2g2OcEuaiOxEwnF8qemv1PXjSJSU3LBTJhxIh1BTtZ2YydLpN0qrPUep62VmSVNnHEsME1LcDDxOQ7pWNEYQGNUwfW0idxUuTU1tHZ7jctoMu3Wd4/g3SfJGoOvRQZhlkZFYmxGsJ3N0jEGpyBI2sWmsRqkbJfu5pi1GjJdcpPPhXSkSbGI+xZf0zD1jVGT6tAE2ttw1U6nT+3fXv+fa5Zl7M8vstPe8lzMyXt54vv1k5t7MJ233Pe+99HSR9k1abaH3nrvIeqdkqTw/V05LQAcjeu0EIxjR3kSt1GHVevTzSh2vlGrL3DIiwSdw7eVAJHg1zsBoVpmjVKdT6Enud19aMxK6SqkzWy8j5kSCDyrVFYwQCd7XUHahUmblEu1N3BmMzPMWKzVbKZ5HzDbBkSWdkdoeihrM3/mWfkkzRHUi6noT7w+EdMB1+eEAUF7evH8m2wq0YfJdSt2WrKxWqfszCaXxtFCHAZ2Zt3LSm6MrqjOLSr/PzHxPxlKzbaUuFcihJSBwRKMjgb5hDjzy8KroiYGDMr6nNzg4fWF5E+tUbUIec86iWaHENGPumhS+Uk4btUwHFJd0qE8NstXuZd7aCd0tmEMac57qu4MRqgeaTASkigrMWYFFTdSB6X02f1P4e+zgWa2vlj/VlTH1t4BpfslLP/nu8TNv+35a7V7z/726IPCcdTrA/JYWD/VtvuHAH//fqx8JPPet2jJDfiXM3fPjfyQsP1Ij9xKWG85096d4m6k8SlgeY6rcRFjWEJJHmSqXowI1ZRjvMJHeqIfcALHfiRRrmCh4UqqfooQ8Sc81SM9RIMrE4+HpFh6VQjP9UalUUn/fdOqBQXayk63sYDJVVLEFaqJsJlbwb0zdRuL0Ve6/gyiVbGE7AzTh0cwSlrCL3llS3LbtGuZQwapfMG1XsAf6riPKdnYQxx+XQ5hKqqmmhikMsoWd9DUGdwutRp11aLuJHjYQRWtiRNnLlCfqvUeE2JnLmMdqljCF1iia6TdXjkCOwJzJwb5GDEwck2EaqEMxSG8CIXJWsL2oW0+UPj1nFru2PAk8QSvnoF4R/s1nlMOgcqKaNlHFsvRt57GL7ewbfEJ4OlBFABUiqSJxYsk/l9X0PYQ5fP/7RR93u3UKkon8+r9rfml++f+H+mJryRv0aWJ+KeXmVm7iWvG5UXzx+fPWSo4SX3wAAA==) format('woff2'); unicode-range:U+0-FF; }
+.sdf, .sdf * { box-sizing:border-box; }
+.sdf { position:relative; display:block; clear:both; max-width:none; margin:0; padding:0; border:0; background:#25303f; color:#d3d6dc; font:400 14px/1.7 'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif; letter-spacing:0; text-align:left; }
+.sdf .sdf-in { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px 56px; max-width:1160px; margin:0 auto; padding:28px 24px 30px; }
+.sdf a { color:#fff1d6; text-decoration:none; }
+.sdf a:hover { color:#fff; text-decoration:underline; text-underline-offset:4px; }
+.sdf a:focus-visible { outline:3px solid #ffd894; outline-offset:3px; border-radius:3px; }
+.sdf .sdf-brand { display:flex; flex:none; align-items:center; gap:12px; margin:0; padding:0; }
+.sdf .sdf-brand:hover { text-decoration:none; }
+.sdf .sdf-brand svg { display:block; flex:none; width:48px; height:48px; }
+.sdf .sdf-brand b { display:block; font:400 26px/1.1 'SD Foot','Noto Sans TC','Microsoft JhengHei',sans-serif; color:#fff1d6; letter-spacing:.02em; }
+.sdf .sdf-brand small { display:block; margin-top:4px; font:500 13px/1.3 'Noto Sans TC','Microsoft JhengHei',sans-serif; color:#d3d6dc; letter-spacing:.02em; }
+.sdf .sdf-id { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; max-width:100%; }
+.sdf .sdf-sns { display:flex; flex:none; margin:0; }
+.sdf .sdf-sns a { display:grid; place-items:center; width:44px; height:44px; text-decoration:none; }
+.sdf .sdf-sns a:hover svg { transform:translateY(-2px); }
+.sdf .sdf-sns svg { display:block; box-sizing:border-box; width:30px; height:30px; padding:6.5px; border-radius:8px; fill:#fff; background:#000; transition:transform .15s; }
+.sdf .sdf-x svg, .sdf .sdf-th svg { box-shadow:0 0 0 1px rgba(255,255,255,.3); }
+.sdf .sdf-ig svg { background:radial-gradient(circle at 30% 107%, #fdf497 0, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+.sdf .sdf-fb svg { padding:4px 4px 0; background:#0866ff; }
+.sdf .sdf-more { flex:0 1 auto; max-width:620px; min-width:0; }
+.sdf .sdf-more p { margin:0; font-size:13px; line-height:1.7; color:#d3d6dc; }
+.sdf .sdf-more nav { display:flex; flex-wrap:wrap; gap:0 20px; margin:0 0 4px; }
+.sdf .sdf-more nav a { display:inline-flex; align-items:center; min-height:36px; font-size:14px; }
+@media (max-width:700px) { .sdf .sdf-in { flex-direction:column; align-items:flex-start; padding:24px 20px 28px; } .sdf .sdf-more nav a { min-height:44px; } }
+@media print { .sdf { display:none !important; } }
+/* /sdf */
+
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; } }
+@media print { body { background:#fff; } .topbar::after, #topbar::after, .top::after { display:none; } }

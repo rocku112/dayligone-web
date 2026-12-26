@@ -1,0 +1,478 @@
+/* 暮卜先知 · 樣式 —— 暖陽明亮風（對齊 Dayligone Studio 品牌色系） */
+:root {
+  --cream: #F5F0E8;
+  --cream2: #EDE7D9;
+  --warm-white: #FEFCF8;
+  --panel: #FEFCF8;
+  --panel-border: #DDD6C8;
+  --gold: #C9960A;
+  --gold-mid: #E2A423;
+  --gold-deep: #8a5e00;
+  --gold-bright: #a87a10;      /* 亮色底上的主強調字 */
+  --cinnabar: #B03020;
+  --sunset: #A8502F;
+  --navy: #1E3554;
+  --navy-mid: #2D4A6E;
+  --ink: #1A2535;
+  --ink-dim: #4A5568;
+  --ink-faint: #8A96A8;
+  --ok: #4D7038;
+  --bg1: #FEFCF8;              /* 模組內元件底（塔羅槽標籤等） */
+  --bg2: #F5F0E8;
+  --shadow: 0 10px 32px rgba(45, 74, 110, 0.08);
+  --radius: 14px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: "Noto Serif TC", "Songti TC", "LiSong Pro", PMingLiU, serif;
+  background:
+    radial-gradient(900px 480px at 85% -6%, rgba(226,164,35, 0.22), transparent 62%),
+    radial-gradient(720px 420px at 8% 108%, rgba(168,80,47, 0.10), transparent 60%),
+    linear-gradient(175deg, var(--cream), var(--cream2));
+  background-attachment: fixed;
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.75;
+}
+
+/* ---------- 點狀紋理（呼應門戶 hero-dots） ---------- */
+.stars {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(circle, rgba(45, 74, 110, .07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 70% 80% at 70% 20%, black 10%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 70% 20%, black 10%, transparent 75%);
+}
+
+.wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 24px 20px 80px; }
+
+/* ---------- 頁首 ---------- */
+header.site {
+  text-align: center;
+  padding: 44px 0 30px;
+}
+header.site .taiji {
+  font-size: 44px; display: inline-block;
+  filter: drop-shadow(0 4px 14px rgba(201, 150, 10, .45));
+  animation: spin 40s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+header.site h1 {
+  font-size: 40px; letter-spacing: .35em; text-indent: .35em;
+  font-weight: 700; margin: 10px 0 6px;
+  background: linear-gradient(120deg, var(--gold-deep), var(--sunset), var(--gold));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+header.site .sub { color: var(--ink-dim); letter-spacing: .5em; text-indent: .5em; font-size: 15px; }
+header.site .free-badge {
+  display: inline-block; margin-top: 14px; font-size: 13px;
+  border: 1px solid rgba(201, 150, 10, .45); border-radius: 999px;
+  padding: 3px 16px; color: var(--gold-deep); letter-spacing: .2em;
+  background: rgba(226,164,35, .12);
+}
+
+/* ---------- 首頁選單 ---------- */
+.menu-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px; margin-top: 26px;
+}
+.menu-card {
+  background: var(--warm-white);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 22px 20px 18px;
+  cursor: pointer; text-align: left;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  position: relative; overflow: hidden;
+  color: var(--ink); font-family: inherit;
+}
+.menu-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold-mid);
+  box-shadow: 0 12px 36px rgba(201, 150, 10, 0.16);
+}
+.menu-card .icon { font-size: 30px; }
+.menu-card h3 { font-size: 19px; margin: 8px 0 4px; letter-spacing: .12em; color: var(--navy); }
+.menu-card p { font-size: 13px; color: var(--ink-dim); line-height: 1.6; }
+.menu-card.wide { grid-column: 1 / -1; text-align: center; padding: 26px; }
+.menu-card.wide h3 { font-size: 22px; }
+.menu-card .free-tag {
+  position: absolute; top: 12px; right: 12px; font-size: 11px;
+  color: var(--ok); border: 1px solid rgba(77,112,56, .35);
+  background: rgba(77,112,56, .07);
+  border-radius: 999px; padding: 1px 9px; letter-spacing: .15em;
+}
+
+/* ---------- 模組頁 ---------- */
+.module-view { animation: fadein .3s ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+
+.topbar { display: flex; align-items: center; gap: 12px; padding: 18px 0 8px; }
+.btn-back {
+  background: none; border: 1px solid var(--panel-border); color: var(--ink-dim);
+  border-radius: 999px; padding: 5px 18px; cursor: pointer; font-family: inherit; font-size: 14px;
+  transition: all .15s;
+}
+.btn-back:hover { color: var(--navy); border-color: var(--navy); }
+.topbar h2 { font-size: 24px; letter-spacing: .2em; color: var(--navy); flex: 1; }
+
+.panel {
+  background: var(--panel); border: 1px solid var(--panel-border);
+  border-radius: var(--radius); padding: 24px; margin-top: 16px;
+  box-shadow: var(--shadow);
+}
+.panel h3 { color: var(--gold-deep); letter-spacing: .15em; margin-bottom: 12px; font-size: 18px; }
+.panel h4 { color: var(--gold-deep); margin: 14px 0 6px; font-size: 15.5px; letter-spacing: .08em; }
+
+/* ---------- 表單 ---------- */
+.form-grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 13px; color: var(--ink-dim); letter-spacing: .1em; }
+.field input, .field select, .field textarea {
+  background: #fff; border: 1px solid var(--panel-border);
+  color: var(--ink); border-radius: 8px; padding: 9px 12px;
+  font-family: inherit; font-size: 15px; min-width: 90px;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none; border-color: var(--gold);
+}
+.field textarea { width: 100%; resize: vertical; }
+
+.btn {
+  background: var(--navy);
+  color: #fff; border: none; border-radius: 999px;
+  padding: 10px 30px; font-family: inherit; font-size: 16px; font-weight: 700;
+  letter-spacing: .2em; cursor: pointer; transition: all .15s;
+}
+.btn:hover { background: var(--navy-mid); transform: translateY(-1px); }
+.btn:disabled { opacity: .5; cursor: wait; transform: none; }
+.btn.ghost {
+  background: none; border: 1.5px solid var(--navy); color: var(--navy);
+  font-weight: 400;
+}
+.btn.ghost:hover { background: var(--navy); color: #fff; }
+.btn.small { padding: 6px 18px; font-size: 14px; }
+
+/* ---------- 結果呈現 ---------- */
+.result { margin-top: 18px; }
+.tag {
+  display: inline-block; border: 1px solid var(--panel-border); border-radius: 6px;
+  padding: 1px 10px; margin: 2px 4px 2px 0; font-size: 13.5px; color: var(--ink-dim);
+  background: var(--cream);
+}
+.tag.gold { color: var(--gold-deep); border-color: rgba(201, 150, 10, .45); background: rgba(226,164,35, .14); }
+.big-glyph { font-size: 64px; text-align: center; line-height: 1.2; color: var(--navy); }
+.fortune-level {
+  display: inline-block; font-size: 22px; font-weight: 700; letter-spacing: .3em;
+  padding: 4px 22px; border-radius: 10px; margin: 6px 0;
+}
+.fortune-level.good { color: var(--gold-deep); border: 1px solid rgba(201, 150, 10, .5); background: rgba(226,164,35, .14); }
+.fortune-level.mid { color: var(--ink-dim); border: 1px solid var(--panel-border); background: var(--cream); }
+.fortune-level.bad { color: var(--cinnabar); border: 1px solid rgba(176, 48, 32, .4); background: rgba(176, 48, 32, .06); }
+
+.aspect-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+.aspect {
+  background: var(--cream); border: 1px solid var(--panel-border);
+  border-radius: 10px; padding: 13px 15px; font-size: 14.5px;
+}
+.aspect b { color: var(--gold-deep); display: block; margin-bottom: 4px; letter-spacing: .1em; }
+
+table.chart { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+table.chart th, table.chart td {
+  border: 1px solid var(--panel-border); padding: 8px 10px; text-align: center;
+}
+table.chart th { color: var(--gold-deep); font-weight: 400; letter-spacing: .12em; background: var(--cream); }
+table.chart .big { font-size: 22px; letter-spacing: .1em; color: var(--navy); }
+
+.poem { text-align: center; font-size: 19px; line-height: 2.2; letter-spacing: .15em; color: var(--ink); }
+.muted { color: var(--ink-dim); font-size: 13.5px; }
+.divider { border: none; border-top: 1px dashed rgba(201, 150, 10, .4); margin: 18px 0; }
+
+/* 五行條 */
+.wx-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 14px; }
+.wx-bar .bar { height: 12px; border-radius: 6px; min-width: 4px; transition: width .6s ease; }
+.wx-木 { background: #6B8F4E; } .wx-火 { background: #B8402C; } .wx-土 { background: #B08A3E; }
+.wx-金 { background: #A9A296; } .wx-水 { background: #3A6599; }
+
+/* ---------- 塔羅牌 ---------- */
+.tarot-spread { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 18px 0; }
+.tarot-card {
+  width: 130px; min-height: 200px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--navy-mid);
+  background: repeating-linear-gradient(45deg, #2D4A6E, #2D4A6E 8px, #35547C 8px, #35547C 16px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: transform .5s, box-shadow .3s; position: relative;
+  font-family: inherit; color: #F2CC74;
+}
+.tarot-card.revealed {
+  background: linear-gradient(160deg, #FFFDF6, #F7F0E2);
+  border-color: var(--gold);
+  box-shadow: 0 8px 26px rgba(201, 150, 10, .18);
+  cursor: default;
+  color: var(--ink);
+}
+.tarot-card .back-mark { font-size: 42px; opacity: .85; }
+.tarot-card .face { padding: 12px 8px; text-align: center; }
+.tarot-card .face .emoji { font-size: 40px; display: block; position: relative; }
+.tarot-card .face .rank-badge {
+  position: absolute; top: -4px; right: 50%; margin-right: -28px;
+  font-size: 11px; font-weight: 700; color: var(--gold-deep);
+  background: var(--panel); border: 1px solid var(--gold-mid); border-radius: 8px;
+  padding: 0 4px; line-height: 1.5;
+}
+.tarot-card .face .cname { font-size: 15.5px; color: var(--navy); font-weight: 700; margin-top: 6px; letter-spacing: .08em; }
+.tarot-card .face .pos-label { font-size: 12px; color: var(--ink-dim); }
+.tarot-card .face .rev { color: var(--cinnabar); }
+.tarot-card.reversed-card .face .emoji { transform: rotate(180deg); }
+.tarot-card .slot-label {
+  position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+  background: var(--gold); color: #fff; font-size: 11.5px;
+  padding: 0 10px; border-radius: 6px; white-space: nowrap;
+}
+
+/* ---------- 紫微命盤 ---------- */
+.ziwei-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, minmax(120px, auto));
+  gap: 4px; margin: 14px 0;
+}
+.zw-palace {
+  border: 1px solid var(--panel-border); border-radius: 8px;
+  padding: 8px; font-size: 12.5px; background: #fff;
+  display: flex; flex-direction: column;
+}
+.zw-palace .pname { color: var(--gold-deep); font-size: 13px; letter-spacing: .1em; font-weight: 700; }
+.zw-palace .pgz { color: var(--ink-faint); font-size: 11.5px; float: right; }
+.zw-palace .stars-main { color: var(--navy); font-weight: 700; font-size: 14px; margin-top: 3px; }
+.zw-palace .stars-min { color: var(--ink-dim); margin-top: 2px; }
+.zw-palace .hua { color: var(--cinnabar); }
+.zw-palace.ming { border-color: var(--gold); border-width: 2px; background: rgba(226,164,35, .1); }
+.zw-center {
+  grid-column: 2 / 4; grid-row: 2 / 4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 1px solid var(--panel-border); border-radius: 8px;
+  background: var(--cream); text-align: center; font-size: 13.5px; padding: 10px;
+}
+.zw-center > div:first-child { color: var(--navy) !important; }
+
+/* ---------- 奇門遁甲 ---------- */
+.qimen-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 14px 0; max-width: 560px; }
+.qm-cell {
+  border: 1px solid var(--panel-border); border-radius: 8px; aspect-ratio: 1.15;
+  padding: 8px; font-size: 13px; background: #fff;
+  display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+}
+.qm-cell .god { color: var(--cinnabar); font-size: 12.5px; }
+.qm-cell .star { color: var(--gold-deep); font-weight: 700; }
+.qm-cell .door { color: var(--navy-mid); font-weight: 700; }
+.qm-cell .gz { color: var(--ink-dim); font-size: 14.5px; letter-spacing: .15em; font-weight: 400; }
+.qm-cell .gong { color: var(--ink-faint); font-size: 11px; }
+.qm-cell.zhifu { border-color: var(--gold); border-width: 2px; background: rgba(226,164,35, .1); }
+
+/* ---------- 占星 ---------- */
+.astro-table td:first-child { text-align: left; }
+
+/* ---------- AI 解讀區 ---------- */
+.ai-box {
+  margin-top: 20px; border: 1.5px dashed rgba(201, 150, 10, .5);
+  border-radius: var(--radius); padding: 18px; background: rgba(226,164,35, .06);
+}
+.ai-box .ai-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ai-box .ai-head b { color: var(--gold-deep); letter-spacing: .1em; }
+.ai-output { margin-top: 14px; font-size: 15px; white-space: pre-wrap; }
+.ai-output .ai-h { display: block; font-size: 16px; color: var(--gold-deep); }
+.ai-output.loading { color: var(--ink-dim); }
+.spinner {
+  display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid rgba(201, 150, 10, .3); border-top-color: var(--gold);
+  animation: spin .8s linear infinite; vertical-align: -2px; margin-right: 6px;
+}
+
+/* ---------- 設定彈窗 ---------- */
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(26, 37, 53, .4); z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.modal {
+  background: var(--warm-white); border: 1px solid var(--panel-border); border-radius: var(--radius);
+  max-width: 520px; width: 100%; padding: 26px; box-shadow: 0 20px 60px rgba(26, 37, 53, .25);
+  max-height: 90vh; overflow-y: auto;
+}
+.modal h3 { color: var(--navy); letter-spacing: .15em; margin-bottom: 10px; }
+.modal .field { margin: 12px 0; }
+.modal .field input, .modal .field select { width: 100%; }
+
+.settings-fab {
+  position: fixed; right: 18px; bottom: 18px; z-index: 40;
+  background: var(--warm-white); border: 1px solid var(--panel-border); color: var(--navy);
+  border-radius: 999px; padding: 9px 18px; cursor: pointer; font-family: inherit;
+  font-size: 14px; box-shadow: var(--shadow);
+}
+.settings-fab:hover { border-color: var(--gold); color: var(--gold-deep); }
+
+footer.site {
+  text-align: center; margin-top: 60px; color: var(--ink-faint); font-size: 12.5px;
+  letter-spacing: .1em; line-height: 2;
+}
+footer.site a { color: var(--ink-dim); display: inline-block; padding: 10px 4px; margin: -10px 0; text-underline-offset: 4px; }
+
+/* ---------- 行動版 ---------- */
+@media (max-width: 720px) {
+  .wrap { padding: 14px 12px 76px; }
+  header.site { padding: 26px 0 18px; }
+  header.site h1 { font-size: 30px; }
+  header.site .taiji { font-size: 34px; }
+  header.site .free-badge { font-size: 11.5px; padding: 2px 12px; }
+
+  .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
+  .menu-card { padding: 14px 12px 12px; }
+  .menu-card .icon { font-size: 24px; }
+  .menu-card h3 { font-size: 15.5px; letter-spacing: .06em; margin: 5px 0 3px; }
+  .menu-card p { font-size: 11.8px; line-height: 1.5; }
+  .menu-card .free-tag { display: none; }
+  .menu-card.wide { padding: 16px; }
+
+  .topbar { padding: 12px 0 4px; }
+  .topbar h2 { font-size: 19px; letter-spacing: .1em; }
+  .btn-back { padding: 4px 12px; font-size: 13px; }
+
+  .panel { padding: 16px 13px; border-radius: 12px; }
+  .panel h3 { font-size: 16.5px; }
+  .form-grid { gap: 10px; }
+  .field input, .field select, .field textarea { font-size: 16px; padding: 10px 12px; } /* 16px 避免 iOS 自動縮放 */
+  .btn:not(.small) { width: 100%; }
+
+  table.chart { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: 13.5px; }
+  table.chart th, table.chart td { padding: 6px 7px; white-space: nowrap; }
+  table.chart .big { font-size: 18px; }
+
+  .aspect-grid { grid-template-columns: 1fr; }
+  .big-glyph { font-size: 48px; }
+  .fortune-level { font-size: 18px; padding: 3px 16px; }
+  .poem { font-size: 16px; line-height: 2; letter-spacing: .1em; }
+
+  .ziwei-grid { font-size: 10.5px; gap: 3px; grid-template-rows: repeat(4, minmax(92px, auto)); }
+  .zw-palace { padding: 4px; font-size: 10.5px; }
+  .zw-palace .stars-main { font-size: 12px; }
+  .zw-center { font-size: 11.5px; padding: 6px; }
+  .qimen-grid { max-width: 100%; }
+  .qm-cell { padding: 5px; font-size: 11.5px; }
+  .tarot-card { width: 86px; min-height: 146px; }
+  .tarot-card .face .emoji { font-size: 30px; }
+  .tarot-card .face .cname { font-size: 13px; }
+
+  .ai-box { padding: 13px; }
+  .ai-followup { flex-direction: column; align-items: stretch !important; }
+  .ai-followup .ai-ask { width: 100%; }
+  .result-tools { justify-content: stretch !important; }
+  .result-tools .btn { flex: 1; }
+
+  .settings-fab { right: 12px; bottom: 12px; padding: 8px 14px; font-size: 13px; }
+  .modal { padding: 18px; }
+}
+
+/* ---------- 塔羅牌面 ---------- */
+.tarot-spread { align-items: flex-start; }
+.tarot-card:not(.revealed) { aspect-ratio: 553 / 992; min-height: 0; padding: 0; border: 0; outline: 0; border-radius: 4.5% / 2.5%; background: #2f5482 url(../img/tarot/back.webp) center / 100% 100%; }
+.tarot-card:not(.revealed) .back-mark { display: none; }
+.tarot-spread .tarot-card.revealed, #tr-daily .tarot-card.revealed { border-color: var(--st-cream, #fff1d6); }
+.tarot-card.revealed { cursor: zoom-in; padding: 0; justify-content: flex-start; }
+.tarot-card .face { display: block; width: 100%; padding: 0 0 10px; }
+.tarot-card .face .tc-img { display: block; width: 100%; height: auto; margin-bottom: 8px; }
+.tc-img.rev { transform: rotate(180deg); }
+.tarot-card .face .emoji { display: inline-block; font-size: 20px; vertical-align: -4px; line-height: 1; }
+.tarot-card .face .rank-badge { display: none; }
+.tarot-card .face .cname { margin: 0 2px; }
+.tarot-card .face .pos-label { display: block; line-height: 1.5; }
+.tarot-card .face .kw { display: block; font-size: 11.5px; line-height: 1.5; padding: 0 6px; margin-top: 2px; }
+.tarot-card .slot-label { z-index: 2; }
+.aspect p b { display: inline; margin: 0; }
+/* 圖讀不到（離線又沒看過）就退回原本的大圖示 */
+.tarot-card .face.noimg { padding-top: 26px; }
+.tarot-card .face.noimg .emoji { display: block; font-size: 40px; margin-bottom: 6px; }
+.tarot-card .face.noimg .rank-badge { display: block; }
+.tarot-spread .tarot-card.revealed .face { animation: tc-flip .35s ease-out; }
+@keyframes tc-flip { from { transform: rotateY(88deg); } to { transform: none; } }
+.tr-read { display: flex; gap: 14px; align-items: flex-start; margin: 4px 0 14px; }
+.tr-read > div { flex: 1; min-width: 0; }
+.tr-thumb { flex: none; width: 74px; padding: 0; border: 1px solid var(--panel-border); background: #fff; cursor: zoom-in; line-height: 0; }
+.tr-thumb .tc-img { width: 100%; height: auto; }
+.tr-thumb.noimg { display: none; }
+.tc-modal { max-width: 420px; text-align: center; }
+.tc-modal h3 small { font-size: 15px; letter-spacing: 0; }
+.tc-big .tc-live { width: min(100%, 346px, calc(66vh * 553 / 992)); margin: 0 auto; }
+/* 會動的牌面：窗口照外框的形狀挖，編號從牌面剪一塊蓋回來 */
+.tc-live { display: block; position: relative; aspect-ratio: 553 / 992; line-height: 0; }
+.tc-live.rev { transform: rotate(180deg); }
+.tc-live > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tc-live .tc-img { filter: drop-shadow(0 2px 5px #14233a40); }
+.tc-live.rev .tc-img { filter: drop-shadow(0 -2px 5px #14233a40); }
+.tc-win { opacity: 0; -webkit-mask: url(../img/tarot/window.webp) center / 100% 100% no-repeat; mask: url(../img/tarot/window.webp) center / 100% 100% no-repeat; }
+.tc-win video { position: absolute; left: 2.53%; top: 4.44%; width: 94.94%; height: 85.69%; object-fit: fill; }
+.tc-num { opacity: 0; clip-path: inset(1.7% calc((276.5 - var(--w) / 2 - 3) / 553 * 100%) 93.4% calc((276.5 - var(--w) / 2 - 3) / 553 * 100%) round 24px); }
+.tc-live.on .tc-win, .tc-live.on .tc-num { opacity: 1; transition: opacity .4s; }
+.tc-live.noimg { background: #2f5482; border-radius: 4.5% / 2.5%; overflow: hidden; }
+.tc-live.noimg:not(.on)::before { content: '這張大圖讀不到，連上網路再試一次。'; position: absolute; inset: 40% 10% auto; color: #fff1d6; line-height: 1.6; }
+.tc-act { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+.tc-src { margin-top: 16px; }
+
+/* ---------- 塔羅小劇場 ---------- */
+.tt-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.tt-slot { display: flex; flex-direction: column; min-width: 0; }
+.tt-slot > b { text-align: center; margin-bottom: 6px; font-size: 15px; }
+.tt-back {
+  aspect-ratio: 553 / 992; width: 100%; padding: 0; border: 0; border-radius: 4.5% / 2.5%; cursor: pointer; background: #2f5482 url(../img/tarot/back.webp) center / 100% 100%;
+  color: #ffe6b0; font-family: inherit; font-weight: 700; font-size: 15px; line-height: 1.4; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; box-shadow: 0 2px 8px #14233a40;
+}
+.tt-back span { background: #14233a; color: #fff1d6; padding: 5px 12px; border-radius: 3px; margin-bottom: 14%; }
+.tt-back:hover { filter: brightness(1.08); }
+.tt-show { outline: 0; text-align: center; display: flex; flex-direction: column; flex: 1; }
+.tt-card { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; animation: tc-flip .4s ease-out; }
+.tt-name { font-weight: 700; font-size: 16px; line-height: 1.4; color: var(--navy); padding: 8px 4px 0; }
+.tt-name small { font-size: 14px; margin-left: 6px; color: var(--ink-dim); }
+.tt-name small.rev { color: var(--cinnabar); }
+.tt-say { font-size: 16px; line-height: 1.5; min-height: 1.5em; padding: 2px 8px 8px; margin: 0; }
+@media (max-width: 720px) {
+  .tarot-card { width: 92px; }
+  .tarot-spread { gap: 12px 8px; }
+  .tarot-card .face .cname { font-size: 13.5px; letter-spacing: 0; }
+  .tarot-card .face .emoji { font-size: 16px; vertical-align: -3px; }
+  .tr-thumb { width: 62px; }
+  /* 手機一次看一張，往左滑看下一張 */
+  .tt-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding: 2px 2px 10px; margin-inline: -2px; }
+  .tt-slot { flex: 0 0 82%; scroll-snap-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .tt-card, .tarot-spread .tarot-card.revealed .face { animation: none; } }
+
+/* ---------- 求籤擲筊 ---------- */
+.qq-modes { display: inline-flex; max-width: 100%; border: 2px solid var(--st-c, #3a6599); border-radius: 3px; overflow: hidden; margin-bottom: 18px; }
+.qq-modes button { border: 0; background: none; font-family: inherit; font-weight: 700; font-size: 15px; line-height: 1.3; min-height: 44px; padding: 0 16px; cursor: pointer; color: var(--st-c2, #2b4f7c); }
+.qq-modes button + button { border-left: 2px solid var(--st-c, #3a6599); }
+.qq-modes button[aria-pressed=true] { background: var(--st-c, #3a6599); color: #fff; }
+.qq-modes button:focus-visible { outline-offset: -4px; }
+.qq-stage { height: 128px; display: flex; align-items: center; justify-content: center; }
+.qq-stage [hidden], .qq-dots[hidden], .qq-skip[hidden] { display: none; }
+#qq-tube { transition: transform .1s; }
+.qq-jiao { display: flex; gap: 26px; align-items: flex-end; }
+.qq-jiao .pc { width: 104px; }
+.qq-jiao svg { display: block; width: 100%; height: auto; }
+.qq-jiao b { display: block; margin-top: 6px; font-size: 14px; color: var(--ink-dim); }
+.qq-jiao.fly b { visibility: hidden; }
+.qq-jiao.fly .pc { animation: qq-fly .88s cubic-bezier(.3, .1, .6, 1) both; }
+.qq-jiao.fly .pc + .pc { animation-name: qq-fly2; }
+.qq-jiao.down .pc svg { animation: qq-land .3s ease-out; transform: rotate(-9deg); }
+.qq-jiao.down .pc + .pc svg { transform: rotate(7deg); }
+@keyframes qq-fly { 0% { transform: none; } 45% { transform: translateY(-62px) rotate(250deg); } 100% { transform: rotate(351deg); } }
+@keyframes qq-fly2 { 0% { transform: none; } 50% { transform: translateY(-74px) rotate(-220deg); } 100% { transform: rotate(-353deg); } }
+@keyframes qq-land { 40% { transform: translateY(-9px) rotate(4deg); } }
+.qq-num { font: 400 30px/1.2 var(--st-sign, inherit); color: var(--navy); min-height: 36px; }
+.qq-msg { font-size: 16.5px; font-weight: 500; min-height: 1.7em; margin: 4px 0 0; }
+.qq-dots { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+.qq-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #a22f1f; }
+.qq-dots i.on { background: #a22f1f; }
+.qq-skip { background: none; border: 0; font: inherit; font-size: 14.5px; color: var(--ink-dim); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 44px; margin-top: 4px; }
+@media (max-width: 420px) { .qq-modes button { padding: 0 10px; font-size: 14px; } .qq-jiao .pc { width: 92px; } }
+@media (prefers-reduced-motion: reduce) { .qq-jiao .pc, .qq-jiao .pc svg { animation: none !important; } }
