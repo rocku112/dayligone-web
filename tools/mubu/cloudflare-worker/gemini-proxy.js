@@ -37,6 +37,9 @@ const MODELS = [
 const MAX_OUTPUT_TOKENS = 4000; // 伺服器端強制上限，不採信客端傳來的數值，避免被濫用打爆額度
 const MAX_MESSAGES = 20;        // 單次請求最多幾輪對話（含追問）
 const MAX_TOTAL_CHARS = 20000;  // 所有訊息合計字數上限
+// 網站已改連 ai.dayligone.com。舊的 workers.dev 網址留到這個時間，之後一律回 410、不呼叫 AI；新網址不受影響。
+const OLD_HOST_ENDS = Date.parse('2027-01-12T00:00:00+08:00');
+const oldHostClosed = (url, now) => now >= OLD_HOST_ENDS && new URL(url).hostname.endsWith('.workers.dev');
 
 function corsHeaders(origin) {
   const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
@@ -58,6 +61,7 @@ export default {
     const headers = corsHeaders(origin);
 
     if (request.method === 'OPTIONS') return new Response(null, { headers });
+    if (oldHostClosed(request.url, Date.now())) return json(410, { error: '網頁有新版，請重新整理一次再試' }, headers);
     if (request.method !== 'POST') return json(405, { error: 'method not allowed' }, headers);
     if (!env.GEMINI_API_KEY) return json(500, { error: '尚未設定 GEMINI_API_KEY，請至 Worker 設定加入機密變數' }, headers);
 
