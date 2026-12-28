@@ -23,8 +23,6 @@ js/
   tool-redact.js      工具 12：個資遮蔽（prefix rd）
   folder.js           整個資料夾（見下）
   app.js              launchTool、hash routing、鍵盤快捷鍵、CHAIN_MAP/showChain、範例載入
-test.html             自動化測試頁（見下）
-test-suite.js         測試案例
 ```
 
 **載入順序很重要**：`core.js` 先，再來 `photo.js`，各 `tool-*.js`，`folder.js`，最後 `app.js`。都是 classic script，依文件順序執行、共用全域作用域（top-level `const`/`let` 跨檔可用、`function` 宣告掛在 window）。改動時保持 `<script src>` 在原位即可維持既有行為。
@@ -45,7 +43,7 @@ test-suite.js         測試案例
 
 ## 測試
 
-直接用瀏覽器開 `test.html`（需經 http，非 file://；本機可 `python -m http.server` 後開 `/tools/luoxia/test.html`）。它會在隱藏 iframe 載入真實 `index.html`，把 `test-suite.js` 注入其作用域執行，顯示 PASS/FAIL 表。其中 `folder:` 開頭的案例會在瀏覽器給這個網站的私有空間（OPFS）建一個真的測試資料夾，跑完就刪，不碰使用者的檔案。涵蓋：分頁切換、頁碼解析、頁面管理/浮水印/標註/混合合併的匯出（頁數、旋轉、嵌圖）、改字偵測與還原、縮放數學、字體偵測、壓縮/縮放邏輯邊界。
+測試頁（`test.html`、`test-suite.js`）2026-12-29 起不放在正式網站上。要測時在本機取回：`git checkout 6c0e232 -- tools/luoxia/test.html tools/luoxia/test-suite.js`，測完不要推上去。用瀏覽器開 `test.html`（需經 http，非 file://；本機可 `python -m http.server` 後開 `/tools/luoxia/test.html`）。它會在隱藏 iframe 載入真實 `index.html`，把 `test-suite.js` 注入其作用域執行，顯示 PASS/FAIL 表。其中 `folder:` 開頭的案例會在瀏覽器給這個網站的私有空間（OPFS）建一個真的測試資料夾，跑完就刪，不碰使用者的檔案。涵蓋：分頁切換、頁碼解析、頁面管理/浮水印/標註/混合合併的匯出（頁數、旋轉、嵌圖）、改字偵測與還原、縮放數學、字體偵測、壓縮/縮放邏輯邊界。
 
 注意：pdf.js 的 `page.render()` 畫到 canvas 在某些無頭環境會 hang，因此測試以 stub（如 `pmThumbFor`）或直接設定狀態的方式避開實際渲染，只驗證資料邏輯與 pdf-lib 匯出。
 
