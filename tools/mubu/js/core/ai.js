@@ -4,7 +4,7 @@
  */
 const AI = (() => {
   const LS_KEY = 'mubu.ai.config';
-  const SHARED_PROXY_URL = 'https://mubu-ai-proxy.evil1203.workers.dev';
+  const SHARED_PROXY_URL = 'https://ai.dayligone.com';
 
   function getConfig() {
     try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) { return {}; }
