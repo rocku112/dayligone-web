@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>串門島</title>
+<meta name="description" content="一座可以走來走去的 3D 小島，點島上的小屋就能打開理賠小工具，也能進屋逛、種田、出海。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#8cc4b8">
+<link rel="stylesheet" href="a-fa088d79/style.css">
+<link rel="modulepreload" href="a-fa088d79/main-QBLBSX3D.js"><link rel="modulepreload" href="a-fa088d79/SBZLW7WF.js"><link rel="modulepreload" href="a-fa088d79/MF267JCZ.js"><link rel="modulepreload" href="a-fa088d79/Q6KBU47U.js"><link rel="modulepreload" href="a-fa088d79/3YED2R4J.js"><link rel="modulepreload" href="a-fa088d79/BCMWDDOE.js"><link rel="modulepreload" href="a-fa088d79/7ANG2LVL.js"><link rel="modulepreload" href="a-fa088d79/IFYV3APW.js"><link rel="modulepreload" href="a-fa088d79/ZMHGGHPR.js"><link rel="modulepreload" href="a-fa088d79/PV7UNCK5.js"><link rel="modulepreload" href="a-fa088d79/QHAC4JLR.js"><link rel="modulepreload" href="a-fa088d79/VJLMAE5S.js"><link rel="modulepreload" href="a-fa088d79/DDHBIMWY.js"><link rel="modulepreload" href="a-fa088d79/V2CBQIIV.js"><link rel="modulepreload" href="a-fa088d79/43SIZ7NO.js"><link rel="modulepreload" href="a-fa088d79/MBTZJWVX.js"><link rel="modulepreload" href="a-fa088d79/FQMRIQNK.js"><link rel="preload" href="a-fa088d79/vendor/huninn.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body data-mood="afternoon">
+<canvas id="view" tabindex="0" aria-label="3D 小島。方向鍵轉動，加減鍵遠近。"></canvas>
+<div id="tags"></div>
+<div id="bubble" class="bub" role="status" hidden></div><div id="bubble2" class="bub" role="status" hidden></div><div id="bubble3" class="bub folk" role="status" hidden></div>
+
+<header>
+  <h1 id="name"></h1>
+  <details id="list">
+    <summary>工具清單</summary>
+    <nav id="links" aria-label="工具"></nav>
+  </details>
+</header>
+
+<div id="moods" hidden><button id="skyBtn" type="button" aria-expanded="false" aria-controls="sky"></button></div>
+<section id="cook" class="pop" aria-label="煮東西" hidden>
+  <div id="dishes"></div>
+  <p id="cookNote" class="note"></p>
+</section>
+<section id="sky" class="pop" aria-label="光線和天氣" hidden>
+  <fieldset><legend>光線</legend><div id="lights" class="chips"></div></fieldset>
+  <fieldset><legend>動態</legend><div id="moves" class="chips"></div></fieldset>
+  <fieldset><legend>天氣</legend><div id="skies" class="chips"></div></fieldset>
+  <fieldset><legend>節日</legend><div id="fests" class="chips"></div></fieldset>
+  <p class="note">自動：小島自己的天氣，四小時換一次，跟外面的天氣無關。下雨會幫田澆水。節日照日期自己布置，也可以先點來看。</p>
+</section>
+
+<div id="roomBar" role="group" aria-label="小屋裡面" hidden><button id="roomLight" type="button">關燈</button><button id="roomDo" type="button" aria-expanded="false" aria-controls="todo">做什麼</button><button id="roomOut" type="button">出去</button></div>
+<a id="roomTool" target="_blank" rel="noopener" hidden><small>打開</small><span id="roomToolName"></span></a>
+
+<div id="corner" hidden>
+  <button id="home" type="button" hidden>看全島</button>
+  <div id="tray" role="group" aria-label="更多" hidden>
+    <button id="petBtn" type="button" aria-expanded="false" aria-controls="pet"></button>
+    <button id="bagBtn" type="button" aria-expanded="false" aria-controls="bag" hidden>布置</button>
+    <button id="skyBtn2" type="button" aria-expanded="false" aria-controls="sky">光線</button>
+    <button id="sound" type="button" aria-expanded="false" aria-controls="tune">聲音</button>
+    <button id="closetBtn" type="button" hidden>換裝</button>
+    <button id="viewBtn" type="button" hidden>鏡頭</button>
+    <button id="info" type="button">關於</button>
+  </div>
+  <button id="play" type="button">下去走走</button>
+  <button id="gamesBtn" type="button" aria-expanded="false" aria-controls="games" hidden>玩法</button>
+  <button id="moreBtn" type="button" aria-expanded="false" aria-controls="tray">更多</button>
+</div>
+
+<section id="tune" class="pop" aria-label="聲音" hidden>
+  <button id="tuneOn" type="button" aria-pressed="false">播放</button>
+  <fieldset><legend>音樂</legend><div id="songs" class="chips"></div>
+    <label>音量<input id="songVol" type="range" min="0" max="100"></label></fieldset>
+  <fieldset><legend>環境音</legend><div id="ambs" class="chips"></div>
+    <label>音量<input id="ambVol" type="range" min="0" max="100"></label></fieldset>
+  <p id="tuneNote" class="note" role="status"></p>
+</section>
+
+<section id="games" class="pop" aria-label="玩法" hidden>
+  <div id="plays"></div>
+  <fieldset><legend>主角</legend><div id="heroes" class="chips"></div></fieldset>
+  <fieldset><legend>進度</legend><div class="chips"><button id="saveCopy" type="button">複製進度</button><button id="savePaste" type="button">貼上進度</button></div>
+    <div id="saveBox" hidden><textarea id="saveText" rows="3" spellcheck="false" aria-label="進度"></textarea><button id="saveLoad" type="button">讀取</button></div>
+    <p id="saveNote" class="note" role="status"></p></fieldset>
+</section>
+
+<section id="bag" class="pop" aria-label="布置" hidden>
+  <div id="mats"></div>
+  <div id="goods"></div>
+  <div class="chips"><button id="moveBtn" type="button">搬已經擺好的</button><button id="tidyBtn" type="button">全部收起來</button></div>
+  <p id="bagCount" class="note"></p>
+</section>
+
+<section id="pet" class="pop" aria-label="互動" hidden>
+  <div id="petHead"><div><b id="petName"></b><span id="petLevel"></span><button id="petEdit" type="button">改名字</button></div><i><i id="petBar"></i></i><p id="petNature" class="note"></p></div>
+  <form id="petForm" hidden><label><span id="palLabel"></span><input id="palName" maxlength="8" autocomplete="off"></label><label><span id="meLabel"></span><input id="meName" maxlength="8" autocomplete="off"></label><label><span>小狗</span><input id="dogName" maxlength="8" autocomplete="off"></label><button type="submit">好</button></form>
+  <div id="petTabs" role="tablist" aria-label="互動分類"></div>
+  <div class="pane" data-tab="day"><div id="petActs" class="tiles"></div><div id="petFood" class="chips" hidden></div></div>
+  <div class="pane" data-tab="hug"><div id="petHug" class="tiles four"></div></div>
+  <div class="pane" data-tab="play"><div id="petPlay" class="tiles"></div></div>
+  <div class="pane" data-tab="show"><div id="petMoves" class="tiles"></div><p id="petNext" class="note"></p></div>
+  <div class="pane" data-tab="log"><ul id="petLog"></ul><p id="petBlank" class="note">還沒有紀錄，一起做點什麼吧。</p></div>
+</section>
+
+<section id="closet" class="pop" aria-label="衣櫃" hidden>
+  <div id="closetWho" class="chips"></div>
+  <div id="closetSlots" class="chips"></div>
+  <div id="closetItems"></div>
+  <div id="closetTint" role="group" aria-label="顏色" hidden></div>
+  <div id="closetPat" class="chips" role="group" aria-label="花紋" hidden></div>
+  <div class="chips"><button id="closetMix" type="button">隨便搭一套</button><button id="closetOff" type="button">都不穿</button><button id="closetDone" type="button">好了</button></div>
+</section>
+
+<section id="notes" class="pop" aria-label="留言板" hidden>
+  <div id="noteList"></div>
+  <button id="notesClose" type="button">關閉</button>
+</section>
+
+<section id="book" class="pop" aria-label="探險手冊" hidden>
+  <p id="bookCount" class="rec"></p>
+  <div id="bookList"></div>
+  <button id="bookClose" type="button">關閉</button>
+</section>
+
+<section id="folk" class="pop" aria-label="島上的居民" hidden>
+  <p id="folkCount" class="rec"></p>
+  <div id="folkList" class="pages"></div>
+  <button id="folkClose" type="button">關閉</button>
+</section>
+
+<section id="album" class="pop" aria-label="相簿" hidden>
+  <p id="albumCount" class="rec"></p>
+  <div id="albumList"></div>
+  <button id="albumClose" type="button">關閉</button>
+</section>
+
+<section id="todo" class="pop" aria-label="做什麼" hidden>
+  <div id="todoList" class="chips"></div>
+</section>
+
+<figure id="snap" hidden><img id="snapPic" alt=""><figcaption id="snapText"></figcaption></figure>
+<div id="veil" hidden></div>
+<section id="seeds" aria-label="種什麼" hidden>
+  <p id="seedNote" class="note" role="status"></p><button id="seedDone" type="button" aria-label="關閉"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.500 4.500l11 11m0-11l-11 11"/></svg></button>
+  <div id="seedList"></div>
+</section>
+
+<div id="isleTags"></div>
+<div id="score" role="status" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="tour" role="group" aria-label="帶路" hidden><button id="tourGo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.500 9H15v8.500H9V12H4.500z"/></svg><span id="tourText"></span></button><button id="tourSkip" type="button">跳過</button></div>
+<div id="moveAsk" role="group" aria-label="動態" hidden><p>這台開了「減少動態」，所以小島大多停著。要讓它動起來嗎？</p><button id="moveYes" type="button">動起來</button><button id="moveNo" type="button">維持少動</button></div>
+<div id="landTip" role="group" aria-label="擴建島嶼" hidden><p id="landTipText"></p><button id="landGo" type="button">帶我去</button><button id="landNo" type="button">先不要</button></div>
+<div id="meter" hidden><i></i><b id="needle"></b></div>
+<div id="acts"><a id="actLink" target="_blank" rel="noopener" hidden>打開工具</a><button id="act" type="button" hidden></button><button id="act2" type="button" hidden></button><button id="act3" type="button" hidden></button></div>
+<div id="stick" aria-hidden="true" hidden><i></i></div>
+
+<section id="over" aria-label="這一局" hidden>
+  <div role="status"><p id="overName"></p><b id="overBig"></b><p id="overWhy"></p><div id="overGot"></div></div>
+  <div id="overBtns"><button id="overAgain" type="button">再玩一次</button><button id="overDone" type="button">好了</button></div>
+</section>
+
+<section id="card" aria-labelledby="cardName" hidden>
+  <button id="close" type="button" aria-label="關閉"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.500 4.500l11 11m0-11l-11 11"/></svg></button>
+  <h2 id="cardName" tabindex="-1"></h2>
+  <p id="cardAbout"></p>
+  <div id="cardBtns"><a id="enter" target="_blank" rel="noopener">打開工具</a><button id="inside" type="button" hidden>進屋逛逛</button></div>
+  <b id="wip" hidden>準備中</b>
+</section>
+
+<dialog id="about" aria-labelledby="aboutName">
+  <h2 id="aboutName">關於這座島</h2>
+  <p>點小屋再按「打開工具」，工具會在新分頁打開；按「進屋逛逛」會走進小屋裡面。拖曳可以轉，滾輪或兩指可以拉近。按「下去走走」可以自己在島上走，空白鍵或 J 是跳，手機按「跳」。</p>
+  <p>這頁只放連結，不讀也不存工具裡的資料。遊戲進度、相簿和音量只存在你這台的瀏覽器，不會傳出去；清掉瀏覽資料就會不見，要換手機可以用「複製進度」。</p>
+  <p class="small" id="speed"></p>
+  <p class="small">參考 <a href="https://github.com/funkuki/island-folio" target="_blank" rel="noopener">funkuki 的 island-folio</a>（MIT）製作。3D 用 three.js，字型是粉圓，曲子是為這座島寫的。</p>
+  <p class="small">錄音：海浪是 Luftrum 的 <a href="https://freesound.org/people/Luftrum/sounds/48412/" target="_blank" rel="noopener">oceanwavescrushing</a>、雨聲是 alex36917 的 <a href="https://freesound.org/people/alex36917/sounds/524605/" target="_blank" rel="noopener">rain ambience</a>，兩首都是 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a>，剪接、調過音量。其他來源和授權全文在<a href="licenses.txt" target="_blank" rel="noopener">授權說明</a>。</p>
+  <button id="aboutClose" type="button">關閉</button>
+</dialog>
+
+<div id="wait"><span id="waitText">小島載入中</span><i><i id="bar"></i></i></div>
+
+<script src="a-fa088d79/start.js"></script>
+<script type="module">window.isleSlow=setTimeout(()=>{document.getElementById('waitText').textContent='還在載入，急的話先從清單進工具。'},8000);import('./a-fa088d79/main-QBLBSX3D.js').catch(e=>{console.error(e);if(!document.body.classList.contains('flat'))window.flat()})</script>
+</body></html>
