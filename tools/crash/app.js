@@ -51,7 +51,8 @@ async function load(id) {
       place[i] = p; area[i] = +f[1]; lat[i] = +f[9]; lon[i] = +f[10];
     }
     if (N !== C.n) throw Error('件數不對'); // 只抓到一半，或抓到的不是資料
-    D = { lines, place, area, lat, lon, roads }; $('load').hidden = true; lock(false); return true;
+    const ps = IN ? await Insight.act(C, N).catch(() => null) : null; if (my !== token) return false;
+    D = { lines, place, area, lat, lon, roads, ps }; $('load').hidden = true; lock(false); return true;
   } catch (e) {
     if (my === token) { $('loadt').textContent = `${C.name}的資料沒載入成功，請重新整理頁面再試。`; $('loadb').parentNode.hidden = true; }
     return false;
@@ -62,7 +63,7 @@ const row = i => {
   const f = D.lines[i].split(','), e = f[5];
   return { i, t: f[0], a1: f[0].endsWith('!'), area: C.areas[f[1]] || '', place: f[2], dead: +f[3] || 0, hurt: +f[4] || 0,
     w: M.legend.w[b36(e[0])], l: M.legend.l[b36(e[1])], f: M.legend.t[b36(e[2])], p: M.legend.p[b36(e[3])], g: M.legend.g[b36(e[4])], type: M.legend.b[b36(e[5])], sp: e.slice(6),
-    cause: M.legend.d[b36(f[6])], veh: tally([...f[7]].map(c => M.legend.v[VC.indexOf(c)])), run: f[8] === '1', lat: f[9] / 1e5, lon: f[10] / 1e5, xy: f[9] !== '' };
+    cause: M.legend.d[b36(f[6])], veh: tally([...f[7]].map(c => M.legend.v[VC.indexOf(c)])), ps: D.ps ? Insight.parties(D.ps[i]) : null, run: f[8] === '1', lat: f[9] / 1e5, lon: f[10] / 1e5, xy: f[9] !== '' };
 };
 const inArea = i => $('area').value === '' || D.area[i] === +$('area').value;
 const top = (rows, f, n) => { const m = new Map(); for (const r of rows) for (const k of [].concat(f(r))) m.set(k, (m.get(k) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1]).slice(0, n); };
@@ -151,8 +152,10 @@ function draw() {
   } else if (v.loose) say.push(`另有 ${nf(v.loose)} 件只寫${v.lname.map(x => `「${esc(x)}」`).join('、')}沒寫是哪一段，沒算進來。`);
   if (v.over.length) say.push(`沒算進路名相近的${v.over.slice(0, 4).map(x => `「${esc(x)}」`).join('')}${v.over.length > 4 ? '等' : ''}。`);
   if (say.length) h += `<p class="note">${ic('pin')}<span>${say.join('')}</span></p>`;
+  if (IN) h += Insight.cardCompare(rows, C, v.qs.length === 2, !v.raw.length && !areaName, ic);
   h += `<div class="cols"><section class="card" style="--c:var(--terra)"><h3>${ic('why')}常見肇因</h3>${bars('cause', cz, cz[0][1])}</section><section class="card" style="--c:var(--navy2)"><h3>${ic('type')}事故型態</h3>${bars('type', ty, ty[0][1])}</section>`;
   if (v.pt.length) h += `<section class="card wide" style="--c:var(--green)"><h3>${ic('x')}這條路上最多事故的路口<small>點了看路口</small></h3>${bars('road', v.pt.slice(0, 8), v.pt[0][1])}</section>`;
+  if (IN) h += Insight.cardWho(rows, ic);
   h += '</div><section class="card g" id="list" style="--c:var(--gold)"></section>';
   $('res').innerHTML = h; view.rows = rows; list();
 }
@@ -162,7 +165,7 @@ function list() {
     + (f ? `<div class="flt">只看：${esc(FT[f[0]] ? FT[f[0]][0] : f[1])}<button type="button" class="lk" data-k="clear">看全部</button></div>` : '')
     + rs.slice(0, shown).map(r => {
       const map = !r.xy ? '' : `<a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=${r.lat},${r.lon}" target="_blank" rel="noopener">${ic('pin', 17)}地圖</a>`;
-      return `<article class="case"><time>${ymd(r.t)}<small>${r.t.slice(6, 8)}:${r.t.slice(8, 10)}</small></time><div class="bd"><p class="pl">${esc(r.area)} ${esc(r.place)}</p><p class="cz">${esc(r.type)}，<b>${esc(r.cause)}</b></p><p class="vs">${r.veh.map(([n, c]) => `<span>${ic(vic(n), 18)}${esc(n)}${c > 1 ? ' ×' + c : ''}</span>`).join('')}</p><p class="en">${esc([r.w, r.l, r.f, r.p, r.g === '無號誌' ? r.g : '有' + r.g, r.sp && '速限 ' + r.sp].filter(Boolean).join('・'))}</p>${map}</div><div class="rt">${r.dead ? `<span class="tag d">死亡 ${r.dead}</span>` : ''}${r.hurt ? `<span class="tag">受傷 ${r.hurt}</span>` : ''}${r.run ? '<span class="tag r">肇逃</span>' : ''}${map}</div></article>`;
+      return `<article class="case"><time>${ymd(r.t)}<small>${r.t.slice(6, 8)}:${r.t.slice(8, 10)}</small></time><div class="bd"><p class="pl">${esc(r.area)} ${esc(r.place)}</p>${r.ps ? `<p class="cz">${esc(r.type)}</p>${Insight.caseParties(r.ps, ic, vic, r.cause)}` : `<p class="cz">${esc(r.type)}，<b>${esc(r.cause)}</b></p><p class="vs">${r.veh.map(([n, c]) => `<span>${ic(vic(n), 18)}${esc(n)}${c > 1 ? ' ×' + c : ''}</span>`).join('')}</p>`}<p class="en">${esc([r.w, r.l, r.f, r.p, r.g === '無號誌' ? r.g : '有' + r.g, r.sp && '速限 ' + r.sp].filter(Boolean).join('・'))}</p>${map}</div><div class="rt">${r.dead ? `<span class="tag d">死亡 ${r.dead}</span>` : ''}${r.hurt ? `<span class="tag">受傷 ${r.hurt}</span>` : ''}${r.run ? '<span class="tag r">肇逃</span>' : ''}${map}</div></article>`;
     }).join('') + (rs.length > shown ? `<button type="button" class="more" data-k="more">再看 ${Math.min(20, rs.length - shown)} 件</button>` : '');
 }
 function none(title, areaName) {
@@ -171,6 +174,7 @@ function none(title, areaName) {
 }
 $('res').addEventListener('click', e => {
   const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k, val = b.dataset.v;
+  if (k === 'pair') return Insight.openPair(val);
   if (k === 'county') { $('r1').value = $('r2').value = ''; pickCounty(M.counties.find(c => c.name === val).id); $('county').focus({ preventScroll: true }); scrollTo({ top: 0 }); }
   else if (k === 'more') { shown += 20; list(); }
   else if (k === 'road') { $('r1').value = view.raw[0]; $('r2').value = val; run(true); }
@@ -221,6 +225,20 @@ combo($('r2'), $('p2'), q => {
   return pc.v.filter(x => !q || x[0].includes(q)).slice(0, 12).map(([n, c]) => [n, c + ' 件']);
 });
 
+/* ---------- 分頁 ---------- */
+let IN = null; const TABS = ['road', 'pair', 'find'], drawn = {};
+function tab(k, top) {
+  if (!TABS.includes(k)) k = 'road';
+  for (const t of TABS) { const on = t === k, b = $('t-' + t); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('v-' + t).hidden = !on; }
+  if (k !== 'road') { if (!IN) $('v-' + k).innerHTML = '<div class="ttl"><h2>分析資料沒載入成功</h2><p>請重新整理頁面再試，查路口照常可以用。</p></div>'; else if (k === 'pair') Insight.pairTab($('v-pair')); else if (!drawn.find) { Insight.findings($('v-find')); drawn.find = 1; } }
+  if (top) document.querySelector('.tabs').scrollIntoView({ block: 'start' });
+}
+const goTab = (k, top) => { if (location.hash.slice(1) !== k) history.replaceState(null, '', '#' + k); tab(k, top); };
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) goTab(b.id.slice(2)); });
+document.querySelector('.tabs').addEventListener('keydown', e => { const i = TABS.findIndex(t => $('t-' + t) === document.activeElement), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (i < 0 || !d) return; e.preventDefault(); const n = TABS[(i + d + 3) % 3]; goTab(n); $('t-' + n).focus(); });
+addEventListener('hashchange', () => tab(location.hash.slice(1)));
+Insight.onGo(goTab);
+
 /* ---------- 開始 ---------- */
 $('go').addEventListener('click', () => run(true)); // 不用 form：頁面放在限制送出表單的框裡也能查
 $('area').addEventListener('change', () => run());
@@ -230,6 +248,8 @@ document.querySelectorAll('.clr').forEach(b => b.addEventListener('click', () =>
 (async () => {
   try { M = JSON.parse(await getText('meta.json')); } catch { $('loadt').textContent = '資料沒載入成功，請重新整理頁面再試。'; return; }
   for (const y of M.years) { const p = String(y - 89); FT['y' + y] = [y + ' 年', r => r.t.startsWith(p)]; }
+  try { IN = await Insight.init(M); } catch { IN = null; }
+  if (location.hash) tab(location.hash.slice(1));
   $('upd').textContent = `資料在 ${M.got.replace(/-/g, '/')} 從警政署下載：受傷事故到 ${zhd(M.last)}，死亡事故到 ${zhd(M.lastA1)}。大約每月更新一次。`;
   $('county').innerHTML = '<option value="">不限</option>' + M.counties.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
