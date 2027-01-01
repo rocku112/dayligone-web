@@ -152,33 +152,6 @@
       <p style="text-align:center">三才：<b style="color:${okLv ? 'var(--gold-deep)' : 'var(--cinnabar)'}">${g.sancai.join(' ')}（天${g.tr.s}人、人${g.rd.s}地，${lv}）</b></p>`;
   }
 
-  // ---------- 三才五格詳批 ----------
-  const REN_TRAIT = {
-    木: '仁厚正直、有上進心與同情心，做事積極、講原則；個性略帶固執，認定的方向不易轉彎。',
-    火: '熱情外向、行動力強、光明磊落，有禮而重面子；性子偏急，宜修煉耐性與沉澱。',
-    土: '敦厚穩重、誠信踏實、重承諾與信用，是可靠的中流砥柱；稍嫌保守，變通與冒險是課題。',
-    金: '果決剛毅、重義氣有決斷、執行力強，講是非分明；個性稜角較硬，言語宜柔軟圓融。',
-    水: '聰明機智、善謀略、應變靈活、交際手腕佳；心思流動、情緒較敏感，需要定性與專注。'
-  };
-  const WAI_NOTE = {
-    木: '外緣正派、朋友多為君子之交，社交講義氣。', 火: '外緣熱絡、人脈廣、易成焦點，宜防交淺言深。',
-    土: '外緣穩定、貴人多為長輩實力派，重誠信。', 金: '外緣講原則、易得專業圈認同，稍顯距離感。',
-    水: '外緣活絡、八面玲瓏、桃花與人脈皆旺，宜辨真心。'
-  };
-  function detailHTML(g) {
-    const renWx = numWx(g.ren), waiWx = numWx(g.wai);
-    const rows = [
-      ['人格 · 主運（性格核心・中年運）', `${g.ren} ${luckOf(g.ren)}（${renWx}）`, `${REN_TRAIT[renWx]}人格是姓名的靈魂，主 25-45 歲的中年運與一生性格基調。`],
-      ['地格 · 前運（基礎運・少年至中年前）', `${g.di} ${luckOf(g.di)}（${numWx(g.di)}）`, `主 36 歲前的基礎運、學業、與部屬子女的緣分。${luckOf(g.di) === '吉' ? '基礎穩固，早年運勢有力。' : luckOf(g.di) === '凶' ? '早年較辛勞，宜穩紮穩打、勿躁進。' : '早年運勢平順中帶波折。'}`],
-      ['總格 · 後運（晚年運・事業成就）', `${g.zong} ${luckOf(g.zong)}（${numWx(g.zong)}）`, `主 36 歲後的後半生總體成就與晚年境遇。${luckOf(g.zong) === '吉' ? '後運亨通，越老越有福。' : luckOf(g.zong) === '凶' ? '晚運需留意健康與財務，宜及早規劃。' : '後運平穩，守成可安。'}`],
-      ['外格 · 副運（社交・外在助力）', `${g.wai} ${luckOf(g.wai)}（${waiWx}）`, `主人際、社交與外在機運。${WAI_NOTE[waiWx]}`],
-      ['天格 · 祖運（先天・影響較弱）', `${g.tian} ${luckOf(g.tian)}（${numWx(g.tian)}）`, '承自姓氏，代表先天與祖上，本身吉凶對個人影響較小，主要看它與人格的三才生剋。']
-    ];
-    return `<div class="aspect-grid" style="grid-template-columns:1fr">
-      ${rows.map(([t, n, d]) => `<div class="aspect"><b>${t}　<span style="color:var(--gold-deep)">${n}</span></b>${d}</div>`).join('')}
-    </div>`;
-  }
-
   // ---------- 音靈五行 & 讀音防呆 ----------
   // 聲母五行（五音）：牙木、舌火、喉土、齒金、唇水
   const SM_WX = {
@@ -269,29 +242,6 @@
     溫和數: { set: [5, 6, 11, 13, 15, 16, 24, 32, 35], t: '待人溫和，和家人相處融洽。' },
     薄弱數: { set: [2, 4, 9, 10, 12, 19, 20], t: '做事容易累或猶豫，先顧好作息，一步一步來。' }
   };
-  function specialHTML(g, gender) {
-    const grids = [['人格', g.ren], ['總格', g.zong], ['地格', g.di], ['外格', g.wai]];
-    const hits = [];
-    for (const [name, kind] of Object.entries(SPECIAL_NUM)) {
-      if (kind === undefined) continue;
-      if (name === '溫和數' && gender !== 'F') continue;
-      const where = grids.filter(([, v]) => kind.set.includes(((v - 1) % 81) + 1)).map(([n]) => n);
-      if (where.length) hits.push(`<div class="aspect"><b>${name}（${where.join('・')}）</b>${kind.t}</div>`);
-    }
-    return hits.length ? `<h4>數理特殊暗示</h4><div class="aspect-grid">${hits.join('')}</div>` : '';
-  }
-  // 格間五行關係
-  function relationHTML(g) {
-    const rel = (a, b) => a === b ? '比和（同氣相助）' : (wxSheng[a] === b ? `${a}生${b}（順生有力）` : (wxSheng[b] === a ? `${b}生${a}（受生得助）` : (wxKe[a] === b ? `${a}剋${b}（有壓力）` : `${b}剋${a}（受剋制）`)));
-    const renWx = numWx(g.ren), diWx = numWx(g.di), waiWx = numWx(g.wai), zongWx = numWx(g.zong);
-    return `<h4>格間關係（人際與家庭）</h4>
-      <div class="aspect-grid">
-        <div class="aspect"><b>人格 × 地格：${rel(renWx, diWx)}</b>主你與配偶、子女、部屬、家庭的相處。${wxSheng[renWx] === diWx || renWx === diWx || wxSheng[diWx] === renWx ? '家庭關係融洽、相互扶持。' : '家庭互動較有張力，需多體諒磨合。'}</div>
-        <div class="aspect"><b>人格 × 外格：${rel(renWx, waiWx)}</b>主你與外界、朋友、社會的緣分。${wxSheng[renWx] === waiWx || renWx === waiWx || wxSheng[waiWx] === renWx ? '外緣佳、貴人多、人際順。' : '人際要自己多主動一點。'}</div>
-        <div class="aspect"><b>人格 × 總格：${rel(renWx, zongWx)}</b>主你前半生（人格）與後半生（總格）的連貫。${wxSheng[renWx] === zongWx || renWx === zongWx || wxSheng[zongWx] === renWx ? '一生運勢連貫、漸入佳境。' : '中年以後常會換跑道，早點想好備案。'}</div>
-      </div>`;
-  }
-
   // 重名率（依語料字頻分層；tier 1 最常見～5 罕見）
   function commonness(cs) {
     if (typeof NameFreq === 'undefined') return null;
@@ -302,29 +252,6 @@
     if (avg <= 3.2) return { t: '常見', c: 'var(--ink-dim)' };
     if (avg <= 4.2) return { t: '較獨特', c: 'var(--gold-deep)' };
     return { t: '很獨特', c: 'var(--gold-deep)' };
-  }
-
-  // ---------- 三才組合詳解（依生剋型態） ----------
-  function sancaiComboHTML(g) {
-    const t = numWx(g.tian), r = numWx(g.ren), d = numWx(g.di);
-    const rel = (a, b) => a === b ? 'same' : (wxSheng[a] === b ? 'sheng' : (wxSheng[b] === a ? 'beSheng' : (wxKe[a] === b ? 'ke' : 'beKe')));
-    const th = rel(t, r), hd = rel(r, d); // 天對人、人對地
-    const desc = {
-      sheng: '生', beSheng: '受生', ke: '剋', beKe: '受剋', same: '比和'
-    };
-    // 上（天→人）：長輩祖蔭、成長環境；下（人→地）：子女部屬、根基
-    const up = { sheng: '得長輩祖上蔭助、成長順遂', beSheng: '需付出照顧長輩、少得庇蔭', ke: '早年受環境壓抑、須自立', beKe: '不服環境、力爭上游有成', same: '與長輩同心、承襲家風' }[th];
-    const down = { sheng: '有付出、旺子女部屬但略洩己力', beSheng: '得子女部屬與根基之助', ke: '對下較強勢、掌控力足', beKe: '基礎受制、須穩固根本', same: '根基同氣、上下一體' }[th === 'x' ? 'same' : hd];
-    const overall = (th === 'ke' || th === 'beKe' || hd === 'ke' || hd === 'beKe')
-      ? (th === 'beKe' && hd === 'sheng' ? '先抑後揚，中年後開展。' : '三才有相剋，起步比較費力，一步一步來就好。')
-      : '三才相生流通，運勢平順、貴人多助，屬吉配。';
-    const lv = sancaiLevel([t, r, d]), okLv = lv.includes('吉');
-    return `<h4>三才配置詳解 · ${t}${r}${d}</h4>
-      <div class="aspect-grid">
-        <div class="aspect"><b>天格${desc[th]}人格</b>${up}。</div>
-        <div class="aspect"><b>人格${desc[hd]}地格</b>${down}。</div>
-      </div>
-      <p><b style="color:${okLv ? 'var(--gold-deep)' : 'var(--cinnabar)'}">${!g.sancaiGood && (lv === '大吉' || lv === '吉') ? '五行雖然有剋，但屬於配得起來的剋，不用擔心。' : overall}</b>　傳統三才吉凶表：${t}${r}${d}列為「${lv}」。</p>`;
   }
 
   // ---------- 姓名總評分 ----------
@@ -364,22 +291,6 @@
     return `<h4>陰陽配置</h4><p>${yy.join('　')}（奇為陽、偶為陰，共 ${yang} 陽 ${5 - yang} 陰）<br>${note}</p>`;
   }
 
-  // ---------- 改名補救建議 ----------
-  function remedyHTML(g, birth) {
-    const bad = [];
-    if (luckOf(g.ren) === '凶') bad.push('人格（主運）');
-    if (luckOf(g.zong) === '凶') bad.push('總格（後運）');
-    if (luckOf(g.di) === '凶') bad.push('地格（前運）');
-    const scBad = !g.sancaiGood && !['大吉', '吉'].includes(sancaiLevel(g.sancai));
-    if (!bad.length && !scBad) return '';
-    let tips = [];
-    if (bad.length) tips.push(`${bad.join('、')}落凶數，建議改名時調整名字筆畫，使人格、總格落於吉數（如 11、13、15、16、21、23、24、25、31、33 等）。`);
-    if (scBad) tips.push('三才有相剋，可挑選五行相生的用字調和（讓天—人—地五行順接）。');
-    if (birth) tips.push(`八字喜用為 ${birth.like}${birth.avoid ? `，忌神為 ${birth.avoid}（避開此五行的字）` : ''}，補強喜用五行的字有助平衡。`);
-    tips.push('※ 姓名影響為後天輔助，非改運萬靈丹；若無明顯困擾，不必為求全吉而改名。');
-    return `<h4 style="color:var(--cinnabar)">補救建議</h4><div class="aspect" style="border-left:3px solid var(--cinnabar)">${tips.join('<br>')}</div>`;
-  }
-
   // ---------- 易卦姓名學（筆畫起卦） ----------
   const TRI_NUM = { 1: [1, 1, 1], 2: [1, 1, 0], 3: [1, 0, 1], 4: [1, 0, 0], 5: [0, 1, 1], 6: [0, 1, 0], 7: [0, 0, 1], 8: [0, 0, 0] };
   const TRI_NAME = { '111': '乾', '110': '兌', '101': '離', '100': '震', '011': '巽', '010': '坎', '001': '艮', '000': '坤' };
@@ -392,6 +303,12 @@
     const lower = triNameByNum(g.di);         // 地格起下卦
     const dong = ((g.tian + g.ren + g.di - 1) % 6) + 1; // 動爻
     return { hex: HEXBYTRI[upper + lower], upper, lower, dong };
+  }
+
+  // 詳細分析要的資料
+  function deepOf({ surname, name, surStrokes, nameStrokes, g, chars, birth, zt, gender, kid }) {
+    const ph = chars.length === [...name].length ? phonetics(surname, chars) : null;
+    return Deep.naming({ surname, name, surStrokes, nameStrokes, g, chars, birth, zt, ph, gender, kid, nh: nameHexagram(g), common: typeof TW_COMMON_NAMES !== 'undefined' && TW_COMMON_NAMES.includes(name) });
   }
 
   // 供姓名速配等其他模組共用（避免重複實作筆畫/五格/數理判斷）
@@ -474,12 +391,6 @@
           const fullMeta = chars.length === [...name].length; // 全部字都在精選庫（有五行/寓意/拼音）
           const sc = nameScore(g, chars, birth);
           const wxList = chars.length ? [...name].map(c => charMap[c] ? `${c}（${charMap[c].wx}）` : `${c}（無五行資料）`).join('、') : '（此名部分字取自擴充筆劃表，僅有筆畫、無五行寓意資料）';
-          let zodiacNote = '';
-          if (zt) {
-            const likes = chars.filter(c => c.tags.some(t => zt.like.includes(t))).map(c => c.c);
-            const dislikes = chars.filter(c => c.tags.some(t => zt.dislike.includes(t))).map(c => c.c);
-            zodiacNote = `<p>生肖${Ganzhi.SHENGXIAO[zodiacIdx]}：${likes.length ? `「${likes.join('、')}」含喜用字根 ✓` : ''}${dislikes.length ? `　<span style="color:var(--cinnabar)">「${dislikes.join('、')}」含忌用字根</span>` : ''}${!likes.length && !dislikes.length ? '名字字根與生肖無明顯宜忌。' : ''}</p>`;
-          }
           const wxHit = birth ? chars.some(c => c.wx === birth.like) : null;
           const wxMatch = wxHit || fullMeta ? wxHit : null; // 有字沒五行資料時，不能說「未含喜用」
           const wxAvoidHit = birth && birth.avoid ? chars.some(c => c.wx === birth.avoid) : false;
@@ -491,21 +402,14 @@
             ${(typeof TW_COMMON_NAMES !== 'undefined' && TW_COMMON_NAMES.includes(name)) ? '<p style="text-align:center;color:var(--cinnabar);margin-top:4px">⚠ 這是台灣常見的菜市場名</p>' : ''}
             <hr class="divider">
             ${gridsHTML(g, surname, name)}
-            <h4>五格詳批</h4>
-            ${detailHTML(g)}
-            ${sancaiComboHTML(g)}
-            ${specialHTML(g, anaGender)}
             ${yinyangHTML(g)}
-            ${relationHTML(g)}
-            ${remedyHTML(g, birth)}
-            ${(() => { const nh = nameHexagram(g); return nh && nh.hex ? `<h4>易卦姓名學（筆畫起卦）</h4>
-              <p>以天格起上卦、地格起下卦、動爻取第 ${nh.dong} 爻，得 <b style="color:var(--navy)">${nh.hex.symbol} ${nh.hex.name}</b>（${nh.upper}上${nh.lower}下）。</p>
-              <p class="muted">${nh.hex.duan} 此卦象徵姓名所帶的先天氣場趨勢。</p>` : ''; })()}
             ${birthNote}
             <p>名字五行：${wxList}${wxMatch !== null ? wxMatch ? '——<b style="color:var(--gold-deep)">符合喜用五行 ✓</b>' : `——<span style="color:var(--cinnabar)">未含喜用五行「${birth.like}」</span>` : ''}${wxAvoidHit ? `　<span style="color:var(--cinnabar)">⚠ 含忌神「${birth.avoid}」，跟八字格局的喜忌相反</span>` : ''}${birth ? '<br><span class="muted">喜忌以格局為主；跟調候要的五行不一樣時，兩派看法本來就不同。</span>' : ''}</p>
-            ${zodiacNote}
-            ${(() => { if (!fullMeta) return ''; const ph = phonetics(surname, chars); return ph.unknown ? '' : `<h4>音韻（音靈五行＋讀音）</h4>${yinlingHTML(ph.syllables)}${ph.notes.length ? `<p class="muted">讀音提醒：${ph.notes.join('、')}。</p>` : '<p class="muted">讀音順口，無明顯拗口或諧音問題。</p>'}`; })()}
-            ${chars.length ? `<p>寓意：${chars.map(c => `${c.c}＝${c.m}`).join('；')}。</p>` : ''}
+            ${(() => { if (!fullMeta) return ''; const ph = phonetics(surname, chars); return ph.unknown ? '' : `<h4>音韻（音靈五行＋讀音）</h4>${yinlingHTML(ph.syllables)}`; })()}
+            ${(() => { const nh = nameHexagram(g); return nh && nh.hex ? `<h4>易卦姓名學（筆畫起卦）</h4>
+              <p>以天格起上卦、地格起下卦、動爻取第 ${nh.dong} 爻，得 <b style="color:var(--navy)">${nh.hex.symbol} ${nh.hex.name}</b>（${nh.upper}上${nh.lower}下）。</p>
+              <p class="muted">${nh.hex.duan}</p>` : ''; })()}
+            ${deepOf({ surname, name, surStrokes, nameStrokes, g, chars, birth, zt, gender: anaGender })}
             <p class="muted" style="font-size:11.5px">筆劃依康熙字典（分析涵蓋兩萬餘字，資料源 kangxi-strokecount MIT）。五格數理、三才、易卦皆以筆劃推算；五行、寓意、音韻僅精選庫用字提供。</p>
           </div>`;
           resEl.appendChild(div);
@@ -688,7 +592,7 @@ ${birth ? `八字：${['year', 'month', 'day', 'hour'].filter(k => birth.pillars
           <h3>「${surname}」姓 ${gender === 'M' ? '男' : gender === 'F' ? '女' : ''}寶寶命名提案</h3>
           ${birthNote}
           <div class="aspect-grid">
-            ${results.map(r => `<div class="aspect">
+            ${results.map((r, i) => `<div class="aspect">
               <div style="font-size:26px;letter-spacing:.15em;color:var(--navy);font-weight:700;text-align:center">${surname}${r.c1.c}${r.c2 ? r.c2.c : ''}</div>
               <div class="muted" style="text-align:center;font-size:12px">${r.c1.c}${r.c1.k}劃${r.c1.wx ? `(${r.c1.wx})` : ''}${r.c2 ? `・${r.c2.c}${r.c2.k}劃${r.c2.wx ? `(${r.c2.wx})` : ''}` : ''}</div>
               <div style="text-align:center;margin:4px 0"><span class="tag gold" style="font-size:12px">三才${r.g.sancai.join('')}</span>
@@ -696,12 +600,21 @@ ${birth ? `八字：${['year', 'month', 'day', 'hour'].filter(k => birth.pillars
               ${r.c1.py ? `<div style="text-align:center;font-size:13px;color:var(--gold-deep);letter-spacing:.05em">${surPy(surname[0]) ? pyToZhuyin(surPy(surname[0])) + ' ' : ''}${pyToZhuyin(r.c1.py)}${r.c2 ? ' ' + pyToZhuyin(r.c2.py) : ''}</div>
               <div class="muted" style="text-align:center;font-size:11px">${surPy(surname[0]) ? parsePy(surPy(surname[0])).body + ' ' : ''}${parsePy(r.c1.py).body}${r.c2 ? ' ' + parsePy(r.c2.py).body : ''}</div>` : ''}
               <div style="font-size:13px">${r.c1.c}：${r.c1.m}${r.c2 ? `<br>${r.c2.c}：${r.c2.m}` : ''}</div>
+              <div style="text-align:center;margin-top:6px"><button type="button" class="btn small ghost" data-nm="${i}">詳細分析</button></div>
             </div>`).join('')}
           </div>
+          <div id="nm-detail" tabindex="-1" style="scroll-margin-top:12px;outline:0"></div>
           <div style="text-align:center;margin-top:14px"><button class="btn small ghost" id="nm-again">${Icons.svg('dice')} 換一批</button></div>
           <p class="muted" style="margin-top:10px">※ ${nameCount === 1 ? '單名數理較難全吉（人格＝總格被迫相等、外格固定為2），本工具已優先排全吉、放寬收半吉，並只用「能單獨成名」的字。' : '每個提案皆三才相生、人格總格全吉。'}已依喜用五行、生肖字根加權，並大幅降低忌神五行用字的出現機率。實際取名請同時考慮讀音、諧音與家族輩分。</p>
         </div>`;
         resEl.appendChild(div);
+        // 點一個名字，在清單下面展開它的詳細分析
+        div.querySelectorAll('[data-nm]').forEach(b => b.addEventListener('click', () => {
+          const r = results[+b.dataset.nm], cs = [r.c1, r.c2].filter(Boolean), nm = cs.map(c => c.c).join(''), box = div.querySelector('#nm-detail');
+          box.innerHTML = `<div style="margin-top:18px;text-align:center;font-size:30px;letter-spacing:.15em;color:var(--navy);font-weight:700">${surname}${nm}</div>${gridsHTML(r.g)}${deepOf({ surname, name: nm, surStrokes, nameStrokes: cs.map(c => c.k), g: r.g, chars: cs.filter(c => charMap[c.c]), birth, zt, gender, kid: true })}`;
+          box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+          box.focus({ preventScroll: true });
+        }));
         div.querySelector('#nm-again').addEventListener('click', () => el.querySelector('#nm-go').click());
 
         AI.attach(div.querySelector('.panel'), () =>

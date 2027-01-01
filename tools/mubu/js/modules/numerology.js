@@ -150,14 +150,12 @@
             <div style="font-size:19px;color:var(--gold-deep)">生命靈數・${info.name}</div>
           </div>
           <hr class="divider">
-          ${App.aspectGrid([['天賦特質', info.trait], ['人生課題', info.challenge], ['適合方向', info.career], [`生日數 ${r.birthNum}（先天天賦）`, bInfo.trait]])}
-          <h4>今年和明年</h4>
-          ${App.aspectGrid(years.map(([yy, n]) => [`${yy} 年・流年數 ${n}・${YEAR_TEXT[n][0]}`, YEAR_TEXT[n][1]]))}
+          ${App.aspectGrid([['適合方向', info.career], [`生日數 ${r.birthNum}（先天天賦）`, `${bInfo.name}`], ...years.map(([yy, n]) => [`${yy} 年・流年數 ${n}`, YEAR_TEXT[n][0]])])}
           <h4>生日九宮格</h4>
           <div class="nu-grid">${[3, 6, 9, 2, 5, 8, 1, 4, 7].map(n => `<div class="${gr.c[n] ? 'on' : ''}"><b>${n}</b><span>${gr.c[n] ? '●'.repeat(gr.c[n]) : '—'}</span></div>`).join('')}</div>
-          ${gr.lines.length ? `<p>${gr.lines.map(l => `<b>${l[1]}</b>（${l[0].split('').join('-')}）：${l[2]}`).join('<br>')}</p>` : '<p>沒有連成線，優點比較分散，做事靠後天練習。</p>'}
-          ${gr.miss.length ? `<p class="muted">生日裡沒有 ${gr.miss.map(n => `${n}（${NUM_MEAN[n]}）`).join('、')}，這些可以多練習。</p>` : ''}
+          <p>${gr.lines.length ? `連成的線：${gr.lines.map(l => `<b>${l[1]}</b>（${l[0].split('').join('-')}）`).join('、')}` : '沒有連成線'}。${gr.miss.length ? `沒有出現的數字：${gr.miss.map(n => `${n}（${NUM_MEAN[n]}）`).join('、')}。` : '九個數字都有。'}</p>
           <p class="muted" style="margin-top:10px">※ 流年數九年一輪，從國曆 1 月 1 日算起。</p>
+          ${Deep.numerology.life({ y, m, d, lp: r.lp, bn: r.birthNum, total: r.total, gr, year: yy => personalYear(yy, m, d), ty })}
         </div>`;
         resEl.appendChild(div);
         AI.attach(div.querySelector('.panel'), () =>
@@ -187,8 +185,8 @@
         </div>
         <p class="muted" style="text-align:center;margin-top:6px">末三組（尾數）影響最大：${r.tail.map(p => p.pair + (p.field || '')).join('、')}</p>
         <hr class="divider">
-        ${Object.entries(r.tally).sort((a, b) => b[1] - a[1]).map(([f, n]) => `<div class="aspect" style="margin-top:8px;border-left:3px solid ${['天醫', '延年', '生氣', '伏位'].includes(f) ? 'var(--gold-mid)' : 'var(--cinnabar)'}">
-          <b>${f} ×${n}（${FIELD[f].luck}）<span style="font-weight:400;color:var(--ink-dim)">${FIELD[f].k}</span></b>${FIELD[f].d}</div>`).join('')}
+        ${App.aspectGrid(Object.entries(r.tally).sort((a, b) => b[1] - a[1]).map(([f, n]) => [`${f} ×${n}（${FIELD[f].luck}）`, FIELD[f].k]))}
+        ${Deep.numerology.phone(r)}
         <p class="muted" style="margin-top:10px">※ 號碼能量學為民俗數字學說，僅供參考。0 和 5 夾在中間時，5 讓前後兩個數字的力量變明顯，0 讓力量變不明顯；放在頭尾的不算。分數是本站自訂的，不用為了分數換門號。</p>
       </div>`;
       resEl.appendChild(div);

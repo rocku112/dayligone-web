@@ -26,38 +26,6 @@
   const starBar = (n) => Icons.starBarHTML(n);
   const lucky = { 1: '多留心', 2: '先緩緩', 3: '平', 4: '不錯', 5: '順利' };
 
-  // 依分數（1-5）給四面向短語（deterministic，用星等挑）
-  const ADVICE = {
-    career: {
-      5: '諸事順遂，主動出擊有斬獲，適合提案和談事情，該說的話大方說出口。合約照樣看清楚再簽。',
-      4: '穩中有進，按計畫推進即可見效。不需要臨時打亂步調或求快，穩紮穩打的態度今天特別容易被上位者看見與肯定。',
-      3: '平順無波，守成為主，勿強求突破。適合處理例行事務、整理進度，今天先把手邊的做完。',
-      2: '易有阻滯與雜音，低調行事、避免衝突。若遇到意見不合，先聽再說，今天搶著表態容易把小事變成需要花更多力氣收拾的局面。',
-      1: '今天跟你的生肖相沖，大決定可以緩一天。若有非做不可的事，盡量拆解成最小步驟謹慎進行，避免一次性投入太多資源。'
-    },
-    wealth: {
-      5: '錢的事比較順，適合談合作。投資照平常的計畫，不用因為今天加碼。',
-      4: '財運和順，正財穩定可期。薪資、業績等既定收入都能如期入帳，適合檢視預算、規劃儲蓄，把多出的餘裕轉為長期累積。',
-      3: '收支平平，理性消費即可。沒有意外之財也沒有破財之憂，適合記帳盤點、比較大額採買的必要性，避免情緒性消費。',
-      2: '今天借錢、代墊先緩一緩，付款前多看一次條款。',
-      1: '慎防漏財與被騙，錢包看緊。不明來電、投資訊息與陌生連結今天都提高警覺，密碼與帳戶資訊收好，非必要不刷卡、不轉帳。'
-    },
-    love: {
-      5: '桃花與感情皆旺，單身有緣、有伴甜蜜。單身者適合赴約或參加聚會，緣分主動找上門；有伴者安排一頓晚餐或小驚喜，感情更加溫。',
-      4: '互動融洽，適合表白或約會。對方今天特別願意聽你說話，想約吃飯、想表明心意都是好時機，主動一點成功率更高。',
-      3: '關係平穩，多點主動更好。沒有特別的起伏，適合傳個訊息問候、安排小小的相處時間，感情需要日常經營而非等待驚喜。',
-      2: '易生口角誤會，多包容少計較。對方一句無心話今天容易被過度解讀，話說出口前先想想對方的立場，能不吵就不吵。',
-      1: '情緒對沖，今日避免爭執與衝動決定。不管單身或有伴，今天都不適合談分手、攤牌或做關係上的重大決定，先讓情緒沉澱一晚再說。'
-    },
-    health: {
-      5: '精神飽滿，適合運動與戶外。體力與專注力都在高點，安排一次流汗運動或戶外踏青，睡眠品質也會跟著提升。',
-      4: '身心和諧，作息規律即佳。按平常的時間吃飯睡覺，不需要額外進補或勉強自己挑戰，維持節奏就是最好的養生。',
-      3: '狀態平平，留意小疲勞。適合安排一次伸展或按摩，久坐久站中間記得起身走動，別讓小痠痛累積成大問題。',
-      2: '易疲倦或小恙，早睡少熬夜。今天比較容易累，早點休息、吃清淡一點。',
-      1: '氣場受沖，注意飲食與情緒、勿逞強。身體發出的疲累訊號別硬撐，激烈運動、生食冷飲今天都盡量避免，情緒低落時找人說說話比悶著好。'
-    }
-  };
-
   function zodiacDaily(zhiIdx, dp, dphase) {
     const rel = zhiRel(dp.zhiIdx, zhiIdx);
     const base = starOf(rel);
@@ -195,7 +163,7 @@
         return { t: `${t.getUTCMonth() + 1}/${t.getUTCDate()}`, w: '日一二三四五六'[t.getUTCDay()], ...r };
       });
 
-      const aspectBlock = (label, star, text) => `<div class="aspect"><b>${label} ${starBar(star)} ${lucky[star]}</b>${text}</div>`;
+      const aspectBlock = (label, star) => `<div class="aspect"><b>${label} ${starBar(star)} ${lucky[star]}</b></div>`;
 
       const div = document.createElement('div');
       div.innerHTML = `<div class="panel result">
@@ -209,17 +177,17 @@
         <h4>${Icons.svg('paw')} 生肖${isToday ? '今日' : '當日'}（屬${SHENGXIAO[zhiIdx]}）<span class="muted" style="font-weight:400">　${dayWord}${dp.zhi}日與你生肖${zd.rel.type}</span></h4>
         <div style="text-align:center;margin:6px 0"><span class="fortune-level ${zd.overall >= 4 ? 'good' : zd.overall <= 2 ? 'bad' : 'mid'}">${starBar(zd.overall)} ${lucky[zd.overall]}</span></div>
         <div class="aspect-grid">
-          ${aspectBlock('事業', zd.career, ADVICE.career[zd.career])}
-          ${aspectBlock('財運', zd.wealth, ADVICE.wealth[zd.wealth])}
-          ${aspectBlock('感情', zd.love, ADVICE.love[zd.love])}
-          ${aspectBlock('健康', zd.health, ADVICE.health[zd.health])}
+          ${aspectBlock('事業', zd.career)}
+          ${aspectBlock('財運', zd.wealth)}
+          ${aspectBlock('感情', zd.love)}
+          ${aspectBlock('健康', zd.health)}
         </div>
         <p style="margin-top:10px">重要的事排在${hours.map(h => `<b>${Ganzhi.ZHI[h]}時</b>（${p2((h * 2 + 23) % 24)}–${p2((h * 2 + 1) % 24)}）`).join('、')}。</p>
         <h4 style="margin-top:16px">${Icons.svg('astrology')} 星座${isToday ? '今日' : '當日'}（${sign.name}）</h4>
         <p>${starBar(ad.star)} ${lucky[ad.star]}　<span class="muted">${dayWord}月亮在${zodiacIcon(ad.moonSign)}${ad.moonSign.name}</span></p>
-        <p>${ad.note}</p>
         <h4>接下來七天</h4>
         <div class="ft-week">${week.map(w => `<div class="aspect"><b>${w.t}（${w.w}）</b><span class="fortune-level ${w.zd.overall >= 4 ? 'good' : w.zd.overall <= 2 ? 'bad' : 'mid'}">${lucky[w.zd.overall]}</span><span class="muted">${w.dp.name}・${w.zd.rel.type}</span></div>`).join('')}</div>
+        ${Deep.fortune({ zhiIdx, sign, signs: SIGNS, y: ty, m: tm, d: td, word: isToday ? '今天' : '這天', dp, zd, ad, next: week.slice(1, 3) })}
         <hr class="divider">
         ${zyears.map(yy => { const zy = zodiacYear(zhiIdx, yy); return `<h4>${Icons.svg('almanac')} ${yy} 生肖流年（屬${SHENGXIAO[zhiIdx]}）</h4>
         <p><span class="tag ${zy.good === false ? '' : 'gold'}" ${zy.good === false ? 'style="color:var(--cinnabar)"' : ''}>${zy.title}</span>　<span class="muted">${Ganzhi.pillar((((yy - 4) % 60) + 60) % 60).name}年，從 ${yy} 年立春算起</span></p>

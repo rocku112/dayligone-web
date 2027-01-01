@@ -27,7 +27,7 @@
       <hr class="divider">
       <h4>總解</h4><p>${q.aspects.overall}</p>
       ${q.timing ? `<p class="muted" style="margin-top:6px">⏳ 應期：${q.timing}</p>` : ''}
-      ${App.aspectGrid([['功名事業', q.aspects.career], ['姻緣感情', q.aspects.love], ['求財', q.aspects.wealth], ['健康', q.aspects.health]])}
+      ${Deep.qian(q, question)}
     </div>`;
     const div = document.createElement('div');
     div.innerHTML = html;

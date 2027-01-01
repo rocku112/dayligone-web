@@ -22,7 +22,7 @@ const Extras = (() => {
   // ---------- 分享圖（Canvas 繪製，無外部依賴） ----------
   function shareImage(panel, title) {
     // 取結果文字（排除 AI 區與工具列）
-    const rawLines = plainText(panel, '.ai-box, .result-tools').split('\n').map(s => s.trim()).filter(Boolean);
+    const rawLines = plainText(panel, '.ai-box, .result-tools, .dp').split('\n').map(s => s.trim()).filter(Boolean);
 
     const MAX = 180; // 再長手機瀏覽器畫不出來
     const W = 720, PAD = 48, LH = 30, FONT = '17px "Noto Serif TC", serif';
@@ -96,7 +96,7 @@ const Extras = (() => {
     try { const l = JSON.parse(localStorage.getItem(LS_HIST)); return Array.isArray(l) ? l.filter(h => h && typeof h.text === 'string') : []; } catch (e) { return []; }
   }
   function saveHistory(moduleId, title, panel) {
-    const text = plainText(panel, '.result-tools, .ai-head, .ai-followup').replace(/\n{3,}/g, '\n\n').trim().slice(0, 9000);
+    const text = plainText(panel, '.result-tools, .ai-head, .ai-followup, .dp-nav').replace(/\n{3,}/g, '\n\n').trim().slice(0, 24000);
     const list = getHistory();
     list.unshift({ id: Date.now(), ts: new Date().toISOString(), module: moduleId, title, text });
     const drop = list.splice(100); // 只留 100 筆，被擠掉的連對照一起清

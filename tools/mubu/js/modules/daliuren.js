@@ -51,19 +51,6 @@
     玄武: { good: false, t: '暗中損失、遺失、有人隱瞞' }, 太陰: { good: true, t: '暗地裡的幫忙，低調進行較好' }, 天后: { good: true, t: '女性貴人、恩惠、感情的事' }
   };
 
-  // 三傳生剋速斷（初傳→中傳→末傳的五行流通）
-  function chuanFlow(chuWx, zhongWx, mid2Wx) {
-    const rel = (a, b) => a === b ? '比和' : SHENG[a] === b ? '相生' : KE[a] === b ? '相剋(前剋後)' : KE[b] === a ? '相剋(後剋前)' : '無直接關係';
-    const r1 = rel(chuWx, zhongWx), r2 = rel(zhongWx, mid2Wx);
-    const goodFlow = (r1 === '相生' || r1 === '比和') && (r2 === '相生' || r2 === '比和');
-    const badFlow = r1.includes('相剋') && r2.includes('相剋');
-    let verdict;
-    if (goodFlow) verdict = '三傳一氣流通，主事情發展順暢、善始善終，過程雖有波折但整體是往好的方向推進。';
-    else if (badFlow) verdict = '三傳層層剋制，主過程阻礙重重、一波未平一波又起，需要突破多重關卡才能見到結果，宜有心理準備、步步為營。';
-    else verdict = '三傳生剋參半，主事情有起有伏、好壞交織，關鍵在中傳（過程）的應對是否得當，能否化解阻力、順勢借力。';
-    return { r1, r2, verdict };
-  }
-
   function findYuejiang(y, m, d, hh, mi) {
     const jd = Astro.toJD(y, m, d, hh, mi);
     // 找最近的「中氣」（奇數 k）之前
@@ -178,27 +165,15 @@
     if (KE[zhiWx] === dayGanWx) return '官鬼';
     return '妻財';
   }
-  const LIUQIN_MEAN = {
-    父母: '主長輩、文書、契約、宅舍與庇蔭，亦主辛勞操煩。',
-    兄弟: '主同輩、同事、競爭者與分奪，逢之多主耗財、口舌或需與人共分。',
-    子孫: '主福德、解憂、子女與晚輩，是解神——逢之憂疑可散、病訟得解，惟不利求官。',
-    妻財: '主錢財、妻妾、實質收穫與所求之物，求財問婚見之為吉。',
-    官鬼: '主官職、名位、丈夫，亦主疾病、訟事與壓力——求官見之吉，問病問訟見之凶。'
-  };
   // 各問類的用神六親；婚姻看性別
   const CAT_USE = { 綜合: null, 求財: '妻財', 事業官運: '官鬼', 考試文書: '父母', 疾病: '官鬼', 出行: '父母', 尋人失物: '妻財', 訴訟: '官鬼' };
   const useOf = (cat, g) => cat === '婚姻感情' ? (g === 'F' ? '官鬼' : '妻財') : CAT_USE[cat];
-  const CAT_USE_NOTE = {
-    求財: '求財看妻財。', 事業官運: '求職、升遷看官鬼，最怕子孫來剋。', 考試文書: '考試、合約、證件看父母，最怕妻財來剋。',
-    疾病: '看病以官鬼為病、子孫為藥。', 出行: '出門看父母（車船、道路）。', 尋人失物: '找東西看妻財，看它在哪個方位、空不空。', 訴訟: '打官司以官鬼為對方與官府，子孫能解。',
-    婚姻感情: '感情上男看妻財、女看官鬼。', 綜合: '沒有指定問什麼，看三傳整體往哪裡走。'
-  };
   const QCATS = ['綜合', '求財', '事業官運', '考試文書', '婚姻感情', '疾病', '出行', '尋人失物', '訴訟'];
   const DIRS = ['正北', '東北偏北', '東北偏東', '正東', '東南偏東', '東南偏南', '正南', '西南偏南', '西南偏西', '正西', '西北偏西', '西北偏北'];
 
   // 綜合判斷：每一條理由都列出來，加總得結論
   function judge(q, cat, use) {
-    const dw = GAN_WX[q.dayGanIdx], why = [], bad = cat === '疾病' || cat === '訴訟'; // 病與官司：用神越弱越好
+    const dw = GAN_WX[q.dayGanIdx], why = [], sick = cat === '疾病', bad = sick || cat === '訴訟'; // 病與官司：用神越弱越好
     const add = (n, t) => why.push({ n, t });
     const ch = [q.chu, q.zhong, q.mo], isK = (z) => q.kong.includes(z);
     const gan = q.courses[0].u, zhiUp = q.courses[2].u;
@@ -211,13 +186,13 @@
       const ins = ch.map((z, i) => ({ z, i })).filter(x => liuqinOf(dw, ZHI_WX[x.z]) === use);
       if (!ins.length) {
         const c4 = q.courses.some(c => liuqinOf(dw, ZHI_WX[c.u]) === use);
-        add(bad ? 1 : c4 ? 0 : -1, c4 ? `${use}不在三傳、只在四課，事情有苗頭但還沒動起來` : `${use}不在三傳四課，${bad ? '病或對手不強' : '眼前還沒看到著落'}`);
+        add(bad ? 1 : c4 ? 0 : -1, c4 ? `${use}不在三傳、只在四課，事情有苗頭但還沒動起來` : `${use}不在三傳四課，${bad ? (sick ? '這一項加分' : '對手不強') : '眼前還沒看到著落'}`);
       } else {
         const x = ins[ins.length - 1], ss = Ganzhi.season(ZHI_WX[x.z], q.mp.zhiIdx), nm = ['初傳', '中傳', '末傳'][x.i];
         const strong = ss === '旺' || ss === '相';
-        if (isK(x.z)) add(bad ? 2 : -2, `${use}在${nm}（${ZHI[x.z]}）但逢空，${bad ? '問題沒有想像中嚴重' : '現在是空的，要等出空才算數'}`);
+        if (isK(x.z)) add(bad ? 2 : -2, `${use}在${nm}（${ZHI[x.z]}）但逢空，${bad ? (sick ? '這一項加分' : '問題沒有想像中嚴重') : '現在是空的，要等出空才算數'}`);
         else {
-          add(bad ? -1 : 2, `${use}在${nm}（${ZHI[x.z]}），${bad ? '問題確實存在' : '所求的事有著落'}`);
+          add(bad ? -1 : 2, `${use}在${nm}（${ZHI[x.z]}），${bad ? (sick ? '這一項扣分' : '問題確實存在') : '所求的事有著落'}`);
           add(strong ? (bad ? -1 : 1) : (bad ? 1 : -1), `${use}在這個月屬「${ss}」，${strong ? '有力' : '力氣不夠'}`);
         }
         const tj = q.tjOf[x.z];
@@ -225,7 +200,7 @@
       }
       if (bad || cat === '事業官運') {
         const zs = ch.filter(z => liuqinOf(dw, ZHI_WX[z]) === '子孫' && !isK(z)).length;
-        if (zs) add(bad ? 2 : -1, bad ? '子孫進三傳，有解、有藥、有人能調停' : '子孫進三傳會剋官鬼，現職或主管那邊有變數');
+        if (zs) add(bad ? 2 : -1, bad ? (sick ? '子孫（代表藥和休息）進三傳，這一項加分' : '子孫進三傳，有人能調停') : '子孫進三傳會剋官鬼，現職或主管那邊有變數');
       }
     }
     const moQ = liuqinOf(dw, ZHI_WX[q.mo]);
@@ -274,6 +249,26 @@
     ]);
   }
 
+  // 本命上神、行年上神（男一歲起寅順數，女一歲起申逆數，虛歲）；沒填出生年回傳 null
+  function selfOf(q, byRaw, sex, w) {
+    const by = byRaw >= 1 && byRaw <= 189 ? byRaw + 1911 : byRaw, T = w.term || w;
+    const curY = Ganzhi.yearPillar(T.y, T.m, T.d, T.hh, T.mi).year;
+    if (!(by >= 1900 && by <= curY)) return null;
+    const nz = ((by - 4) % 12 + 12) % 12, age = curY - by + 1;
+    const xn = sex === 'M' ? (2 + age - 1) % 12 : ((8 - (age - 1)) % 12 + 12) % 12;
+    return [['本命', nz], ['今年行年', xn]].map(([k, z]) => { const s = q.tian(z); return { k, z, s, tj: q.tjOf[s], lq: liuqinOf(GAN_WX[q.dayGanIdx], ZHI_WX[s]), inC: [q.chu, q.zhong, q.mo].includes(s) }; });
+  }
+  // 詳細分析要用的資料一次備齊
+  function deepOf(q, J, cat, sex, question, w, self) {
+    const dw = GAN_WX[q.dayGanIdx], lq = (z) => liuqinOf(dw, ZHI_WX[z]);
+    return Deep.daliuren({
+      q, J, cat, sex, self, lq, ZHI_WX, dayWx: dw, topic: BodyAsk.topic(question), body: BodyAsk.kind(question), useOf: (c) => useOf(c, sex), LIUHE: Ganzhi.LIUHE,
+      season: (z) => Ganzhi.season(ZHI_WX[z], q.mp.zhiIdx), seekZ: [q.chu, q.zhong, q.mo].find(z => lq(z) === '妻財') ?? q.mo,
+      good: Object.fromEntries(Object.entries(TJ_INFO).map(([k, v]) => [k, v.good])),
+      day: (z) => { const d = Ganzhi.nextBranchDay(w, z); return `最近是 ${d.m}/${d.d}（${d.name}日）`; }
+    });
+  }
+
   function render(el) {
     const wf = App.whenField();
     el.innerHTML = `
@@ -299,22 +294,17 @@
       resEl.innerHTML = '';
       const q = buildCourse(w);
       const question = App.esc(el.querySelector('.dl-q').value.trim());
-      const cat = el.querySelector('.dl-cat').value, sex = el.querySelector('.dl-g').value;
+      const body = BodyAsk.kind(question), preg = body === 'preg', pick = el.querySelector('.dl-cat').value;
+      // 問懷孕生產時分數照算，只換標籤和建議
+      const toSick = BodyAsk.toSick(question, pick, '疾病', '綜合'), cat = toSick ? '疾病' : pick, soft = preg || cat === '疾病', sex = el.querySelector('.dl-g').value;
       const dw = GAN_WX[q.dayGanIdx], use = useOf(cat, sex);
       const lq = (z) => liuqinOf(dw, ZHI_WX[z]);
       const isK = (z) => q.kong.includes(z);
-      const J = judge(q, cat, use), when = timing(q, w, use);
+      const J0 = judge(q, cat, use), J = preg ? { ...J0, ...BodyAsk.say('preg', '課'), why: [{ n: 0, t: '懷孕和生產的事，不用課來加減分' }] } : J0, when = soft ? BodyAsk.NODATE : timing(q, w, use);
       const chuan = [['初傳', q.chu, '起因'], ['中傳', q.zhong, '過程'], ['末傳', q.mo, '結果']];
       const kongTag = (z) => isK(z) ? '<span style="color:var(--cinnabar);font-size:12px">空</span>' : '';
 
-      // 本命上神、行年上神（男一歲起寅順數，女一歲起申逆數，虛歲）
-      const byRaw = +el.querySelector('.dl-by').value, by = byRaw >= 1 && byRaw <= 189 ? byRaw + 1911 : byRaw;
-      const curY = Ganzhi.yearPillar(w.term.y, w.term.m, w.term.d, w.term.hh, w.term.mi).year;
-      const self = by >= 1900 && by <= curY ? (() => {
-        const nz = ((by - 4) % 12 + 12) % 12, age = curY - by + 1;
-        const xn = sex === 'M' ? (2 + age - 1) % 12 : ((8 - (age - 1)) % 12 + 12) % 12;
-        return [['本命', nz], ['今年行年', xn]].map(([k, z]) => { const s = q.tian(z); return { k, z, s, tj: q.tjOf[s], lq: lq(s), inC: chuan.some(c => c[1] === s) }; });
-      })() : null;
+      const self = selfOf(q, +el.querySelector('.dl-by').value, sex, w);
 
       const courseCells = q.courses.map((c) => `
         <div style="text-align:center;padding:4px 8px">
@@ -329,7 +319,7 @@
           <b>${n}・${r}</b>
           <div style="color:var(--cinnabar);font-size:13px">${q.tjOf[z]}</div>
           <div style="font-size:22px;color:var(--navy);font-weight:700">${q.dun(z)}${ZHI[z]}${kongTag(z)}</div>
-          <div class="muted" style="font-size:12px">${JIANG[z]}・${ZHI_WX[z]}・${Ganzhi.season(ZHI_WX[z], q.mp.zhiIdx)}</div>
+          <div class="muted" style="font-size:12px">${preg ? ZHI_WX[z] : `${JIANG[z]}・${ZHI_WX[z]}・${Ganzhi.season(ZHI_WX[z], q.mp.zhiIdx)}`}</div>
           <div style="font-size:13px;color:var(--gold-deep);font-weight:600">${lq(z)}</div>
         </div>`).join('');
 
@@ -339,8 +329,6 @@
         ? `<div class="lr-mid"><b>${q.dp.name}日 ${ZHI[q.hourIdx]}時</b><br>月將${ZHI[q.yj.zhi]}${JIANG[q.yj.zhi]}<br>${q.dayHours ? '晝' : '夜'}貴人${ZHI[q.gz]}・${q.shun ? '順' : '逆'}行<br>旬空 ${q.kong.map(k => ZHI[k]).join('')}</div>`
         : `<div class="qm-cell"><div style="color:var(--cinnabar);font-size:12px">${q.tjOf[q.tian(z)]}</div><div class="star">${ZHI[q.tian(z)]}${kongTag(q.tian(z))}</div><div class="gong">地盤${ZHI[z]}</div></div>`).join('')}</div>`;
 
-      const flow = chuanFlow(ZHI_WX[q.chu], ZHI_WX[q.zhong], ZHI_WX[q.mo]);
-      const extra = [q.yima, q.lu].map((z, i) => chuan.filter(c => c[1] === z).map(c => i ? `${c[0]}是日祿，有薪水或固定收入的底` : `${c[0]}是驛馬，事情會動、要跑一趟`)).flat();
       const seek = cat === '尋人失物' ? (() => { const z = [q.chu, q.zhong, q.mo].find(x => lq(x) === '妻財') ?? q.mo; return `先往${DIRS[q.diOf(z)]}找（${ZHI[z]}落在地盤${ZHI[q.diOf(z)]}）。`; })() : '';
 
       const div = document.createElement('div');
@@ -349,27 +337,20 @@
           <div class="muted">${question ? `所問：${question}（${cat}） · ` : cat + ' · '}${w.text}</div>
           <div class="muted">${q.dp.name}日 ${ZHI[q.hourIdx]}時 · 月將${ZHI[q.yj.zhi]}（${q.yj.term}後）· ${q.dayHours ? '晝貴' : '夜貴'} · 旬空${q.kong.map(k => ZHI[k]).join('')}</div>
           <span class="fortune-level ${J.cls}">${J.label}</span>
-          ${cat === '疾病' ? '<p><b>身體的事以醫生說的為準，該看就去看，不要因為這一課延後。</b></p>' : `<p>${J.advice}</p>`}
+          ${cat === '疾病' ? '<p><b>身體的事以醫生說的為準，該看就去看，不要因為這一課延後。</b></p>' : preg ? `<p><b>${J.advice}</b></p>` : `<p>${J.advice}</p>`}
+          ${toSick ? '<p class="muted">你問的是身體，這裡改用「疾病」這一類來看。</p>' : ''}
         </div>
-        <ul class="why">${J.why.map(x => `<li class="${x.n > 0 ? 'up' : x.n < 0 ? 'down' : ''}">${x.t}</li>`).join('')}</ul>
-        <p><b>時間：</b>${when}${seek ? `<br><b>方位：</b>${seek}` : ''}</p>
+        ${preg ? '' : `<ul class="why">${J.why.map(x => `<li class="${x.n > 0 ? 'up' : x.n < 0 ? 'down' : ''}">${x.t}</li>`).join('')}</ul>`}
+        ${soft ? '' : `<p><b>時間：</b>${when}${seek ? `<br><b>方位：</b>${seek}` : ''}</p>`}
         <hr class="divider">
         <h4>三傳</h4>
         <div style="display:flex;gap:8px">${chuanHTML}</div>
-        <p style="margin-top:8px">${chuan.map(([n, z, r]) => `<b>${r}</b>：${lq(z)}帶${q.tjOf[z]}，${TJ_INFO[q.tjOf[z]].t}${isK(z) ? '，但逢空，力道虛' : ''}。`).join('<br>')}</p>
-        <p style="margin-top:6px">${flow.verdict}${extra.length ? extra.join('；') + '。' : ''}</p>
-        <h4>${q.method}</h4>
-        <p>${methodInfo(q.method)}</p>
         <h4>四課</h4>
         <div style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap;border:1px solid var(--panel-border);border-radius:10px;padding:6px">${courseCells}</div>
         <p class="muted" style="text-align:center;font-size:12px">由右往左讀：一、二課看自己，三、四課看對方或環境</p>
         <h4>天地盤</h4>
         ${plate}
-        <hr class="divider">
-        <h4>六親與用神</h4>
-        <p>${CAT_USE_NOTE[cat]}</p>
-        ${[...new Set(chuan.map(c => lq(c[1])))].map(k => `<p class="muted" style="margin-top:4px"><b style="color:var(--ink)">${k}</b>${k === use ? ' <span class="tag gold">用神</span>' : ''}：${LIUQIN_MEAN[k]}</p>`).join('')}
-        ${self ? `<h4>本命與行年</h4>${self.map(x => `<div class="aspect" style="margin-top:6px"><b>${x.k}${ZHI[x.z]}，上面是${ZHI[x.s]}（${x.tj}、${x.lq}）${x.inC ? ' <span class="tag gold">入三傳</span>' : ''}</b>${TJ_INFO[x.tj].t}。${x.inC ? '這件事跟你切身有關，感受會很直接。' : x.k === '本命' ? '這件事對你影響較間接。' : '今年的處境跟這件事關聯不大。'}</div>`).join('')}` : ''}
+        ${deepOf(q, J0, cat, sex, question, w, self)}
       </div>`;
       resEl.appendChild(div);
 

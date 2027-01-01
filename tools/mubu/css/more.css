@@ -52,3 +52,11 @@ table.fit td:first-child, table.fit th:first-child { white-space:nowrap; }
 .oc { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; } .oc .btn.on { background:var(--st-c); color:#fff; } .oc-note { width:100%; }
 #cb-blind { margin:14px 0 0 8px; } @media (max-width:760px) { #cb-blind { margin-left:0; } }
 .oc-err:not(:empty) { width:100%; color:var(--cinnabar); font-weight:700; font-size:14px; }
+/* 詳細分析 */
+.dp { margin-top:22px; padding-top:6px; border-top:2px solid var(--panel-border); text-align:left; }
+.panel .dp h4.dp-t { margin-top:12px; font-family:'Noto Sans TC',sans-serif; font-weight:800; font-size:20px; } /* 招牌字型沒有「詳」「細」 */
+.dp-nav { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 4px; } .dp-nav button { font:inherit; font-size:14px; min-height:36px; padding:4px 12px; border:1px solid var(--panel-border); border-radius:18px; background:#fff; color:var(--navy); cursor:pointer; } .dp-nav button:hover, .dp-nav button:focus-visible { border-color:var(--st-c); }
+.dp-s { padding:16px 0 4px; scroll-margin-top:12px; outline:0; } .dp-s + .dp-s { border-top:1px dashed var(--panel-border); }
+.dp-s h5 { margin:0 0 4px; font-size:17px; line-height:1.5; color:var(--navy); } .dp-s p { margin:0 0 10px; line-height:1.9; max-width:44em; }
+.dp-s .dp-why { font-size:13.5px; line-height:1.7; color:var(--ink-dim); margin-bottom:8px; } .dp-s ul { margin:0 0 10px; padding-left:1.3em; max-width:44em; } .dp-s li { margin:4px 0; line-height:1.8; }
+.dp-s.ask { background:#fdefdc; border-radius:10px; padding:14px 14px 4px; margin:10px 0; border-top:0; } .dp-ask { margin-left:8px; font-size:12.5px; font-weight:700; padding:2px 8px; border-radius:10px; background:var(--st-c); color:#fff; }

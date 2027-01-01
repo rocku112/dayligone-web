@@ -112,7 +112,8 @@
         <hr class="divider">
         ${r.items.map(it => `<div class="aspect" style="margin-top:10px;border-left:3px solid ${it.good === false ? 'var(--cinnabar)' : it.good ? 'var(--gold-mid)' : 'var(--panel-border)'}">
           <b style="display:flex;justify-content:space-between">${it.title}<span style="color:${it.pts >= 0 ? 'var(--gold-deep)' : 'var(--cinnabar)'}">${it.pts >= 0 ? '+' : ''}${it.pts}</span></b>
-          ${it.text}</div>`).join('')}
+          </div>`).join('')}
+        ${Deep.namematch(A, B, r)}
         <p class="muted" style="margin-top:12px">※ 分數是趣味參考，不是傳統命理定論——姓名只是後天輔助，真正的合適與否，還是要相處過才知道。</p>
       </div>`;
       resEl.innerHTML = '';

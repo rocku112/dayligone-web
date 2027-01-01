@@ -69,13 +69,10 @@
     return list;
   }
 
-  // 一方的行星（P）落在另一方（O）的第幾宮
-  const HOUSE_IN = {
-    sun: ['P讓O更敢做自己', '兩人會談到錢和安全感', '話題多，常一起出門走走', 'P讓O有家的感覺', '有戀愛和玩樂的氣氛', '會互相照顧日常，也容易一直在忙事情', 'P很像O心裡的伴侶或合夥人', '感情深，也會牽涉到錢和秘密', 'P帶O看到更大的世界', 'P會影響O的事業和名聲', '先是朋友，有共同的目標', '關係比較私密，有些事說不清楚'],
-    moon: ['P懂O的情緒', '在一起有踏實感', '什麼都能聊', '相處像家人', '相處輕鬆，愛撒嬌', 'P會照顧O的身體和作息', 'P很想跟O定下來', '情感很深，也容易吃醋', '一起旅行或學習最開心', 'P很關心O的工作', '像朋友一樣自在', 'P會默默替O擔心'],
-    venus: ['P欣賞O的樣子', 'P捨得為O花錢', '說話甜', 'P喜歡待在O家', '很有戀愛感', 'P願意為O做小事', '適合長久交往', '吸引力強烈', '在一起會想去遠方', 'P讓O有面子', '從朋友變情人的機會大', '感情可能不想公開'],
-    mars: ['P讓O有衝勁，也容易惹到O', '會為了錢爭執，也會一起拚', '講話容易起火花', '在家容易有摩擦', '吸引力和玩心都強', '一起做事有效率，P也會挑剔', '來電，也容易正面衝突', '慾望強，佔有欲也強', '會一起冒險', 'P會推O往上爬', '一起衝目標', 'P有不滿會悶著，O要主動問']
-  };
+  // 對方的日月金火落在自己（own）的第幾宮
+  const inHouse = (own, other) => own.cusps ? ['sun', 'moon', 'venus', 'mars'].map(id => { const p = other.find(x => x.id === id); return { p, h: Astro.houseOf(p.lon, own.cusps) }; }) : null;
+  const tense = (x) => x.text === ASTRO_TEXT.syn(x.pa.id, x.pb.id)[1]; // 說明文字是緊張的那句
+  const deepOf = (r) => Deep.synastry(r, { hA: inHouse(r.ca, r.cb), hB: inHouse(r.cb, r.ca), tense, moonOff: [r.ca.moonOff, r.cb.moonOff] });
 
   function synastry(A, B) {
     const ca = chartOf(A), cb = chartOf(B);
@@ -163,10 +160,8 @@
         const resEl = el.querySelector('#sy-result');
         resEl.innerHTML = '';
         const r = synastry(A, B);
-        const inHouse = (own, other, O, P) => own.cusps ? ['sun', 'moon', 'venus', 'mars'].map(id => { const p = other.find(x => x.id === id); const h = Astro.houseOf(p.lon, own.cusps); return { p, h, t: HOUSE_IN[id][h - 1].replace(/O/g, O).replace(/P/g, P) }; }) : null;
-        const hA = inHouse(r.ca, r.cb, '你', '對方'), hB = inHouse(r.cb, r.ca, '對方', '你');
+        const hA = inHouse(r.ca, r.cb), hB = inHouse(r.cb, r.ca), deep = deepOf(r);
         const who = (n, b, c) => `${n} ${b.label.replace('國曆 ', '')}·${b.cityName}（${Icons.svg('sun', { size: 14 })}${signOf(c[0].lon)} ${Icons.svg('moon', { size: 14 })}${c.moonOff ? c.moonOff.join('或') : signOf(c[1].lon)}）`;
-        const tense = (x) => x.text === ASTRO_TEXT.syn(x.pa.id, x.pb.id)[1]; // 說明文字是緊張的那句
         const goods = r.inter.filter(x => !tense(x)).sort((a, b) => b.pts - a.pts);
         const hards = r.inter.filter(tense).sort((a, b) => a.pts - b.pts);
         const color = r.pct >= 70 ? 'var(--gold-deep)' : r.pct >= 15 ? 'var(--ink-dim)' : 'var(--cinnabar)';
@@ -176,7 +171,7 @@
           <span class="muted">（${x.asp.name}，差${x.orb}°）</span>
           ${x.isLuminaryPair ? '<span class="tag gold">日月相位</span>' : ''}${x.isVenusMars ? '<span class="tag gold">金火相位・來電</span>' : ''}</span>
           <b style="color:${x.pts > 0 ? 'var(--gold-deep)' : 'var(--cinnabar)'}">${x.pts > 0 ? '+' : ''}${x.pts}</b></div>
-          <p style="margin-top:3px">${x.text}</p></div>`;
+          ${r.covered.has(x) ? '' : `<p style="margin-top:3px">${x.text}</p>`}</div>`;
 
         const div = document.createElement('div');
         div.innerHTML = `<div class="panel result">
@@ -187,15 +182,12 @@
             ${Insight.pctLine('synastry', r.raw, '隨便兩個人配的')}
             <div style="margin-top:6px"><span class="tag gold">${r.relType.name}</span><span class="tag">你主${r.domA}象 × 對方主${r.domB}象（${r.elemGood ? '相容' : '互異'}）</span><span class="tag">你${r.modeA}／對方${r.modeB}</span><span class="tag">${r.inter.length} 組交互相位</span></div>
           </div>
-          <hr class="divider">
-          <p>${r.relType.text}</p>
-          <p class="muted">步調模式：${r.modeInfo.text}</p>
-          <hr class="divider">
+          ${deep}
+          <h4 style="margin-top:22px">全部相位和加減分</h4>
+          <p class="muted">沒有附說明的，上面「最緊的幾組角度」已經講過。</p>
           ${goods.length ? `<h4>${Icons.svg('star-filled', { color: 'var(--gold-mid)' })} 和諧相位（${goods.length}）</h4>${goods.map(row).join('')}` : ''}
           ${hards.length ? `<h4 style="margin-top:16px">${Icons.svg('bolt')} 張力相位（${hards.length}）</h4>${hards.map(row).join('')}` : ''}
           ${!r.inter.length ? '<p class="muted">兩人主要行星無明顯交互相位——像平行線，需要刻意創造交集。</p>' : ''}
-          ${hA ? `<h4 style="margin-top:16px">對方在你的生活裡</h4><p>${hA.map(x => `<b>對方的${x.p.name}在你的第${x.h}宮</b>：${x.t}。`).join('<br>')}</p>` : ''}
-          ${hB ? `<h4>你在對方的生活裡</h4><p>${hB.map(x => `<b>你的${x.p.name}在對方的第${x.h}宮</b>：${x.t}。`).join('<br>')}</p>` : ''}
           ${[[A, r.ca, '你'], [B, r.cb, '對方']].filter(x => x[1].moonOff).map(x => `<p class="muted" style="color:var(--cinnabar)">※ ${x[2]}沒有出生時間，那天月亮從${x[1].moonOff[0]}換到${x[1].moonOff[1]}，跟月亮有關的先參考就好。</p>`).join('')}
           ${A.noHour || B.noHour ? '<p class="muted">※ 有一方沒有出生時間，月亮最多差 7 度，分數可能差 5 到 10 分。</p>' : ''}
           <p class="muted" style="margin-top:12px">※ 張力相位不等於不合——沒有張力的關係往往也沒有火花；四分相是最容易「來電」的相位之一。</p>

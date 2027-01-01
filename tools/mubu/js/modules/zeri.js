@@ -108,6 +108,7 @@
             <div style="margin-top:4px">吉時：${r.hours.map(hr).join('、') || '白天沒有合適的'}</div>
             <div class="muted" style="margin-top:4px;font-size:12.5px">農曆${r.info.lunar.monthName}${r.info.lunar.dayName}・${r.info.dp.name}日・沖${Ganzhi.SHENGXIAO[r.info.chongZhi]}${r.info.fests.length ? '・' + r.info.fests.join('、') : ''}</div>
           </div>`).join('') : '<p class="muted">這段期間找不到合適的日子，把範圍拉長再查一次。</p>'}
+        ${Deep.zeri({ act, top, all, avoid, days, y, m, d, weekend: !!el.querySelector('#zr-we').value })}
         <p class="muted" style="margin-top:10px">※ 各家通書取捨不同。結婚、動土、安葬請再請擇日師配合當事人八字看過。</p>
       </div>`;
       resEl.innerHTML = '';

@@ -1,4 +1,19 @@
 /* 暮卜先知 · 六爻卜卦（京房納甲・文王卦） */
+// 問題是不是在講懷孕生產（preg）或身體病痛（sick）；梅花、六爻、奇門、大六壬、小六壬共用。
+// 這兩種問題不給成敗、不給日期，只在算完之後換掉標籤和建議，分數照算。
+window.BodyAsk = (() => {
+  const NOT = /生產(線|力|部|管理|成本|設備|計畫|製造|商|量|基地|機|效率|訂單|流程|排程)|(工廠|大量|停止|恢復|產品|投入|國內|海外|委外|代工)生產|輪胎|車胎|換胎|爆胎|補胎|備胎|舊胎|新胎|胎壓|胎紋|健康食品|毛病|通病|電腦病毒/g;
+  const PREG = /孕|胎|生產|待產|早產|難產|順產|自然產|產檢|產房|產後|預產|臨盆|分娩|剖腹|流產|小產|月子|試管|求子(?!公司)|不孕|懷上|生個?(小孩|孩子|寶寶|兒子|女兒)|想要(有|個)*(小孩|孩子|寶寶)/;
+  const ILL = /病|癌|腫瘤|住院|開刀|手術|化療|治療|看醫生|發燒|症狀|吃藥/;
+  const kind = (q) => { const t = String(q || '').replace(NOT, ''); return /生男生女/.test(t) || PREG.test(t.replace(/[陌學女男先醫新養人]生/g, '')) ? 'preg' : Deep.topic(t) === 'health' || (ILL.test(t) && Deep.topic(t) !== 'law') ? 'sick' : ''; };
+  const say = (k, w) => k === 'preg' ? { label: '這件事看產檢', cls: 'mid', advice: `${w}不拿來推斷順不順，也看不出孩子的狀況，以產檢和醫生說的為準。有不舒服直接聯絡醫院，不要等。` }
+    : { label: '身體的事看醫生', cls: 'mid', advice: `身體的事以醫生說的為準，該看就去看，不要因為這一${w}延後。` };
+  const topic = (q) => Deep.topic(String(q || '').replace(NOT, '')); // 「健康食品」「毛病」不算問身體
+  // 問身體卻選了別的問類時，改用「疾病」那一類；問題同時講到工作、錢這些，而且問類是自己挑的，就照他選的
+  const ALSO = /工作|上班|公司|職|同事|老闆|主管|錢|費|賺|賠|保險|生意|買|賣|考|官司|告|感情|喜歡|復合|交往|分手|旅|出國|找|丟/;
+  const toSick = (q, cat, sickId, allId) => cat !== sickId && kind(q) === 'sick' && (cat === allId || !ALSO.test(q));
+  return { kind, say, topic, toSick, NODATE: '不看日期，照產檢和回診排的時間' };
+})();
 (() => {
   const ZHI = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
   const ZHI_WX = ['水', '土', '木', '木', '土', '火', '火', '土', '金', '金', '土', '水'];
@@ -347,7 +362,8 @@
       if (!w) return;
       resEl.innerHTML = '';
       const question = App.esc(el.querySelector('.ly-q').value.trim());
-      const cat = QUESTIONS.find(q => q.id === el.querySelector('.ly-cat').value);
+      const body = BodyAsk.kind(question), pick = QUESTIONS.find(q => q.id === el.querySelector('.ly-cat').value);
+      const toSick = BodyAsk.toSick(question, pick.id, 'sick', 'self'), cat = toSick ? QUESTIONS.find(q => q.id === 'sick') : pick, preg = body === 'preg', soft = preg || cat.id === 'sick';
       const gender = el.querySelector('.ly-g').value;
       const useGod = cat.god || (gender === 'F' ? cat.godF : cat.godM);
 
@@ -365,7 +381,8 @@
       const bianHex = any ? hexData(bian.lower, bian.upper) : null;
       ben.name = benHex.name; bian.name = bianHex ? bianHex.name : '';
 
-      const J = judge({ ben, bian, moving, useGod, cat: cat.id, mp, dp }), when = timing(J, w, dp, mp), kong = J.kong;
+      const J = judge({ ben, bian, moving, useGod, cat: cat.id, mp, dp }), when = soft ? BodyAsk.NODATE : timing(J, w, dp, mp), kong = J.kong;
+      if (preg) Object.assign(J, BodyAsk.say('preg', '卦'), { why: [{ n: 0, t: '懷孕和生產的事，不用卦來加減分' }] });
       const reads = readings(benHex, bianHex, moving);
       // 六神起爻
       const lsStart = liushenStart(dp.ganIdx);
@@ -383,9 +400,6 @@
         </tr>`);
       }
       const shi = ben.yaos[ben.info.world - 1], ying = ben.yaos[ben.info.resp - 1];
-      const LS_TEXT = { 青龍: '喜事、正派的人、錢財', 朱雀: '話語、文書、口角', 勾陳: '拖延、房地、牽連', 螣蛇: '驚慌、怪事、多疑', 白虎: '急、傷、病、手術', 玄武: '隱瞞、曖昧、遺失' };
-      const lsUse = LIUSHEN[(lsStart + J.y0.pos - 1) % 6];
-
       const div = document.createElement('div');
       div.innerHTML = `<div class="panel result">
         <div style="text-align:center">
@@ -395,25 +409,24 @@
             ${benHex.symbol} ${benHex.name}${bianHex ? ` <span class="muted" style="font-size:16px">變</span> ${bianHex.symbol} ${bianHex.name}` : ''}
           </div>
           <span class="fortune-level ${J.cls}">${J.label}</span>
-          ${cat.id === 'sick' ? '<p><b>身體的事以醫生說的為準，該看就去看，不要因為這一卦延後。</b></p>' : `<p>${J.advice}</p>`}
+          ${soft ? `<p><b>${preg ? J.advice : BodyAsk.say('sick', '卦').advice}</b></p>` : `<p>${J.advice}</p>`}
+          ${toSick ? '<p class="muted">你問的是身體，這裡改用「疾病」這一類來看。</p>' : ''}
         </div>
-        <ul class="why">${J.why.map(x => `<li class="${x.n > 0 ? 'up' : x.n < 0 ? 'down' : ''}">${x.t}</li>`).join('')}</ul>
-        <p><b>時間：</b>${when}</p>
+        ${preg ? '' : `<ul class="why">${J.why.map(x => `<li class="${x.n > 0 ? 'up' : x.n < 0 ? 'down' : ''}">${x.t}</li>`).join('')}</ul>`}
+        ${soft ? '' : `<p><b>時間：</b>${when}</p>`}
         <hr class="divider">
-        <h4>${reads[0].t.includes('卦辭') ? '卦辭' : '爻辭'}</h4>
-        ${reads.map(r => `<div class="aspect" style="margin-top:8px"><b>${r.t}</b><p style="font-size:16px">${r.ci}</p><p>${r.text}</p></div>`).join('')}
+        ${preg ? '<p class="muted">這一題不附卦辭和爻辭，裡面的句子是古人的比喻，拿來對照懷孕容易白白擔心。</p>' : `<h4>${reads[0].t.includes('卦辭') ? '卦辭' : '爻辭'}</h4>
+        ${reads.map(r => `<div class="aspect" style="margin-top:8px"><b>${r.t}</b><p style="font-size:16px">${r.ci}</p><p>${r.text}</p></div>`).join('')}`}
         <h4>卦盤</h4>
         <table class="chart ly-tbl" style="margin-top:6px">
           <tr><th>六神</th><th>六親</th><th>納甲</th><th>卦爻</th><th>世應</th><th>變爻</th></tr>
           ${yaoRows.join('')}
         </table>
         <p class="muted">${ben.info.palace}宮${ben.info.wx}・世是你（${shi.zhi}${shi.wx}），應是對方或事情的另一頭（${ying.zhi}${ying.wx}）。</p>
-        <h4>用神</h4>
-        <p class="muted">上面的加減分照《增刪卜易》的規則排，分數多少是本站自訂。晚上 11 點後仍算當天。</p>
-        <p>問${cat.name}看<b>${J.god}</b>，取${J.fu ? `伏在第${J.fu.pos}爻底下的${J.fu.zhi}${J.fu.wx}` : `第${J.y0.pos}爻${J.y0.gan}${J.y0.zhi}${J.y0.wx}`}。幫它的是${J.fg.原神}，剋它的是${J.fg.忌神}。${J.fu ? '' : `它帶${lsUse}：${LS_TEXT[lsUse]}。`}</p>
-        <h4>本卦・${benHex.name}</h4><p>${benHex.duan}</p>
-        ${App.aspectGrid([['事業', benHex.aspects.career], ['感情', benHex.aspects.love], ['財運', benHex.aspects.wealth], ['健康', benHex.aspects.health], ['建議', benHex.aspects.advice]])}
-        ${bianHex ? `<h4>變卦・${bianHex.name}</h4><p>${bianHex.duan}</p>` : '<p class="muted" style="margin-top:8px">六爻都沒動，事情維持現狀。</p>'}
+        <p class="muted">${preg ? '' : '上面的加減分照《增刪卜易》的規則排，分數多少是本站自訂。'}晚上 11 點後仍算當天。</p>
+        ${preg || reads.some(r => r.t === benHex.name + '・卦辭') ? '' : `<h4>本卦・${benHex.name}</h4><p>${benHex.duan}</p>`}
+        ${preg || !bianHex || reads.some(r => r.t === bianHex.name + '・卦辭') ? '' : `<h4>變卦・${bianHex.name}</h4><p>${bianHex.duan}</p>`}
+        ${Deep.liuyao({ ben, bian, moving, J, mp, dp, w, cat: cat.id, gender, benHex, bianHex, reads, question, ls: ben.yaos.map((y, i) => LIUSHEN[(lsStart + i) % 6]) })}
       </div>`;
       resEl.appendChild(div);
 

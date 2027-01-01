@@ -81,8 +81,15 @@ const App = (() => {
       </div>
       ${FOOT}`;
     el.querySelector('.btn-back').addEventListener('click', () => { location.hash = ''; });
-    m.render(el.querySelector('#module-body'));
     window.scrollTo(0, 0);
+    const body = el.querySelector('#module-body'), open = () => { if (body.isConnected) m.render(body); };
+    if (Deep.ready(id)) return open();
+    body.innerHTML = '<div class="panel"><p class="muted">載入中</p></div>';
+    Deep.load(id).then(open, () => {
+      if (!body.isConnected) return;
+      body.innerHTML = '<div class="panel"><p>這一頁的內容沒載到，可能是網路斷了一下。</p><button class="btn small" style="margin-top:10px">再試一次</button></div>';
+      body.querySelector('button').addEventListener('click', () => renderModule(id));
+    });
   }
 
   function route() {

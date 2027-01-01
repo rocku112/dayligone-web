@@ -94,6 +94,10 @@
     const ty = tiyong(ti, yong);
     const monthZhi = Ganzhi.monthPillar(w.term.y, w.term.m, w.term.d, w.term.hh, w.term.mi).zhiIdx;
     const J = judge(ti, yong, hu, dongInUpper ? bian.upper : bian.lower, monthZhi);
+    // 問懷孕或身體：分數照算，標籤和建議換成看醫生，加減分不列出來
+    const body = BodyAsk.kind(question);
+    if (body) Object.assign(J, BodyAsk.say(body, '卦'));
+    if (body === 'preg') J.why = [[0, '懷孕和生產的事，不用卦來加減分']];
     const yao = YAO_DATA[HEXAGRAM_DATA.indexOf(ben.data)][dong - 1];
     const x9 = lines[dong - 1] ? '九' : '六', yaoName = dong === 1 ? '初' + x9 : dong === 6 ? '上' + x9 : x9 + '二三四五'[dong - 2];
 
@@ -114,21 +118,17 @@
       </div>
       <div style="text-align:center;margin-top:8px">
         <span class="fortune-level ${J.cls}">${J.label}</span>
-        <p style="margin-top:6px">${J.advice}</p>
+        <p style="margin-top:6px">${body ? `<b>${J.advice}</b>` : J.advice}</p>
       </div>
-      <ul class="why">${J.why.map(([n, t]) => `<li class="${n > 0 ? 'up' : n < 0 ? 'down' : ''}">${t}</li>`).join('')}</ul>
-      <h4>爻辭</h4>
-      <div class="aspect"><b>${ben.data.name}・${yaoName}</b><p style="font-size:16px">${yao[0]}</p><p>${yao[1]}</p></div>`;
-    if (h) {
+      ${body ? '' : `<ul class="why">${J.why.map(([n, t]) => `<li class="${n > 0 ? 'up' : n < 0 ? 'down' : ''}">${t}</li>`).join('')}</ul>`}
+      ${body === 'preg' ? '<p class="muted">這一題不附卦辭和爻辭，裡面的句子是古人的比喻，拿來對照懷孕容易白白擔心。</p>' : `<h4>爻辭</h4>
+      <div class="aspect"><b>${ben.data.name}・${yaoName}</b><p style="font-size:16px">${yao[0]}</p><p>${yao[1]}</p></div>`}`;
+    if (h && body !== 'preg') {
       html += `<hr class="divider">
       <h4>卦辭</h4><p class="poem" style="font-size:16px">${h.ci}</p>
-      <p style="margin-top:8px">${h.duan}</p>
-      ${App.aspectGrid([['事業', h.aspects.career], ['感情', h.aspects.love], ['財運', h.aspects.wealth], ['健康', h.aspects.health], ['建議', h.aspects.advice]])}`;
-      if (hu.data) html += `<hr class="divider"><h4>過程 → 互卦${hu.data.name}</h4><p>${hu.data.duan}</p>${hu.data === h ? '<p class="muted">乾、坤兩卦的互卦還是自己。《梅花易數》另有一說：這時改看變卦的互卦。</p>' : ''}`;
-      if (bian.data) {
-        html += `<hr class="divider"><h4>結果 → 變卦${bian.data.name}</h4><p>${bian.data.duan}</p>`;
-      }
+      <p style="margin-top:8px">${h.duan}</p>`;
     }
+    html += Deep.meihua({ ti, yong, hu, ben, bian, bianYong: dongInUpper ? bian.upper : bian.lower, dong, monthZhi, J, yao, yaoName, w, question, hourNum: Math.floor(((w.hh + 1) % 24) / 2) + 1 });
     html += `</div>`;
     const div = document.createElement('div');
     div.innerHTML = html;

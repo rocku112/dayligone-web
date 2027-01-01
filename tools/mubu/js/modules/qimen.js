@@ -24,29 +24,6 @@
   const STARS_ORIG = { 1: '天蓬', 8: '天任', 3: '天沖', 4: '天輔', 9: '天英', 2: '天芮', 7: '天柱', 6: '天心', 5: '天禽' };
   const DOORS_ORIG = { 1: '休門', 8: '生門', 3: '傷門', 4: '杜門', 9: '景門', 2: '死門', 7: '驚門', 6: '開門' };
   const GODS = ['值符', '螣蛇', '太陰', '六合', '白虎', '玄武', '九地', '九天'];
-  // 九星意涵（天盤星）
-  const STAR_INFO = {
-    天蓬: '主智謀、盜賊、暗昧，五行屬水，利計謀策劃、暗中佈局，不利公開張揚之事。',
-    天任: '主厚重、包容、醫藥，五行屬土，利養生治病、穩固根基，是九星中性情最忠厚老實的一顆。',
-    天沖: '主衝動、突擊、驚動，五行屬木，利先發制人、快速行動，但也容易因躁進而壞事，宜謀定後動。',
-    天輔: '主文教、輔助、學問，五行屬木，利讀書考試、輔佐他人、文書往來，是九星中利文職的吉星。',
-    天英: '主文明、光彩、急躁，五行屬火，利名聲宣傳、才華展現，惟性急躁，須防虛華不實、後繼無力。',
-    天芮: '主疾病、汙穢、陰晦，五行屬土，九星中的凶星之一，宜靜養防病、低調行事，不利開創新局。',
-    天柱: '主破壞、口舌、刑傷，五行屬金，九星中的凶星之一，宜防爭訟是非，不利簽約合作等需要和氣之事。',
-    天心: '主醫藥、貴人、清靜，五行屬金，利求醫問藥、精密技術、尋求貴人相助，是九星中的吉星。',
-    天禽: '主中央、統御、調和，五行屬土，居中宮統領八方，利統籌調度、居中協調各方勢力。'
-  };
-  // 八神意涵
-  const GOD_INFO = {
-    值符: '主貴人、吉慶、統領，居於值符星所落之宮，代表整局的核心氣運與主導力量所在，此宮之事最受本局氣機眷顧。',
-    螣蛇: '主虛驚、怪異、纏繞，性主變化多端、疑慮不安，遇事宜防虛驚一場、疑心生暗鬼，實際情況常不如想像中嚴重。',
-    太陰: '主陰私、隱蔽、女性，利於暗中謀劃、低調行事，此方位或此事宜秘密進行，不宜公開張揚。',
-    六合: '主和合、婚姻、中介，利於合作、談判、婚嫁牽線，是八神中最溫和吉祥的一位，宜藉此推動人際協商。',
-    白虎: '主刑傷、道路、突發，性剛烈易有意外衝突，此方位出行宜留意交通安全，行事宜防肢體傷害與衝動誤事。',
-    玄武: '主盜賊、失竊、欺詐，宜防財物遺失、小人暗算，此方位或此事的簽約合作宜多加防範、留意條款細節。',
-    九地: '主藏匿、穩固、退守，利守成防禦、深藏不露，此方位宜靜不宜動，適合韜光養晦而非主動出擊。',
-    九天: '主高遠、發展、開創，利於遠行、擴張、公開宣傳，是八神中最利開創進取者，此方位宜大膽發展。'
-  };
   const DOOR_LUCK = { 開門: '大吉', 休門: '吉', 生門: '大吉', 傷門: '凶', 杜門: '中平', 景門: '中吉', 死門: '大凶', 驚門: '凶' };
   const DOOR_USE = {
     開門: '利開業、求職、見貴人、拓展事業', 休門: '利休息、和解、求財、婚姻嫁娶',
@@ -268,6 +245,35 @@
       kongZhi, kongGong, maGong: ZHI_GONG[maZhi], late, meYi, meGong: find(meYi), shiGong: find(shiGanYi) };
   }
 
+  // 接下來一天的白天時段，同一問類哪個時辰最好（給詳細分析用）
+  function laterBest(w, cat, sex) {
+    if (!w.date || cat === '疾病') return null;
+    let best = null;
+    for (let i = 1; i <= 12; i++) {
+      const date = new Date(w.date.getTime() + i * 7200e3), m = Birth.moment(date);
+      if (m.hh < 7 || m.hh >= 21) continue;
+      const q = build({ ...m, date }), J = judge(q, cat, sex);
+      if (qimenGeju(q).some(x => /反吟|伏吟|五不遇時/.test(x.name))) continue;
+      if (best && best.n >= J.n) continue;
+      const go = G8.map(g => palace(q, g, cat)).filter(x => ['開門', '休門', '生門', '景門'].includes(q.doors[x.g]) && !x.kong && x.n > 0).sort((a, b) => b.n - a.n)[0];
+      const h = Math.floor((m.hh + 1) / 2) * 2 - 1;
+      best = { n: J.n, label: J.label, dir: go ? GONG_INFO[go.g].dir : '', text: `${m.m}/${m.d} ${h} 點到 ${h + 2} 點（${q.hp.name}時）` };
+    }
+    return { best };
+  }
+  // 詳細分析要用的資料一次備齊
+  function deepOf(q, J, cat, sex, question, w) {
+    const T = w.term || w, all = G8.map(g => palace(q, g, cat));
+    return Deep.qimen({
+      q, J, cat, sex, geju: qimenGeju(q), of: Object.fromEntries(all.map(x => [x.g, x])), topic: BodyAsk.topic(question), body: BodyAsk.kind(question),
+      use: (c) => USE[c](q, sex).map(([k, g]) => ({ k: k.replace(/^[男女]方/, '對方'), g })),
+      monthWx: Ganzhi.ZHI_WUXING[Ganzhi.monthPillar(T.y, T.m, T.d, T.hh, T.mi).zhiIdx],
+      shiYi: q.hp.gan === '甲' ? q.xunYi : q.hp.gan, later: laterBest(w, cat, sex),
+      day: (z) => { const d = Ganzhi.nextBranchDay(w, z); return `${d.m}/${d.d}（${d.name}日）`; },
+      T: { GONG: GONG_INFO, GONG_WX, STAR_WX, DOOR_WX, PAIR: STEM_PAIR, TOMB, STRIKE, GOD_N }
+    });
+  }
+
   // 3x3 顯示（巽4離9坤2 / 震3中5兌7 / 艮8坎1乾6）
   const GRID = [4, 9, 2, 3, 5, 7, 8, 1, 6];
 
@@ -296,8 +302,10 @@
       if (!w) return;
       resEl.innerHTML = '';
       const q = build(w);
-      const question = App.esc(el.querySelector('.qm-q').value.trim()), cat = el.querySelector('.qm-cat').value, sex = el.querySelector('.qm-g').value;
-      const J = judge(q, cat, sex), all = G8.map(g => palace(q, g, cat)), of = Object.fromEntries(all.map(x => [x.g, x]));
+      const question = App.esc(el.querySelector('.qm-q').value.trim()), sex = el.querySelector('.qm-g').value, body = BodyAsk.kind(question), preg = body === 'preg';
+      // 問懷孕生產時分數照算，只換標籤和建議
+      const pick = el.querySelector('.qm-cat').value, toSick = BodyAsk.toSick(question, pick, '疾病', '綜合'), cat = toSick ? '疾病' : pick;
+      const J0 = judge(q, cat, sex), J = preg ? { ...J0, ...BodyAsk.say('preg', '盤') } : J0, all = G8.map(g => palace(q, g, cat)), of = Object.fromEntries(all.map(x => [x.g, x]));
       const cn = (g) => `${GONG_INFO[g].dir}方`;
 
       const cellsHTML = GRID.map(g => {
@@ -308,7 +316,7 @@
           <div class="god">${q.gods[g] || ''}${marks ? `<small style="color:var(--gold-deep)"> ${marks}</small>` : ''}</div>
           <div class="star">${q.sky[g].star} <span class="gz">${q.sky[g].yis.join('')}</span></div>
           <div class="door">${q.doors[g] || ''} <span class="gz">${q.earth[g] || ''}</span></div>
-          <div class="gong">${GONG_INFO[g].name} · ${GONG_INFO[g].dir} <b style="color:${x.cls === 'good' ? 'var(--gold-deep)' : x.cls === 'bad' ? 'var(--cinnabar)' : 'var(--ink-dim)'}">${x.label}</b></div>
+          <div class="gong">${GONG_INFO[g].name} · ${GONG_INFO[g].dir} ${preg ? '' : `<b style="color:${x.cls === 'good' ? 'var(--gold-deep)' : x.cls === 'bad' ? 'var(--cinnabar)' : 'var(--ink-dim)'}">${x.label}</b>`}</div>
         </div>`;
       }).join('');
 
@@ -323,21 +331,21 @@
           <div class="muted">${question ? `所問：${question}（${cat}） · ` : cat + ' · '}${w.text}</div>
           <div class="muted">${q.cur.name}${['上', '中', '下'][q.yuan]}元 · <b style="color:var(--gold-bright)">${q.yang ? '陽' : '陰'}遁${q.ju}局</b> · ${q.dp.name}日 ${q.hp.name}時（旬首遁${q.xunYi}）</div>
           <span class="fortune-level ${J.cls}">${J.label}</span>
-          ${cat === '疾病' ? '<p><b>身體的事以醫生說的為準，該看就去看，不要因為這一盤延後。</b></p>' : `<p>${J.advice}</p>`}
+          ${cat === '疾病' ? '<p><b>身體的事以醫生說的為準，該看就去看，不要因為這一盤延後。</b></p>' : preg ? `<p><b>${J.advice}</b></p>` : `<p>${J.advice}</p>`}
+          ${toSick ? '<p class="muted">你問的是身體，這裡改用「疾病」這一類來看。</p>' : ''}
         </div>
-        ${J.us.map((u, i) => `<p style="margin-top:6px"><b>${u.k}</b>在${cn(u.g)}（${u.label}），${J.rel[i][1]}。</p>`).join('')}
+        ${preg ? '' : `${J.us.map((u, i) => `<p style="margin-top:6px"><b>${u.k}</b>在${cn(u.g)}（${u.label}），${J.rel[i][1]}。</p>`).join('')}
         <p style="margin-top:6px"><b>你自己（日干${q.meYi}）</b>在${cn(q.meGong)}（${J.me.label}）。</p>
         <h4>方位</h4>
-        <p>${best.length ? `往<b>${best.map(x => `${cn(x.g)}（${q.doors[x.g]}）`).join('、')}</b>較好。` : '這個時辰沒有特別好的方位，能不動就不動。'}避開<b style="color:var(--cinnabar)">${cn(worst.g)}</b>（${q.doors[worst.g]}）。</p>
-        ${best.length ? `<p class="muted">${best.map(x => `${q.doors[x.g]}${DOOR_USE[q.doors[x.g]]}`).join('；')}。</p>` : ''}
+        <p>${best.length ? `往<b>${best.map(x => `${cn(x.g)}（${q.doors[x.g]}）`).join('、')}</b>較好。` : '這個時辰沒有特別好的方位，能不動就不動。'}避開<b style="color:var(--cinnabar)">${cn(worst.g)}</b>（${q.doors[worst.g]}）。${cat === '疾病' ? '醫院在哪一方都照去，不要為了方位改看診的地方。' : ''}</p>`}
         <div class="qimen-grid" style="margin-left:auto;margin-right:auto">${cellsHTML}</div>
         <p class="muted" style="text-align:center">上為南、下為北；金框是值符所在宮。每宮由上而下：神、星與天盤干、門與地盤干。</p>
         <div style="text-align:center;margin-top:6px">
           <span class="tag gold">值符：${q.fuStar}</span>
-          <span class="tag gold">值使：${q.shiDoor}（${DOOR_LUCK[q.shiDoor]}）</span>
+          <span class="tag gold">值使：${q.shiDoor}${preg ? '' : `（${DOOR_LUCK[q.shiDoor]}）`}</span>
           <span class="tag">旬空：${q.kongZhi.map(z => Ganzhi.ZHI[z]).join('')}</span>
         </div>
-        <hr class="divider">
+        ${preg ? '' : `<hr class="divider">
         <h4>你所在的宮與所問的宮</h4>
         ${[...new Map([[q.meGong, `你自己（日干${q.meYi}）`], ...J.us.map(u => [u.g, u.k])].reverse()).entries()].reverse().map(([g, k]) => `<div class="aspect" style="margin-top:8px"><b>${k} · ${cn(g)}　${of[g].label}</b>${pts(of[g])}</div>`).join('')}
         <h4>整局格局</h4>
@@ -347,11 +355,8 @@
           : '<p class="muted" style="margin-top:6px">沒有伏吟、反吟、五不遇時，也沒有特別的大格，照各宮好壞看就好。</p>'}
         <details class="more"><summary>其他各宮</summary>
           ${G8.filter(g => g !== q.meGong && !J.us.some(u => u.g === g)).map(g => `<div class="aspect" style="margin-top:8px"><b>${cn(g)}　${of[g].label}</b>${pts(of[g])}</div>`).join('')}
-        </details>
-        <h4>值符與值使</h4>
-        <p>${q.fuStar}值符：${STAR_INFO[q.fuStar] || ''}</p>
-        <p style="margin-top:6px">${q.shiDoor}值使：${DOOR_USE[q.shiDoor]}。（${DOOR_LUCK[q.shiDoor]}）</p>
-        <p style="margin-top:6px">八神：${GRID.filter(g => g !== 5).map(g => `<b>${GONG_INFO[g].dir}</b> ${q.gods[g]}`).join('、')}。你所在宮的${q.gods[q.meGong]}：${GOD_INFO[q.gods[q.meGong]]}</p>
+        </details>`}
+        ${deepOf(q, J0, cat, sex, question, w)}
       </div>`;
       resEl.appendChild(div);
 

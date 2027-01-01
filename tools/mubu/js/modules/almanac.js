@@ -107,6 +107,16 @@
     return { yi: r.yi, ji: r.ji, li, tu };
   }
 
+  // 現在走到哪個節氣、第幾天（交節當天算第 1 天）
+  function termOf(terms, y, m, d) {
+    const noon = Astro.toJD(y, m, d, 12), day = (t) => Astro.toJD(t.date.y, t.date.m, t.date.d, 12);
+    let i = -1;
+    terms.forEach((t, k) => { if (day(t) <= noon + 0.01) i = k; });
+    if (i >= 0) return { termIdx: i % 24, termName: terms[i].name, termDays: Math.round(noon - day(terms[i])) + 1 };
+    const last = Astro.solarTermsOfYear(y - 1)[23]; // 小寒前還在去年的冬至
+    return { termIdx: 23, termName: last.name, termDays: Math.round(noon - day(last)) + 1 };
+  }
+
   // 供首頁每日運勢卡與其他模組使用
   window.AlmanacEngine = {
     info(y, m, d) {
@@ -195,7 +205,7 @@
       const hours = [];
       for (let i = 0; i < 12; i++) {
         const shen = SHIER_SHEN[((i - start) % 12 + 12) % 12];
-        hours.push({ zhi: Ganzhi.ZHI[i], shen: i === chongZhi ? shen + '・沖日' : shen, good: SHEN_GOOD.has(shen) && i !== chongZhi, range: `${String((23 + i * 2) % 24).padStart(2, '0')}-${String((1 + i * 2) % 24).padStart(2, '0')}` });
+        hours.push({ zhi: Ganzhi.ZHI[i], shen: i === chongZhi ? shen + '・沖日' : shen, i, good: SHEN_GOOD.has(shen) && i !== chongZhi, range: `${String((23 + i * 2) % 24).padStart(2, '0')}-${String((1 + i * 2) % 24).padStart(2, '0')}` });
       }
 
       const jdn = Math.floor(Astro.toJD(y, m, d, 12));
@@ -226,8 +236,6 @@
         ${info.li ? `<p class="muted" style="margin-top:8px">今天是${info.li}日（${info.li === '四離' ? '二分二至' : '四立'}的前一天），大事避開。</p>` : ''}${info.tu ? '<p class="muted" style="margin-top:8px">這幾天是土王用事（立春、立夏、立秋、立冬前十八天左右），動土、修造都算忌。</p>' : ''}
         ${info.suipo || info.yuepo ? `<p style="color:var(--cinnabar);margin-top:8px"><b>${[info.suipo ? '歲破' : '', info.yuepo ? '月破' : ''].filter(Boolean).join('、')}日</b>，大事避開。</p>` : ''}
         ${plain.length ? `<p class="muted" style="margin-top:8px">${plain.map(t => `<b>${t}</b>：${Xieji.PLAIN[t]}`).join('；')}。</p>` : ''}
-        <h4>${jc.name}日</h4>
-        <p class="muted">${jc.desc}</p><p class="muted">這段是${jc.name}日的一般說法，只看一個神；上面的宜忌把當天所有吉神、凶神一起比過，不同時看上面的。</p>
         <h4>方位</h4>
         <p>喜神在<b>${xi}</b>，財神在<b>${cai}</b>；煞${SHA_FANG[dp.zhiIdx]}，那個方向今天別動工。</p>
         <h4>彭祖百忌</h4>
@@ -240,6 +248,7 @@
             <b style="display:inline">${h.zhi}時</b> <span class="muted" style="font-size:11px">${h.range}</span><br>
             <span style="color:${h.good ? 'var(--gold-bright)' : 'var(--ink-faint)'}">${h.shen}${h.good ? ' 吉' : ''}</span><br><span class="muted" style="font-size:12px">沖${Ganzhi.SHENGXIAO[(Ganzhi.ZHI.indexOf(h.zhi) + 6) % 12]}</span></div>`).join('')}
         </div>
+        ${Deep.almanac({ info, y, m, d, yiList, jiList, hours, ...termOf(terms, y, m, d) })}
         <p class="muted" style="margin-top:10px">※ 宜忌照清代《協紀辨方書》的規則逐日算，只看月和日，沒算年神。跟你家的農民曆不會完全一樣，各家通書本來就不同。結婚、動土、安葬請再對一次你用的通書。看病照醫生安排，不用挑日子。</p>
       </div>`;
     }

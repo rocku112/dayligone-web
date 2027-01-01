@@ -13,13 +13,6 @@
     壬: '壬水為江河大海，聰明豪邁、思路開闊，天生的謀略家；但心思流動不定，需防虎頭蛇尾。',
     癸: '癸水為雨露甘霖，溫柔內斂、直覺敏銳，默默滋養身邊的人；感受力強，情緒也容易受環境牽動。'
   };
-  const WX_ADVICE = {
-    木: '五行喜木者宜東方、綠色、晨間活動，親近花草樹木；行業利文教、出版、園藝、設計。',
-    火: '五行喜火者宜南方、紅色、日照充足處；行業利能源、餐飲、演藝、行銷。',
-    土: '五行喜土者宜本地深耕、黃色、規律作息；行業利不動產、農業、管理、顧問。',
-    金: '五行喜金者宜西方、白色金色、俐落決斷；行業利金融、法律、機械、金工。',
-    水: '五行喜水者宜北方、黑藍色、流動變化的環境；行業利貿易、物流、傳播、旅遊。'
-  };
 
   // ---------- 格局（依《子平真詮》：月令取格、四吉順用四凶逆用、相神成敗） ----------
   // 每格：類（吉神順用／凶神逆用／祿刃）、喜（相神與所喜十神）、破（破格之神）、救（破中救應／制化之神）、論
@@ -91,19 +84,6 @@
     }
     return null;
   }
-  // 命中主要十神的性格側寫
-  const SHISHEN_CHAR = {
-    比肩: '自我意識強、獨立自主、重朋友義氣，適合自立門戶或與人平等合作；但主觀不服輸，錢財上易與人有糾葛。',
-    劫財: '行動積極、爭取心強、社交能量高，善於把握機會；但衝動好勝、理財偏衝動，需防因財、因合夥生變。',
-    食神: '溫和樂天、有口福與才藝、懂得享受生活，做事從容有餘裕；適合以興趣、才華、專業維生，但需防過於安逸。',
-    傷官: '聰明機敏、才華外顯、創意十足、表達力強，不甘平凡；但心高氣傲、直言易得罪人，需學會收斂與圓融。',
-    偏財: '豪爽大方、交際手腕好、對金錢與機會敏銳，人脈與異性緣皆佳；但易慷慨過頭、感情多情，理財需節制。',
-    正財: '務實可靠、勤儉持家、重視穩定與承諾，一分耕耘一分收穫；但偏保守放不開，機會來時需更果斷。',
-    七殺: '魄力十足、果斷勇敢、抗壓性高，有領導與開創的霸氣；但性急剛烈、容易極端，需以修養與制化收斂殺氣。',
-    正官: '正直守分、重責任名譽、自律性高、做事有條理，是可託付之人；但偏保守拘謹、放不下身段，需防過於在意外界眼光。',
-    偏印: '思路獨特、直覺敏銳、學習力強、擅長冷門專精領域；但想得多、易孤僻內耗，需防鑽牛角尖。',
-    正印: '仁慈厚道、好學守禮、重精神生活、有貴人與長輩緣；但易依賴、耳根軟、行動力稍弱，需增獨立與執行力。'
-  };
   // 《子平真詮》取格＋成敗：月令取格（透干法）、四吉順用四凶逆用、相神成敗、喜忌五行
   function ziping(p) {
     const dayGan = p.day.ganIdx, me = p.day.ganWx;
@@ -292,38 +272,6 @@
     return found;
   }
 
-  // ---------- 四柱宮位：這一柱看什麼人、什麼階段，配上十神怎麼解 ----------
-  const PALACE = { year: '年柱 · 祖上與十六歲前', month: '月柱 · 父母手足與十七到三十二歲', hour: '時柱 · 子女、晚輩與四十九歲後' };
-  const PALACE_GOD = {
-    year: {
-      比肩: '小時候跟兄弟姊妹、同伴平起平坐，家裡資源要分，養成凡事自己來的習慣。', 劫財: '家中開銷大或手足競爭明顯，很早就懂得要爭取。',
-      食神: '童年吃穿不缺，家裡氣氛輕鬆，長輩疼。', 傷官: '從小有主見、愛問為什麼，跟長輩的規矩合不來，常較早離家。',
-      偏財: '家裡做生意或錢財流動大，眼界開得早，祖產多半留不住。', 正財: '家境踏實節儉，從小知道錢要算著用。',
-      七殺: '小時候管教嚴、環境有壓力，練出膽量，也容易緊張。', 正官: '出身守規矩的家庭，重視學歷與名聲，從小就是乖孩子。',
-      偏印: '小時候由祖父母或別人帶過，想法早熟、不太合群。', 正印: '受長輩照顧，讀書環境好，祖上重視教育。'
-    },
-    month: {
-      比肩: '求學與剛工作時朋友多，工作上常遇到條件差不多的對手，適合有明確分工的團隊。', 劫財: '這段時間錢留不住，常為朋友或手足花錢，合夥要先寫清楚。',
-      食神: '靠才藝與好人緣進入職場，工作氣氛比薪水重要，適合服務、餐飲、教學、內容。', 傷官: '年輕時表現搶眼、換工作頻率高，跟主管常意見不合，有作品的行業最好發揮。',
-      偏財: '很早接觸業務、買賣，人脈廣，錢賺得快花得也快。', 正財: '工作穩定、收入固定，三十歲前後就能存下第一筆錢，多半早有家庭責任。',
-      七殺: '職場壓力大、責任重，升得快也累得快，適合業務、工程、軍警、醫療這類要扛的工作。', 正官: '適合制度清楚的公司或公職，主管緣好，升遷按部就班。',
-      偏印: '走專門技術、研究、設計或冷門領域較順，興趣常常變成職業。', 正印: '學歷、證照對你特別有用，職場上有前輩帶，適合教育、文書、幕僚。'
-    },
-    hour: {
-      比肩: '晚年仍閒不下來，跟子女像朋友，財務要各自獨立。', 劫財: '晚年要防替子女或朋友背債，資產早點規劃。',
-      食神: '子女貼心，晚年有口福、有嗜好，是四柱裡最舒服的一種。', 傷官: '子女聰明有個性，管太多會反彈，你晚年創作力還很強。',
-      偏財: '晚年仍有生財門路，出手大方，留意投資不要過頭。', 正財: '晚年生活穩定，存得住錢，子女務實顧家。',
-      七殺: '子女個性硬、成就感要自己掙，你晚年仍有責任在身，要顧身體。', 正官: '子女守規矩、有正當工作，晚年名聲好。',
-      偏印: '晚年喜歡獨處、研究宗教或命理，跟子女話不多，要主動聯絡。', 正印: '晚年有人照顧、心境安定，子女孝順、重視讀書。'
-    }
-  };
-  const SPOUSE_GOD = {
-    比肩: '另一半跟你個性相近，誰都不想先低頭，錢各管各的比較和睦。', 劫財: '感情裡容易有競爭者或為錢爭執，彼此的朋友圈要講清楚。',
-    食神: '另一半隨和、會照顧人，兩個人吃得來就處得來。', 傷官: '另一半有才華、嘴巴直，欣賞他的能力、別計較口氣。',
-    偏財: '另一半大方、會交際，生活有趣，異性朋友多，信任要靠說清楚。', 正財: '另一半務實持家，把日子過得很穩，浪漫要靠你安排。',
-    七殺: '另一半個性強、有主見，吸引力大摩擦也大，吵架時先停十分鐘。', 正官: '另一半端正、有責任感，婚姻講規矩，適合認真交往後再結婚。',
-    偏印: '另一半想法特別、需要獨處，冷淡不是針對你，多給空間。', 正印: '另一半像家人一樣照顧你，也會管你，長輩意見會進到婚姻裡。'
-  };
   // ---------- 流年十神：這一年主要發生什麼事 ----------
   const YEAR_GOD = {
     比肩: ['自己做主的一年，適合獨立接案、換跑道、跟同好合作。', '同行競爭變多，收入被分走，合夥與借錢都先緩。'],
@@ -337,6 +285,39 @@
     偏印: ['適合進修專業、研究、考證照，會學到別人不會的東西。', '想太多、做太少，睡眠與腸胃要顧，別輕信偏方與小道消息。'],
     正印: ['有長輩與貴人幫忙，利讀書、簽約、買房，身心較安定。', '依賴別人或困在舒適圈，機會來時要自己踏出去。']
   };
+
+  // 排一張完整的盤：畫面、詳細分析、測試共用
+  function chart(b, now = new Date()) {
+    const p = Ganzhi.pillarsOf(b);
+    const lunar = Astro.toLunar(b.raw.y, b.raw.m, b.raw.d);
+    const wx = Ganzhi.wuxingCount(p);
+    const str = Ganzhi.strength(p);
+    const luck = Ganzhi.luck(b.term.y, b.term.m, b.term.d, b.term.hh, b.gender, p, b.term.mi);
+    const dayGan = p.day.ganIdx;
+    const missing = Object.entries(wx).filter(([k, v]) => v === 0).map(([k]) => k);
+    const most = Object.entries(wx).sort((a, b2) => b2[1] - a[1])[0];
+    const ss = shensha(p);
+    const relations = Ganzhi.branchRelations(p);
+    const th = Ganzhi.tiaohou(p.day.ganIdx, p.month.zhiIdx);
+    const nowYear = Ganzhi.yearOf(now); // 立春換年
+    const flowYears = Ganzhi.yearlyFortune(nowYear, 10, p);
+    const flowMonths = Ganzhi.monthlyFortune(nowYear, p);
+    // 現行大運（八字大運按實足年齡起運）
+    const realAge = now.getFullYear() - b.raw.y - ((now.getMonth() + 1 < b.raw.m || (now.getMonth() + 1 === b.raw.m && now.getDate() < b.raw.d)) ? 1 : 0);
+
+    const ge = ziping(p);         // 《子平真詮》格局＋成敗＋喜忌
+    const doms = dominantGods(p);
+    const like = ge.like;         // 格局用神（子平真詮，取代扶抑粗判）
+    const avoid = ge.avoid;
+    const fuyiLike = str.like;    // 扶抑粗判喜用，僅供五行分布欄對照
+    // 現行大運＋歲運關係
+    const curDy = Ganzhi.luckAt(luck, now);
+    const rate = (x) => daYunLuck(x, ge.喜五行, ge.忌五行);
+    const curDyLuck = curDy ? rate(curDy) : null;
+    // 每一年對照當年立夏時走的那步大運
+    const flowRel = flowYears.map(f => { const dy = Ganzhi.luckAt(luck, new Date(f.year, 5, 30)); return { f, dy, tags: suiYunRel(dy, f), luck: rate(f) }; });
+    return { p, b, lunar, wx, str, luck, dayGan, missing, most, ss, relations, th, nowYear, flowYears, flowMonths, realAge, ge, doms, like, avoid, fuyiLike, curDy, rate, curDyLuck, flowRel };
+  }
 
   function render(el) {
     const bf = App.birthForm({ gender: true, time: true, noTime: true, solar: true });
@@ -355,35 +336,8 @@
       if (!b) return;
       const resEl = el.querySelector('#bz-result');
       resEl.innerHTML = '';
-      const p = Ganzhi.pillarsOf(b);
-      const lunar = Astro.toLunar(b.raw.y, b.raw.m, b.raw.d);
-      const wx = Ganzhi.wuxingCount(p);
-      const str = Ganzhi.strength(p);
-      const luck = Ganzhi.luck(b.term.y, b.term.m, b.term.d, b.term.hh, b.gender, p, b.term.mi);
-      const dayGan = p.day.ganIdx;
-      const missing = Object.entries(wx).filter(([k, v]) => v === 0).map(([k]) => k);
-      const most = Object.entries(wx).sort((a, b2) => b2[1] - a[1])[0];
-      const ss = shensha(p);
-      const relations = Ganzhi.branchRelations(p);
-      const th = Ganzhi.tiaohou(p.day.ganIdx, p.month.zhiIdx);
-      const nowYear = Ganzhi.yearOf(new Date()); // 立春換年
-      const flowYears = Ganzhi.yearlyFortune(nowYear, 10, p);
-      const flowMonths = Ganzhi.monthlyFortune(nowYear, p);
-      // 現行大運（八字大運按實足年齡起運）
-      const _now = new Date();
-      const realAge = _now.getFullYear() - b.raw.y - ((_now.getMonth() + 1 < b.raw.m || (_now.getMonth() + 1 === b.raw.m && _now.getDate() < b.raw.d)) ? 1 : 0);
-
-      const ge = ziping(p);         // 《子平真詮》格局＋成敗＋喜忌
-      const doms = dominantGods(p);
-      const like = ge.like;         // 格局用神（子平真詮，取代扶抑粗判）
-      const avoid = ge.avoid;
-      const fuyiLike = str.like;    // 扶抑粗判喜用，僅供五行分布欄對照
-      // 現行大運＋歲運關係
-      const curDy = Ganzhi.luckAt(luck, _now);
-      const rate = (x) => daYunLuck(x, ge.喜五行, ge.忌五行);
-      const curDyLuck = curDy ? rate(curDy) : null;
-      // 每一年對照當年立夏時走的那步大運
-      const flowRel = flowYears.map(f => { const dy = Ganzhi.luckAt(luck, new Date(f.year, 5, 30)); return { f, dy, tags: suiYunRel(dy, f), luck: rate(f) }; });
+      const c = chart(b);
+      const { p, lunar, wx, str, luck, dayGan, missing, most, ss, relations, th, nowYear, flowMonths, realAge, ge, doms, like, avoid, fuyiLike, curDy, rate, curDyLuck, flowRel } = c;
       const thisYear = flowRel[0];
       const ymd = (t) => `${t.getUTCFullYear()}/${t.getUTCMonth() + 1}/${t.getUTCDate()}`;
 
@@ -411,27 +365,13 @@
         <p style="margin-top:8px">日主 <b style="color:var(--gold-bright)">${p.day.gan}${p.day.ganWx}</b>，生於${Ganzhi.ZHI[p.month.zhiIdx]}月，身${str.label}。
         ${missing.length ? `五行缺<b style="color:var(--cinnabar)">${missing.join('、')}</b>；` : '五行俱全；'}
         ${most[0]}最旺（${most[1]} 見）。扶抑粗判喜用<b>${fuyiLike}</b>（僅供對照，正式用神以下方格局為準）。</p>
+        ${doms.length ? `<p style="margin-top:6px"><b>命中主要十神：</b>${doms.map(([g, n]) => `<span class="tag">${g}×${n}</span>`).join('')}</p>` : ''}
         <hr class="divider">
         <h4>格局 · ${ge.name} <span class="fortune-level ${ge.成敗color}">${ge.成敗}</span></h4>
         <p>${ge.special ? '<span class="tag" style="color:var(--cinnabar)">特殊格局・順勢而論</span><span class="tag">須地支成方成局全局確認</span>'
           : `<span class="tag gold">《子平真詮》月令取格</span>${ge.rule.類 === '祿刃' ? '<span class="tag">祿刃格・另取財官為用</span>' : `<span class="tag">${ge.rule.順逆}（${ge.rule.類}神）</span>${ge.exposed ? '<span class="tag">格神透干</span>' : '<span class="tag">格神藏月令</span>'}`}`}</p>
-        <p style="margin-top:6px">${ge.rule.論}</p>
         <p style="margin-top:6px"><b>相神／所喜：</b>${ge.rule.喜.map(g => `<span class="tag ${ge.喜神十神.includes(g) ? 'gold' : ''}">${g}${ge.喜神十神.includes(g) ? '✓' : ''}</span>`).join('')}${ge.rule.破.length ? `　<b>忌：</b>${ge.rule.破.map(g => `<span class="tag" style="color:var(--cinnabar)">${g}</span>`).join('')}` : ''}</p>
         <p><b>格局喜用五行：</b><span style="color:var(--gold-bright)">${ge.喜五行.join('、')}</span>${ge.忌五行.length ? `　<b>忌：</b><span style="color:var(--cinnabar)">${ge.忌五行.join('、')}</span>` : ''}</p>
-        <p class="muted" style="font-size:11.5px;margin-top:4px">※ 依《子平真詮》月令取格、四吉順用四凶逆用、相神成敗之法（程式化的簡化判讀）；成敗高低尚須綜合會合刑沖與全局氣勢，深論請用 AI 深度解讀或請教專業命理師。</p>
-        <hr class="divider">
-        <h4>日主性格 · ${p.day.gan}${p.day.ganWx}</h4>
-        <p>${GAN_CHAR[p.day.gan]}</p>
-        <p style="margin-top:6px">${WX_ADVICE[like]}</p>
-        ${doms.length ? `<p style="margin-top:6px"><b>命中主要十神：</b>${doms.map(([g, n]) => `<span class="tag">${g}×${n}</span>`).join('')}</p>
-        ${doms.map(([g]) => `<p class="muted" style="margin-top:4px"><b style="color:var(--ink)">${g}</b>：${SHISHEN_CHAR[g]}</p>`).join('')}` : ''}
-        <hr class="divider">
-        <h4>四柱各看什麼</h4>
-        <div class="aspect-grid">
-          ${['year', 'month', 'day', 'hour'].filter(c => p[c]).map(c => c === 'day'
-            ? `<div class="aspect"><b>日支 · 另一半與三十三到四十八歲</b>${p.day.zhi}（${Ganzhi.tenGod(dayGan, Ganzhi.GAN.indexOf(p.day.cang[0]))}）：${SPOUSE_GOD[Ganzhi.tenGod(dayGan, Ganzhi.GAN.indexOf(p.day.cang[0]))]}</div>`
-            : `<div class="aspect"><b>${PALACE[c]}</b>${p[c].gan}（${Ganzhi.tenGod(dayGan, p[c].ganIdx)}）：${PALACE_GOD[c][Ganzhi.tenGod(dayGan, p[c].ganIdx)]}</div>`).join('')}
-        </div>
         <hr class="divider">
         <h4>大運（${luck.exact.y ? luck.exact.y + ' 歲' : ''}${luck.exact.m ? luck.exact.m + ' 個月' : luck.exact.y ? '' : '出生後 ' + luck.exact.d + ' 天'}起運，${ymd(luck.start)} 交運，${luck.forward ? '順' : '逆'}行${b.noHour ? '，時間不詳，前後可能差兩個月' : ''}）<span class="muted" style="font-weight:400">　依格局喜用${ge.喜五行.join('')}${ge.忌五行.length ? `／忌${ge.忌五行.join('')}` : ''}標吉凶</span></h4>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -440,15 +380,10 @@
             <div class="muted" style="font-size:12px">${d.nayin}</div>
             <div style="font-size:12px;color:${dl.cls === 'good' ? 'var(--gold-deep)' : dl.cls === 'bad' ? 'var(--cinnabar)' : 'var(--ink-dim)'}">${dl.label}</div></div>`; }).join('')}
         </div>
-        ${curDy ? `<div class="aspect" style="margin-top:10px;border-left:3px solid ${curDyLuck.cls === 'good' ? 'var(--gold-mid)' : curDyLuck.cls === 'bad' ? 'var(--cinnabar)' : 'var(--panel-border)'}">
-          <b>現行大運：${curDy.name}（${curDy.fromYear} 年起十年，現在 ${realAge} 歲）· ${curDyLuck.label}</b>
-          <p style="margin-top:3px">這十年行<b>${curDy.name}</b>運（${curDy.nayin}）。大運天干${curDy.gan}${curDy.ganWx}、地支${curDy.zhi}${curDy.zhiWx}，對照本命格局喜<b>${ge.喜五行.join('') || '—'}</b>忌<b>${ge.忌五行.join('') || '—'}</b>，判為<b>${curDyLuck.label}</b>運。${curDyLuck.cls === 'good' ? '此十年氣機相扶，宜積極進取、把握格局所喜之事。' : curDyLuck.cls === 'bad' ? '此十年忌神當令，宜守成蓄力、避免大幅擴張與冒進。' : '此十年吉凶參半，順喜用之事則吉，犯忌神之事則滯。'}</p>
-        </div>` : ''}
         <hr class="divider">
         <h4>神煞</h4>
         ${ss.length
-          ? `<p>${ss.map(s => `<span class="tag ${s.info.good === true ? 'gold' : ''}" ${s.info.good === false ? 'style="color:var(--cinnabar);border-color:rgba(176,48,32,.4)"' : ''}>${s.name}（${s.positions.join('、')}柱）</span>`).join('')}</p>
-             <div style="margin-top:6px">${ss.map(s => `<p class="muted" style="margin-top:4px"><b style="color:${s.info.good === true ? 'var(--gold-bright)' : s.info.good === false ? 'var(--cinnabar)' : 'var(--ink)'}">${s.name}</b>：${s.info.text}</p>`).join('')}</div>`
+          ? `<p>${ss.map(s => `<span class="tag ${s.info.good === true ? 'gold' : ''}" ${s.info.good === false ? 'style="color:var(--cinnabar);border-color:rgba(176,48,32,.4)"' : ''}>${s.name}（${s.positions.join('、')}柱）</span>`).join('')}</p>`
           : '<p class="muted">四柱未見常見神煞組合。</p>'}
         <hr class="divider">
         <h4>合沖刑害</h4>
@@ -456,10 +391,9 @@
           ? `<p>${relations.map(r => `<span class="tag ${r.level === 'good' ? 'gold' : ''}" ${r.level === 'bad' ? 'style="color:var(--cinnabar);border-color:rgba(176,48,32,.4)"' : ''}>${r.type}｜${r.text}</span>`).join('')}</p>`
           : '<p class="muted">四柱干支間無明顯合沖刑害，命局平穩。</p>'}
         ${th ? `<h4>調候用神（窮通寶鑑系統，後人整理的表）</h4>
-        <p>${p.day.gan}${p.day.ganWx}日主生於${Ganzhi.ZHI[p.month.zhiIdx]}月，調候先取 <b style="color:var(--gold-bright)">${th.split('').join('、')}</b>。<span class="muted">調候重寒暖燥濕：得此數干（或大運流年補上）者，命局氣候中和、事半功倍。跟上面格局喜忌相反時，以格局為主、調候當輔助。</span></p>` : ''}
+        <p>${p.day.gan}${p.day.ganWx}日主生於${Ganzhi.ZHI[p.month.zhiIdx]}月，調候先取 <b style="color:var(--gold-bright)">${th.split('').join('、')}</b>。</p>` : ''}
         <hr class="divider">
-        <h4>今年 ${thisYear.f.name}（${nowYear}）<span class="fortune-level ${thisYear.luck.cls}" style="font-size:16px;padding:2px 14px">${thisYear.luck.label}</span></h4>
-        <p><b>${thisYear.f.tenGod}年</b>：${YEAR_GOD[thisYear.f.tenGod][thisYear.luck.cls === 'bad' ? 1 : 0]}${thisYear.luck.cls === 'mid' ? YEAR_GOD[thisYear.f.tenGod][1] : ''}</p>
+        <h4>今年 ${thisYear.f.name}（${nowYear}）${thisYear.f.tenGod}年 <span class="fortune-level ${thisYear.luck.cls}" style="font-size:16px;padding:2px 14px">${thisYear.luck.label}</span></h4>
         <h4>流年運勢（${nowYear}－${nowYear + 9}）<span class="muted" style="font-weight:400">　立春換年</span></h4>
         <table class="chart fit">
           <tr><th>年份</th><th>干支</th><th>十神</th><th>喜忌</th><th>備註</th><th>歲運關係</th></tr>
@@ -469,14 +403,14 @@
             <td class="muted" ${f.tags.length ? 'style="color:var(--cinnabar)"' : ''}>${f.tags.join('、') || '—'}</td>
             <td ${tags.length ? `style="color:${tags[0].bad ? 'var(--cinnabar)' : 'var(--gold-deep)'}"` : 'class="muted"'}>${tags.map(t => t.t).join('、') || '—'}</td></tr>`).join('')}
         </table>
-        ${flowRel.some(x => x.tags.length) ? flowRel.filter(x => x.tags.length).map(x => `<div class="aspect" style="margin-top:6px;border-left:3px solid ${x.tags[0].bad ? 'var(--cinnabar)' : 'var(--gold-mid)'}"><b>${x.f.year} ${x.f.name} · ${x.tags.map(t => t.t).join('、')}</b><p style="margin-top:3px">${x.tags.map(t => t.why).join('')}${YEAR_GOD[x.f.tenGod][x.luck.cls === 'good' ? 0 : 1]}</p></div>`).join('') : ''}
         <h4>${nowYear} 流月（節氣月）</h4>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px">
           ${flowMonths.map(f => `<div class="aspect" style="text-align:center;padding:8px 4px">
             <b style="display:inline">${f.name}月</b><br><span class="muted" style="font-size:11.5px">${f.jie} ${f.start.m}/${f.start.d} 起</span><br>
             <span style="color:var(--gold-bright)">${f.tenGod}</span></div>`).join('')}
         </div>
-        <p class="muted" style="margin-top:10px">※ 流年十神以日主對流年天干論；「沖太歲／值太歲」以出生年支對流年支論；「歲運關係」為流年干支對<b>那一年所走大運</b>的干支論（歲運並臨／天剋地沖／六沖／六合），大運起運歲數採實足年齡。內建解讀為簡化規則判斷，詳細論命建議使用 AI 深度解讀。</p>
+        <p class="muted" style="margin-top:10px">※ 流年十神以日主對流年天干論；「沖太歲／值太歲」以出生年支對流年支論；「歲運關係」為流年干支對<b>那一年所走大運</b>的干支論（歲運並臨／天剋地沖／六沖／六合），大運起運歲數採實足年齡。</p>
+        ${Deep.bazi(c)}
       </div>`;
       const div = document.createElement('div');
       div.innerHTML = html;

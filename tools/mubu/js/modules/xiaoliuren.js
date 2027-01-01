@@ -102,22 +102,20 @@
     const { mPos, dPos, hPos } = calc(lunar.month, lunar.day, hourIdx);
     const g = GONG[hPos];
     const path = `${GONG[mPos].name} → ${GONG[dPos].name} → <b style="color:var(--gold-bright)">${g.name}</b>`;
+    const body = BodyAsk.kind(question), say = body && BodyAsk.say(body, '課'); // 問身體、問懷孕：不寫吉凶和歌訣，改成看醫生
     const html = `<div class="panel result">
       <div class="muted" style="text-align:center">農曆${lunar.monthName}${lunar.dayName} ${hourName}時${question ? ` · 所問：${question}` : ''}</div>
       <div style="text-align:center;margin:10px 0">
         <div class="big-glyph">${Icons.svg('xiaoliuren', { size: 48 })}</div>
         <div style="font-size:15px;color:var(--ink-dim)">月、日、時：${path}</div>
         <div style="font-size:34px;letter-spacing:.3em;color:var(--gold-bright);margin:8px 0">${g.name}</div>
-        <span class="fortune-level ${App.fortuneClass(g.level)}">${g.level}</span>
+        <span class="fortune-level ${body ? say.cls : App.fortuneClass(g.level)}">${body ? say.label : g.level}</span>
         <div style="margin-top:6px"><span class="tag">五行屬${g.wx}</span><span class="tag">${g.star}</span></div>
       </div>
-      <p class="poem" style="font-size:16px">${g.verse}</p>
-      <h4>起因、經過、結果</h4>
+      ${body ? `<p><b>${say.advice}</b></p>` : `<p class="poem" style="font-size:16px">${g.verse}</p>
       <p>${flow(GONG[mPos].name, GONG[dPos].name, g.name)}</p>
-      <p style="margin-top:10px">${g.text}</p>
-      <p><b>現在可以做的</b>：${EXTRA[g.name].act}</p>
-      <p class="muted">找東西往${EXTRA[g.name].dir}；抓日子或數量看 ${EXTRA[g.name].num}。</p>
-      ${App.aspectGrid([['事業', g.aspects.career], ['感情', g.aspects.love], ['財運', g.aspects.wealth], ['健康', g.aspects.health]])}
+      <p><b>現在可以做的</b>：${EXTRA[g.name].act}</p>`}
+      ${Deep.xiaoliuren(GONG[mPos], GONG[dPos], g, question, EXTRA[g.name])}
     </div>`;
     const div = document.createElement('div');
     div.innerHTML = html;

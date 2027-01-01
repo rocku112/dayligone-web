@@ -45,13 +45,6 @@
     壬: ['天梁', '紫微', '左輔', '武曲'], 癸: ['破軍', '巨門', '太陰', '貪狼']
   };
   const HUA_NAME = ['祿', '權', '科', '忌'];
-  // 四化總論：這股能量落在哪一宮，該宮就帶有這種傾向
-  const HUA_MEANING = {
-    祿: '主財氣與順遂，是本命最容易得到助力、心想事成的一股能量——福分與資源會自然往這裡流動，好好經營該宮位所代表的領域，往往事半功倍。',
-    權: '主權力與掌控欲，是你天生渴望主導、也最能展現能力的一股能量——該宮位所代表的領域是你發揮領導力與企圖心的舞台，但也容易因太想掌控而生摩擦，宜留意分寸。',
-    科: '主名聲與文墨貴人，是你容易受到肯定、發揮專業與才華的一股能量——該宮位所代表的領域利於進修、考試、建立口碑，貴人也常在此處出現。',
-    忌: '主糾結與課題，是本命最需要修煉、容易卡關反覆的一股能量——該宮位所代表的領域常是心中放不下、反覆掛心之處，卻也往往是這一生真正要突破的功課所在。'
-  };
   // 十二宮所主人生領域（簡述，用於逐宮簡析）
   const PALACE_DOMAIN = {
     命宮: '先天性格與人生格局', 兄弟: '手足情誼與合夥關係', 夫妻: '婚姻感情與另一半特質',
@@ -255,12 +248,6 @@
   }
 
   // ── 大限盤：判現行大限＋大限十二宮＋大限宮干四化──
-  const DAXIAN_HUA_TIP = {
-    祿: '這十年此宮領域最能順遂得利、資源匯聚，是可主動經營發揮之處。',
-    權: '這十年此宮領域掌控力與企圖心增強，容易掌權任事，但也易強勢生執。',
-    科: '這十年此宮領域名聲、貴人與助力顯現，逢難有解，宜守正求名。',
-    忌: '這十年此宮領域是主要課題與牽掛所在，易生阻滯執著，宜放下多過強求。'
-  };
   function daxianInfo(c, age) {
     const cur = c.palaces.find(p => age >= p.daxian[0] && age <= p.daxian[1]);
     if (!cur) return null;
@@ -419,16 +406,6 @@
         grid += cells[i] || '<div></div>';
       }
 
-      // 命宮解讀
-      const mingPalace = c.palaces[0];
-      let mingStars = mingPalace.main;
-      let borrowed = false;
-      if (!mingStars.length) {
-        const opp = c.stars[(c.mingIdx + 6) % 12];
-        mingStars = opp.main;
-        borrowed = true;
-      }
-      const desc = mingStars.map(s => `<h4>${s}${c.hua[s] ? `（化${c.hua[s]}）` : ''}坐命${borrowed ? '（借對宮）' : ''}</h4><p>${STAR_DESC[s] || ''}</p>`).join('');
       const huaList = Object.entries(c.hua).map(([s, h]) => `${s}化${h}`).join('、');
 
       // 現行大限（紫微用虛歲）
@@ -437,32 +414,8 @@
 
       // 命盤格局判定
       const geList = ziweiGeju(c);
-      const geHTML = geList.length
-        ? geList.map(g => `<div class="aspect" style="margin-top:8px"><b style="color:var(--gold-bright)">${g.name}</b><p style="margin-top:4px">${g.論}</p></div>`).join('')
-        : '<p class="muted" style="margin-top:6px">命宮三方四正未構成通行明格，屬平常格局，宜以各宮主星廟旺與生年四化綜合論斷，未必不佳。</p>';
-
-      // 十二宮簡析（命宮以外的11宮，逐宮列出主星與簡述）
-      const otherPalacesHTML = c.palaces.filter(p => p.zhi !== c.mingIdx).map(p => {
-        let mains = p.main, borrow = false;
-        if (!mains.length) { mains = c.stars[(p.zhi + 6) % 12].main; borrow = true; }
-        const from = borrow ? (p.zhi + 6) % 12 : p.zhi;
-        const body = mains.map(s => `<b style="display:inline;color:var(--navy)">${s}<small>${brightOf(s, from)}</small></b>${c.hua[s] ? `<span class="hua">化${c.hua[s]}</span>` : ''}：${Z.STAR_IN[s][p.name]}${'不陷'.includes(brightOf(s, from)) ? '（這顆星在這裡偏弱，好處要多花力氣才拿得到。）' : ''}`).join('<br>')
-          + p.minor.map(s => `<br><b style="display:inline;color:var(--navy)">${s}</b>${c.hua[s] ? `<span class="hua">化${c.hua[s]}</span>` : ''}：${Z.MINOR[s]}。`).join('')
-          + Object.entries(c.hua).filter(([s, h]) => (h === '祿' || h === '忌') && (p.main.includes(s) || p.minor.includes(s))).map(([s, h]) => `<br><b style="display:inline;color:${h === '忌' ? 'var(--cinnabar)' : 'var(--gold-deep)'}">${s}化${h}</b>：${(h === '祿' ? Z.LU : Z.JI)[p.name]}。`).join('')
-          + (p.adj.length ? `<br><span class="muted">${p.adj.join('、')}（${p.cs}）</span>` : '');
-        return `<div class="aspect" style="margin-top:8px">
-          <b>${gong(p.name)}${borrow ? '（借對宮星曜）' : ''} · ${PALACE_DOMAIN[p.name]}</b>
-          <p style="margin-top:4px">${body}</p>
-        </div>`;
-      }).join('');
-
-      // 生年四化意涵：找出每個化星實際落在哪一宮
-      const huaHTML = Object.entries(c.hua).map(([star, h]) => {
-        const palace = c.palaces.find(p => p.main.includes(star) || p.minor.includes(star));
-        const palaceName = palace ? palace.name : null;
-        const palaceLabel = palaceName ? (palaceName.endsWith('宮') ? palaceName : palaceName + '宮') : null;
-        return `<p style="margin-top:6px"><b style="color:var(--gold-bright)">${star}化${h}</b>${palaceLabel ? `，坐${palaceLabel}（${PALACE_DOMAIN[palaceName]}）` : ''}——${HUA_MEANING[h]}${palaceName && (h === '祿' || h === '忌') ? (h === '祿' ? Z.LU : Z.JI)[palaceName] + '。' : ''}</p>`;
-      }).join('');
+      const geHTML = geList.length ? geList.map(g => `<span class="tag gold">${g.name}</span>`).join('') : '<span class="muted">沒有成格，屬平常格局，看各宮主星和四化。</span>';
+      const deep = Deep.ziwei(c, { geju: geList, dx: (a) => daxianInfo(c, a), xuAge, bright: brightOf, sihua: (gan) => huaLand(c, gan), lm: fl.lunar.month });
 
       const div = document.createElement('div');
       div.innerHTML = `<div class="panel result">
@@ -472,44 +425,24 @@
           <span class="tag">身宮在${Ganzhi.ZHI[c.shenIdx]}</span>
           <span class="tag">${yp.name}年生 四化：${huaList}</span>
         </div>
-        <hr class="divider">
-        ${desc}
-        <hr class="divider">
-        <h4>命盤格局</h4>
-        <p class="muted" style="margin-top:-2px">依命宮與三方四正（財帛、官祿、遷移）星曜組合判定通行格局；格局定人生大方向，仍須參酌廟旺、生年四化與煞星方能定高下。</p>
-        ${geHTML}
-        <hr class="divider">
-        <h4>生年四化意涵</h4>
-        <p class="muted" style="margin-top:-2px">四化是本命盤最關鍵的動態訊息，代表你這一生「錢財、權力、名聲、課題」四股能量各自流向哪個宮位。</p>
-        ${huaHTML}
-        <hr class="divider">
-        <h4>十二宮簡析</h4>
-        <p class="muted" style="margin-top:-2px">沒有主星的宮，借對面那一宮的主星來看。</p>
-        ${otherPalacesHTML}
+        <p style="text-align:center;margin-top:6px"><b>命盤格局</b> ${geHTML}</p>
+        ${deep}
+        <details class="more"><summary>各宮的雜曜和長生十二神</summary><ul class="why">${c.palaces.map(p => `<li><b>${gong(p.name)}</b>：${[...p.adj, p.cs, p.bs].join('、')}</li>`).join('')}</ul></details>
         <hr class="divider">
         ${dx ? `<h4>${Icons.svg('ziwei')} 現行大限（虛歲 ${xuAge} 歲・${dx.palace.daxian[0]}-${dx.palace.daxian[1]} 歲運）</h4>
-        <p class="muted" style="margin-top:-2px">大限是紫微看十年運勢的主軸：大限命宮落在本命哪一宮，這十年的人生重心就偏向該領域；再以大限命宮的宮干飛出「大限四化」，看這十年的祿權科忌各落何處。</p>
-        <div class="aspect" style="margin-top:8px;border-left:3px solid var(--gold-mid)">
-          <b>大限命宮在${dx.palace.gan}${Ganzhi.ZHI[dx.palace.zhi]}——即本命「${gong(dx.palace.name)}」</b>
-          <p style="margin-top:4px">這十年（虛歲 ${dx.palace.daxian[0]}～${dx.palace.daxian[1]}）的人生重心落在<b style="color:var(--gold-bright)">${PALACE_DOMAIN[dx.palace.name]}</b>之上。大限命宮坐星：<b>${dx.mains.join('、') || '無主星'}</b>${dx.borrow ? '（借對宮）' : ''}${dx.mains.length ? `——${dx.mains.map(s => STAR_DESC[s] || '').join('')}` : '，本限無主星安坐，運勢起伏受對宮與三方牽引較大。'}</p>
-        </div>
-        <h4 style="margin-top:12px">大限四化（${dx.palace.gan}干飛化）</h4>
-        <p>${Object.entries(dx.dHua).map(([s, h]) => `<span class="tag ${h === '忌' ? '' : 'gold'}" ${h === '忌' ? 'style="color:var(--cinnabar)"' : ''}>${s}化${h}</span>`).join('')}</p>
-        ${dx.dHuaLand.map(x => `<div class="aspect" style="margin-top:6px;border-left:3px solid ${x.h === '忌' ? 'var(--cinnabar)' : 'var(--gold-mid)'}">
-          <b>${x.star}化${x.h}${x.benName ? ` → 落本命${gong(x.benName)}（大限${gong(x.daName)}）` : ''}</b>
-          <p style="margin-top:3px">${x.benName ? `本限的「${x.h}」能量流入你本命的<b>${gong(x.benName)}（${PALACE_DOMAIN[x.benName]}）</b>，於大限盤上則屬${gong(x.daName)}位。${DAXIAN_HUA_TIP[x.h]}${x.h === '祿' ? Z.LU[x.benName] + '。' : x.h === '忌' ? Z.JI[x.benName] + '。' : ''}` : `${x.star}不在本命盤十二宮的主輔星之列，此化作用較隱微。`}</p></div>`).join('')}
+        <p>大限命宮在 ${dx.palace.gan}${Ganzhi.ZHI[dx.palace.zhi]}，是本命的<b>${gong(dx.palace.name)}</b>（${PALACE_DOMAIN[dx.palace.name]}），坐星 <b>${dx.mains.join('、') || '無主星'}</b>${dx.borrow ? '（借對宮）' : ''}。</p>
+        <table class="chart fit"><tr><th>大限四化</th><th>本命宮位</th><th>大限宮位</th></tr>
+        ${dx.dHuaLand.map(x => `<tr><td${x.h === '忌' ? ' style="color:var(--cinnabar)"' : ''}>${x.star}化${x.h}</td><td>${x.benName ? gong(x.benName) : '不在主輔星裡'}</td><td>${x.daName ? gong(x.daName) : ''}</td></tr>`).join('')}</table>
         <p class="muted" style="font-size:11.5px;margin-top:4px">※ 大限起限歲＝${c.ju}（${c.juName}），${c.daxianForward ? '順' : '逆'}行；歲數採紫微慣用之<b>虛歲</b>。大限四化以大限命宮的宮干起。</p>
         <hr class="divider">` : ''}
         <h4>${c.nowYear} 流年（${c.liunianGan}${Ganzhi.ZHI[c.liunianZhi]}）</h4>
-        <div class="aspect" style="border-left:3px solid var(--gold-mid)">
-          <b>流年命宮在本命${gong(fl.year.palace.name)}：今年重心在${PALACE_DOMAIN[fl.year.palace.name]}</b>
-          <p style="margin-top:4px">${fl.year.palace.name === '命宮' ? fl.year.mains.map(s => STAR_DESC[s]).join('') : fl.year.mains.map(s => `${s}：${Z.STAR_IN[s][fl.year.palace.name]}`).join('<br>')}</p>
-        </div>
-        ${liuLand.map(x => `<div class="aspect" style="margin-top:6px;border-left:3px solid ${x.h === '忌' ? 'var(--cinnabar)' : 'var(--gold-mid)'}"><b>${x.star}化${x.h} → 本命${gong(x.palace.name)}</b><p style="margin-top:3px">${x.h === '祿' ? `今年得利在這裡：${Z.LU[x.palace.name]}。` : x.h === '忌' ? `今年要小心這裡：${Z.JI[x.palace.name]}。` : x.h === '權' ? `今年在「${PALACE_DOMAIN[x.palace.name]}」上你說話有份量，適合主動爭取，別硬壓別人。` : `今年在「${PALACE_DOMAIN[x.palace.name]}」上有好名聲、有人幫忙，適合考試、發表、請教人。`}</p></div>`).join('')}
+        <p>流年命宮在本命<b>${gong(fl.year.palace.name)}</b>（${PALACE_DOMAIN[fl.year.palace.name]}）。</p>
+        <table class="chart fit"><tr><th>流年四化</th><th>本命宮位</th></tr>
+        ${liuLand.map(x => `<tr><td${x.h === '忌' ? ' style="color:var(--cinnabar)"' : ''}>${x.star}化${x.h}</td><td>${gong(x.palace.name)}</td></tr>`).join('')}</table>
         <p style="margin-top:8px">這個月（農曆${fl.lunar.monthName}）走到本命<b>${gong(fl.month.palace.name)}</b>：${DAILY_PALACE_TIP[fl.month.palace.name].replace(/今天/g, '這個月')}</p>
         <hr class="divider">
         <h4>${Icons.svg('almanac')} 今日紫微流日</h4>
-        <p class="muted" style="margin-top:-2px">${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}（${todayDp.name}日）行運至你命盤的<b style="color:var(--gold-bright)">${gong(tp.palace.name)}${tp.borrow ? '（借對宮星曜）' : ''}</b>——${PALACE_DOMAIN[tp.palace.name]}。</p>
+        <p class="muted" style="margin-top:-2px">${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}（${todayDp.name}日）行運至你命盤的<b style="color:var(--gold-bright)">${gong(tp.palace.name)}${tp.borrow ? '（借對宮星曜）' : ''}</b>，${PALACE_DOMAIN[tp.palace.name]}。</p>
         <div class="aspect">
           ${tp.mains.length ? `<b>坐星：${tp.mains.join('、')}</b>` : '<b class="muted">本宮無主星，受對宮牽動</b>'}
           <p style="margin-top:4px">${DAILY_PALACE_TIP[tp.palace.name]}<br>順：${fl.dayHua[0].star}化祿到${gong(fl.dayHua[0].palace.name)}，${Z.LU[fl.dayHua[0].palace.name]}。<br>留意：${fl.dayHua[3].star}化忌到${gong(fl.dayHua[3].palace.name)}，${Z.JI[fl.dayHua[3].palace.name]}。</p>
@@ -558,7 +491,7 @@ ${aiFacts(c, dx)}
   }
 
   // 供三合一綜合命盤共用
-  window.ZiweiEngine = { yearOf, xuAgeOf, buildChart, flow, huaLand, ziweiGeju, daxianInfo, STAR_DESC, PALACE_NAMES };
+  window.ZiweiEngine = { yearOf, xuAgeOf, buildChart, flow, huaLand, ziweiGeju, daxianInfo, brightOf, STAR_DESC, PALACE_NAMES };
 
   App.register({
     id: 'ziwei',

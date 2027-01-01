@@ -5,22 +5,6 @@
 
   const ascendant = (jdUT, latDeg, lonDeg) => Astro.ascMc(jdUT, latDeg, lonDeg).asc; // 共用 Astro 引擎
 
-  // 八字格局在三件事上的說法（依月令取的格）
-  const BZ = {
-    正官: ['適合制度清楚的地方，靠守信和資歷升上去。', '認真、重名分，會照規矩來。', '薪水和職位是主要財源，穩定最好。'],
-    七殺: ['適合壓力大、要拍板的工作，能扛就能上。', '來得快、強勢，要學著讓。', '靠拚出來的，風險先算好。'],
-    正財: ['適合財務、營運、實業，按部就班最有成果。', '踏實顧家，愛用行動表示。', '穩定進帳、會存錢，不適合賭。'],
-    偏財: ['適合業務、買賣、接案，人脈就是機會。', '異性緣好，要收得住。', '機會財多，進出都大，留底才安全。'],
-    正印: ['適合教學、行政、專業證照，有長輩提拔。', '需要被照顧，也會照顧人。', '靠專業和名聲賺，錢來得慢但穩。'],
-    偏印: ['適合研究、技術、冷門專業。', '想得多、慢熱，要給時間。', '靠獨門本事賺，收入時好時壞。'],
-    食神: ['適合餐飲、創作、服務，做喜歡的事就會旺。', '溫和好相處，喜歡一起享受生活。', '靠手藝和口碑進財，不用跟人搶。'],
-    傷官: ['適合創意、表演、自由業，不喜歡被管。', '標準高、嘴巴直，對方要聽得懂。', '靠才華和點子變現，合約要看清楚。'],
-    建祿: ['適合自己打拚，靠雙手比靠家裡可靠。', '獨立，需要各自的空間。', '賺得到也容易分出去，合夥要寫清楚。'],
-    陽刃: ['適合競爭激烈、要膽量的工作。', '愛恨分明，脾氣要收。', '大進大出，別借錢給人。'],
-    月劫: ['適合團隊作戰或自己創業。', '朋友多，別讓另一半覺得排第二。', '錢容易被人情帶走，先存再花。'],
-    special: ['一股氣特別旺，順著專長做到底最好。', '個性鮮明，找合得來的人比改變自己快。', '順著旺的方向賺，逆著來會很累。']
-  };
-
   // ---------- 盲測：一段照你的生日，兩段照亂數生日，看你認不認得出來 ----------
   const LS_BLIND = 'mubu.blind';
   const cut = (t) => t.slice(t.indexOf('，') + 1); // 拿掉「甲木為參天大樹」「帝座之星」這種會洩題的開頭
@@ -115,19 +99,6 @@
       ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'].forEach(id => modeCount[MODE_OF(planetSign[id])]++);
       modeCount[MODE_OF(ascSign)]++; // 上升亦計入
       const mcSign = signOf(Astro.ascMc(jdUT, cLat, cLon).mc);
-      // 三件事，三套系統各說一句
-      const bz = BZ[ge.special ? 'special' : ge.key] || BZ.special;
-      const zwText = (name) => {
-        const i = zw.palaces.findIndex(x => x.name === name);
-        const own = zw.palaces[i].main, main = own.length ? own : zw.palaces[(i + 6) % 12].main;
-        return (own.length ? '' : '（借對宮）') + main.map(x => `<b>${x}</b>：${ZIWEI_TEXT.STAR_IN[x][name]}`).join('<br>');
-      };
-      const at = (id) => ASTRO_TEXT.SIGN[id][SIGNS.indexOf(planetSign[id])];
-      const topics = [
-        ['事業', bz[0], zwText('官祿'), `<b>天頂${mcSign}</b>：${ASTRO_TEXT.MC[SIGNS.indexOf(mcSign)]}`],
-        ['感情', bz[1], zwText('夫妻'), `<b>金星${venusSign}</b>：${at('venus')}`],
-        ['財運', bz[2], zwText('財帛'), `<b>木星${planetSign.jupiter}</b>：${at('jupiter')}`]
-      ];
       const AT = window.AstroTools;
       const rulerId = AT ? AT.SIGN_RULER[ascSign] : null;
       const rulerSign = rulerId ? planetSign[rulerId] : null;
@@ -138,14 +109,13 @@
       // 五件事對照、少見度、十年對照
       const C = Insight.charts(b), five = Insight.five(C), rar = Insight.rarity(C), T = window.RARITY;
       const thisYear = new Date().getFullYear(), dec = Insight.decade(C, thisYear);
-      const plain = (t) => { const x = t.replace(/^（借對宮）/, ''); return (x.match(/<b>/g) || []).length === 1 ? x.replace(/^<b>.*?<\/b>：/, '') : x; }; // 上一行已經寫了是哪顆星
       const LV = { all: '三盤一致', two: '兩盤同向', split: '各說各話', none: '看不出偏向' };
       const headOf = (r) => `${r.topic}：${LV[r.level]}${r.side ? `，${r.side}` : ''}`;
       const allN = five.filter(r => r.level === 'all').length;
-      const topicOf = { 工作: topics[0], 感情: topics[1], 錢: topics[2] }, SYS = [['bazi', '八字'], ['ziwei', '紫微'], ['astrology', '占星']];
+      const SYS = [['bazi', '八字'], ['ziwei', '紫微'], ['astrology', '占星']];
       const fiveHTML = five.map(r => `<h4 class="iv-h">${r.topic} <span>${headOf(r).split('：')[1]}</span></h4>
-        <div class="${topicOf[r.topic] ? 'aspect-grid' : 'iv-3'}">${r.votes.map((v, i) => `<div class="aspect"><b>${Icons.svg(SYS[i][0])} ${SYS[i][1]}</b>
-          <p><span class="iv-side ${v.d > 0 ? 'up' : v.d < 0 ? 'dn' : ''}">${v.side}</span><span class="muted">${v.why}</span>${topicOf[r.topic] ? `<br>${plain(topicOf[r.topic][i + 1])}` : ''}</p></div>`).join('')}</div>`).join('');
+        <div class="iv-3">${r.votes.map((v, i) => `<div class="aspect"><b>${Icons.svg(SYS[i][0])} ${SYS[i][1]}</b>
+          <p><span class="iv-side ${v.d > 0 ? 'up' : v.d < 0 ? 'dn' : ''}">${v.side}</span><span class="muted">${v.why}</span></p></div>`).join('')}</div>`).join('');
       const sayN = (n) => Insight.perMille(n);
       const rareHTML = rar.rare.length ? `<ul class="why">${rar.rare.slice(0, 6).map(f => `<li><b>${f.name}</b>（${f.sys}）：1000 人裡${sayN(f.n)} 人。<span class="muted">${[f.why, f.say].filter(Boolean).join('。')}${f.why || f.say ? '。' : ''}</span></li>`).join('')}</ul>` : `<p>沒有特別少見的組合。這很平常，每 1000 人約有 ${T.meta.none} 人是這樣。</p>`;
       const MARK = { 1: ['▲', '順', 'up'], 0: ['●', '平', ''], '-1': ['▼', '放慢', 'dn'] };
@@ -153,6 +123,8 @@
         ${dec.map(y => `<tr class="${y.sum ? 'same' : ''}"><td>${y.year}${y.sum ? `<br><b>三套都說${MARK[y.sum][1]}</b>` : ''}</td>${y.votes.map(v => `<td><b class="iv-side ${MARK[v.d][2]}">${MARK[v.d][0]} ${MARK[v.d][1]}</b><span class="muted">${v.why}</span></td>`).join('')}</tr>`).join('')}</table>`;
       const same = dec.filter(y => y.sum);
 
+      const feats = Insight.features(C).map(f => ({ ...f, n: (T.f || {})[f.k] || 0 }));
+      const deep = Deep.combo({ C, five, rar, feats, dec, dig: rulerDig, rulerName, rulerSign, geju: zwGeNames, tenGod: Ganzhi.tenGod(p.day.ganIdx, p.year.ganIdx), age: ZiweiEngine.xuAgeOf(lunar, new Date()) });
       const div = document.createElement('div');
       div.innerHTML = `<div class="panel result">
         <h3>三盤總覽</h3>
@@ -201,9 +173,7 @@
               <td>命主星 <b>${rulerName || '—'}</b>${rulerSign ? ` 於 ${rulerSign}` : ''}${rulerDig && rulerDig.key !== '平' ? ` <span class="tag ${rulerDig.good ? 'gold' : ''}" ${rulerDig.good === false ? 'style="color:var(--cinnabar)"' : ''}>${rulerDig.label}</span>` : ''}</td>
               <td class="muted">主導模式 ${topMode}</td></tr>
         </table>
-        <hr class="divider">
-        <h4>三盤各看什麼</h4>
-        <p>八字看的是<b>五行氣機與人生節奏</b>（日主 ${p.day.gan}${p.day.ganWx}），紫微看的是<b>人生劇本與舞台配置</b>（${mingStars.join('、') || '借對宮'}坐命），占星看的是<b>個性與天賦傾向</b>（太陽${sunSign}／月亮${moonSign}）。</p>
+        ${deep}
         <p class="muted" style="margin-top:8px">${Icons.svg('pointer')} 想看完整的單盤，到八字、紫微、占星各看一次。</p>
       </div>`;
       resEl.appendChild(div);
