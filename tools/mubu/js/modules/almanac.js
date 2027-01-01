@@ -4,7 +4,7 @@
   const JIANCHU = [
     { name: '建', luck: '吉', yi: '出行、上任、會友、祈福', ji: '動土、開倉、安葬', desc: '「建」為十二值神之首，象徵旺氣初立、萬事起頭，如同新的循環正要展開，最宜開創性的行動與人際往來；但根基未穩之時大興土木或處置財庫反而容易動搖新局，宜緩行。' },
     { name: '除', luck: '吉', yi: '除舊布新、沐浴、掃舍、求醫', ji: '嫁娶、出行遠門', desc: '「除」值日主掃除清理之氣，舊的髒污病痛在此日容易連根拔除，最宜沐浴、掃舍、求醫等去舊納新之事；但喜事講究圓滿無缺，遠行講究一路平順，除舊之氣沖淡了圓滿與安定，故不宜嫁娶遠行。' },
-    { name: '滿', luck: '中', yi: '祈福、開市、納財、結網', ji: '安葬、栽種、就醫', desc: '「滿」值日主豐盈圓滿之氣，如倉廩已實、百物俱足，最利祈福、開市、納財等求圓滿收穫之事；但滿則招損，安葬講究入土為安、栽種講究生機初萌、就醫講究病去體輕，這類需要「留餘地」的事在滿氣之下反而失了轉圜。' },
+    { name: '滿', luck: '中', yi: '祈福、開市、納財、結網', ji: '安葬、栽種', desc: '「滿」值日主豐盈圓滿之氣，如倉廩已實、百物俱足，最利祈福、開市、納財等求圓滿收穫之事；但滿則招損，安葬講究入土為安、栽種講究生機初萌，這類需要「留餘地」的事在滿氣之下反而失了轉圜。' },
     { name: '平', luck: '中', yi: '修路、粉刷、整地、談判', ji: '開渠、動土、祈福', desc: '「平」值日主平順持衡之氣，事物趨於平整安穩，宜修路、粉刷、整地、談判等講求「削高補低、化異為同」之事；但開渠動土屬破土立形的大動作，祈福講究向上求變，都與「持平不變」的日氣相違，故不宜。' },
     { name: '定', luck: '吉', yi: '訂盟、納采、簽約、入學', ji: '訴訟、出行、搬遷', desc: '「定」值日主安定底定之氣，凡事一旦拍板便不易更動，最宜訂盟、納采、簽約、入學等講求「一言為定、從此固定」之事；但訴訟講究是非未決、出行搬遷講究變動位置，都需要流動與轉圜的空間，在定氣籠罩下反而容易僵持不下。' },
     { name: '執', luck: '中', yi: '捕捉、修造、簽約、納畜', ji: '開市、搬家、出行', desc: '「執」值日主持守固定之氣，如手中緊握、按部就班地執行，宜捕捉、修造、簽約、納畜等需要「按住不放、依規操作」之事；但開市講究廣納四方、搬家出行講究鬆動遷移，都與「執守一處」的性質相悖，故不宜。' },
@@ -13,7 +13,7 @@
     { name: '成', luck: '大吉', yi: '開市、嫁娶、入宅、上任、動土', ji: '訴訟、爭執', desc: '「成」值日主功成圓滿之氣，凡事水到渠成、大局已定，是十二值神中最吉利的一日，宜開市、嫁娶、入宅、上任、動土等一切開創新局、成就大事之舉；但訴訟爭執本質是懸而未決的對立，與「成」的圓滿安定氣場相衝，容易把事情鬧大而難善了。' },
     { name: '收', luck: '中', yi: '收帳、納財、入倉、豐收之事', ji: '開市、出行、安葬', desc: '「收」值日主收成收攏之氣，如秋收入倉、財物歸位，最宜收帳、納財、入倉等「往內聚合」之事；但開市出行講究向外拓展、安葬講究塵埃落定的終局安置，都與「收攏聚合」的方向不同，容易事倍功半。' },
     { name: '開', luck: '吉', yi: '開市、開工、嫁娶、祈福、入學', ji: '安葬、動土', desc: '「開」值日主開展舒張之氣，如雲開見日、門戶大開，最利開市、開工、嫁娶、祈福、入學等講求「開創新局、迎向未來」之事；但安葬講究入土封閉、動土講究驚動地脈，都需要收斂沉穩的氣場，與「開」的向外奔放性質相牴觸。' },
-    { name: '閉', luck: '凶', yi: '築堤、封倉、收尾、立碑', ji: '開市、出行、手術', desc: '「閉」值日主收藏閉藏之氣，如歲末封藏、諸事歸於平靜，宜築堤、封倉、收尾、立碑等「封閉收束」之事；但開市出行講究門戶大開、向外流通，手術則需要傷口順利開合癒合，都與閉塞不通的日氣相違，故多有不利。' }
+    { name: '閉', luck: '凶', yi: '築堤、封倉、收尾、立碑', ji: '開市、出行', desc: '「閉」值日主收藏閉藏之氣，如歲末封藏、諸事歸於平靜，宜築堤、封倉、收尾、立碑等「封閉收束」之事；但開市出行講究門戶大開、向外流通，與閉塞不通的日氣相違，故多有不利。' }
   ];
   // 彭祖百忌
   const PENGZU_GAN = {
@@ -48,12 +48,12 @@
     '占門碓 外東南', '碓磨廁 外東南', '廚灶爐 外正南', '倉庫門 外正南', '房床栖 外正南',
     '占門床 外正南', '占碓磨 外正南', '廚灶廁 外西南', '倉庫爐 外西南', '房床門 外西南',
     '門雞栖 外西南', '碓磨床 外西南', '廚灶碓 外西南', '倉庫廁 外正西', '房床爐 外正西',
-    '占大門 外正西', '碓磨栖 外正西', '廚灶床 外正西', '倉庫碓 外正西', '房床廁 外西北',
+    '占大門 外正西', '碓磨栖 外正西', '廚灶床 外正西', '倉庫碓 外西北', '房床廁 外西北',
     '占門爐 外西北', '碓磨門 外西北', '廚灶栖 外西北', '倉庫床 外西北', '房床碓 外正北',
     '占門廁 外正北', '碓磨爐 外正北', '廚灶門 外正北', '倉庫栖 外正北', '占房床 房內北',
-    '占門碓 房內北', '碓磨廁 房內北', '廚灶爐 房內北', '倉庫門 房內北', '房床栖 房內南',
-    '占門床 房內南', '占碓磨 房內南', '廚灶廁 房內南', '倉庫爐 房內南', '房床門 房內西',
-    '門雞栖 房內東', '碓磨床 房內東', '廚灶碓 房內東', '倉庫廁 房內東', '房床爐 房內東',
+    '占門碓 房內北', '碓磨廁 房內北', '廚灶爐 房內北', '倉庫門 房內北', '房床栖 房內中',
+    '占門床 房內中', '占碓磨 房內南', '廚灶廁 房內南', '倉庫爐 房內南', '房床門 房內西',
+    '門雞栖 房內東', '碓磨床 房內東', '廚灶碓 房內東', '倉庫廁 房內東', '房床爐 房內中',
     '占大門 外東北', '碓磨栖 外東北', '廚灶床 外東北', '倉庫碓 外東北', '房床廁 外東北',
     '占門爐 外東北', '碓磨門 外正東', '廚灶栖 外正東', '倉庫床 外正東', '房床碓 外正東',
     '占門廁 外正東', '碓磨爐 外東南', '廚灶門 外東南', '倉庫栖 外東南', '占房床 外東南'
@@ -87,6 +87,26 @@
     return out;
   }
 
+  // 四離（二分二至前一天）、四絕（四立前一天）
+  function liJue(y, m, d) {
+    const t = Astro.fromJD(Astro.toJD(y, m, d, 12) + 1);
+    for (const k of [2, 5, 8, 11, 14, 17, 20, 23]) {
+      const s = Astro.fromJD(Astro.solarTerm(t.y, k));
+      if (s.m === t.m && s.d === t.d) return k % 6 === 5 ? '四離' : '四絕';
+    }
+    return '';
+  }
+  // 土王用事：四立前約十八天（太陽走到立前十八度）到四立前一天
+  function tuWang(y, m, d) {
+    const a = ((Astro.sunLongitude(Astro.toJD(y, m, d, 12)) - 27) % 90 + 90) % 90;
+    return a < 18 && ![2, 8, 14, 20].some(k => { const s = Astro.fromJD(Astro.solarTerm(y, k)); return s.m === m && s.d === d; });
+  }
+  function yiji(y, m, d, mp, dp, lunar) {
+    const li = liJue(y, m, d), tu = tuWang(y, m, d);
+    const r = Xieji.of(mp.zhiIdx, dp.n, { li, tu, shuo: [1, 8, 15, 23].includes(lunar.day) });
+    return { yi: r.yi, ji: r.ji, li, tu };
+  }
+
   // 供首頁每日運勢卡與其他模組使用
   window.AlmanacEngine = {
     info(y, m, d) {
@@ -100,7 +120,7 @@
       const xiu = xiuOf(jdn);
       return {
         lunar, yp, mp, dp, phase, jc, jdn, xiu,
-        ...YIJI_DATA.of(mp.zhiIdx, dp.n),
+        ...yiji(y, m, d, mp, dp, lunar),
         shen: SHIER_SHEN[((dp.zhiIdx - HUANGDAO_START[mp.zhiIdx]) % 12 + 12) % 12],
         get huangdao() { return SHEN_GOOD.has(this.shen); },
         suipo: (yp.zhiIdx + 6) % 12 === dp.zhiIdx, yuepo: (mp.zhiIdx + 6) % 12 === dp.zhiIdx,
@@ -109,15 +129,16 @@
         fests: festivalsOf(y, m, d, lunar)
       };
     },
+    liJue, tuWang,
     goodHours(dpZhiIdx) {
       const start = HUANGDAO_START[dpZhiIdx];
-      return [...Array(12).keys()].filter(i => SHEN_GOOD.has(SHIER_SHEN[((i - start) % 12 + 12) % 12]));
+      return [...Array(12).keys()].filter(i => i !== (dpZhiIdx + 6) % 12 && SHEN_GOOD.has(SHIER_SHEN[((i - start) % 12 + 12) % 12]));
     },
     // 當日十二時辰中「黃道吉時」的數量（0-6），供擇日等其他模組快速判斷日子品質
     goodHourCount(dpZhiIdx) {
       const start = HUANGDAO_START[dpZhiIdx];
       let n = 0;
-      for (let i = 0; i < 12; i++) if (SHEN_GOOD.has(SHIER_SHEN[((i - start) % 12 + 12) % 12])) n++;
+      for (let i = 0; i < 12; i++) if (i !== (dpZhiIdx + 6) % 12 && SHEN_GOOD.has(SHIER_SHEN[((i - start) % 12 + 12) % 12])) n++;
       return n;
     }
   };
@@ -144,7 +165,9 @@
       if (y < 1901 || y > 2099) { resEl.innerHTML = '<div class="panel result"><p style="color:var(--cinnabar)">請選 1901 到 2099 年的日期。</p></div>'; return; }
       const info = AlmanacEngine.info(y, m, d);
       const { lunar, yp, mp, dp, phase } = info;
-      const plain = [...new Set([...info.yi, ...info.ji])].filter(t => YIJI_DATA.PLAIN[t]);
+      const seen = (a) => a.filter(t => t !== '求醫'); // 看病不用挑日子，不列出來
+      const yiList = seen(info.yi), jiList = seen(info.ji);
+      const plain = [...yiList, ...jiList].filter(t => Xieji.PLAIN[t]);
       const GUA = { 艮: '東北', 坤: '西南', 坎: '正北', 震: '正東', 離: '正南', 乾: '西北', 巽: '東南', 兌: '正西' };
       const xi = GUA['艮乾坤離巽艮乾坤離巽'[dp.ganIdx]], cai = GUA['艮艮坤坤坎坎震震離離'[dp.ganIdx]];
       const week = ['日', '一', '二', '三', '四', '五', '六'][new Date(y, m - 1, d).getDay()];
@@ -165,14 +188,14 @@
       }
       if (!termNote) {
         const next = terms.find(t => t.jd > dayJD);
-        if (next) termNote = `${Math.ceil(next.jd - dayJD)} 天後 ${next.name}（${next.date.m}/${next.date.d}）`;
+        if (next) termNote = `${Math.round(Astro.toJD(next.date.y, next.date.m, next.date.d, 12) - dayJD)} 天後 ${next.name}（${next.date.m}/${next.date.d}）`;
       }
       // 吉時
       const start = HUANGDAO_START[dp.zhiIdx];
       const hours = [];
       for (let i = 0; i < 12; i++) {
         const shen = SHIER_SHEN[((i - start) % 12 + 12) % 12];
-        hours.push({ zhi: Ganzhi.ZHI[i], shen, good: SHEN_GOOD.has(shen), range: `${String((23 + i * 2) % 24).padStart(2, '0')}-${String((1 + i * 2) % 24).padStart(2, '0')}` });
+        hours.push({ zhi: Ganzhi.ZHI[i], shen: i === chongZhi ? shen + '・沖日' : shen, good: SHEN_GOOD.has(shen) && i !== chongZhi, range: `${String((23 + i * 2) % 24).padStart(2, '0')}-${String((1 + i * 2) % 24).padStart(2, '0')}` });
       }
 
       const jdn = Math.floor(Astro.toJD(y, m, d, 12));
@@ -199,15 +222,16 @@
           <span class="tag">煞${SHA_FANG[dp.zhiIdx]}</span>
           <span class="tag ${xiuGood ? 'gold' : ''}">${xiu}宿（${xiuGood ? '吉' : '凶'}）</span>
         </div>
-        ${App.aspectGrid([['宜', info.yi.join('、') || '無'], ['忌', info.ji.join('、') || '無']])}
+        ${App.aspectGrid([['宜', yiList.join('、') || '沒有特別適合的事'], ['忌', jiList.join('、') || '沒有特別要避的事']])}
+        ${info.li ? `<p class="muted" style="margin-top:8px">今天是${info.li}日（${info.li === '四離' ? '二分二至' : '四立'}的前一天），大事避開。</p>` : ''}${info.tu ? '<p class="muted" style="margin-top:8px">這幾天是土王用事（立春、立夏、立秋、立冬前十八天左右），動土、修造都算忌。</p>' : ''}
         ${info.suipo || info.yuepo ? `<p style="color:var(--cinnabar);margin-top:8px"><b>${[info.suipo ? '歲破' : '', info.yuepo ? '月破' : ''].filter(Boolean).join('、')}日</b>，大事避開。</p>` : ''}
-        ${plain.length ? `<p class="muted" style="margin-top:8px">${plain.map(t => `<b>${t}</b>：${YIJI_DATA.PLAIN[t]}`).join('；')}。</p>` : ''}
+        ${plain.length ? `<p class="muted" style="margin-top:8px">${plain.map(t => `<b>${t}</b>：${Xieji.PLAIN[t]}`).join('；')}。</p>` : ''}
         <h4>${jc.name}日</h4>
-        <p class="muted">${jc.desc}</p>
+        <p class="muted">${jc.desc}</p><p class="muted">這段是${jc.name}日的一般說法，只看一個神；上面的宜忌把當天所有吉神、凶神一起比過，不同時看上面的。</p>
         <h4>方位</h4>
         <p>喜神在<b>${xi}</b>，財神在<b>${cai}</b>；煞${SHA_FANG[dp.zhiIdx]}，那個方向今天別動工。</p>
         <h4>彭祖百忌</h4>
-        <p class="muted">${PENGZU_GAN[dp.gan]}；${PENGZU_ZHI[dp.zhi]}。</p>
+        <p class="muted">${PENGZU_GAN[dp.gan]}；${PENGZU_ZHI[dp.zhi]}。${dp.zhi === '未' ? '（古人的說法，該吃的藥照吃。）' : ''}</p>
         <h4>今日胎神占方</h4>
         <p class="muted">${taishen}——孕家此方位忌動土、釘鑿、搬移，以安胎氣。</p>
         <h4>時辰吉凶（黃道吉時）</h4>
@@ -216,7 +240,7 @@
             <b style="display:inline">${h.zhi}時</b> <span class="muted" style="font-size:11px">${h.range}</span><br>
             <span style="color:${h.good ? 'var(--gold-bright)' : 'var(--ink-faint)'}">${h.shen}${h.good ? ' 吉' : ''}</span><br><span class="muted" style="font-size:12px">沖${Ganzhi.SHENGXIAO[(Ganzhi.ZHI.indexOf(h.zhi) + 6) % 12]}</span></div>`).join('')}
         </div>
-        <p class="muted" style="margin-top:10px">※ 宜忌依通書以月令與日柱查得。各家通書取捨不同，結婚、動土、安葬請再對一次你用的通書。</p>
+        <p class="muted" style="margin-top:10px">※ 宜忌照清代《協紀辨方書》的規則逐日算，只看月和日，沒算年神。跟你家的農民曆不會完全一樣，各家通書本來就不同。結婚、動土、安葬請再對一次你用的通書。看病照醫生安排，不用挑日子。</p>
       </div>`;
     }
 
@@ -243,7 +267,7 @@
     id: 'almanac',
     icon: Icons.svg('almanac'),
     title: '農民曆',
-    desc: '每日干支、農曆節氣、通書宜忌、沖煞方位、黃道吉時。',
+    desc: '每日干支、農曆節氣、古書宜忌、沖煞方位、黃道吉時。',
     render
   });
 })();

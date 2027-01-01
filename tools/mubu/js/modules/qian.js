@@ -33,7 +33,7 @@
     div.innerHTML = html;
     container.appendChild(div);
     AI.attach(div.querySelector('.panel'), () =>
-      `請為以下求得的籤詩做深度解籤。
+      `請為以下求得的籤詩做深度解籤。籤詩是本站自己寫的，不是六十甲子籤或任何廟的籤，不要替它找出處。
 所問之事：${question || '（未說明，做整體運勢解讀）'}
 第${numCN(q.id)}籤（${q.level}）
 籤詩：${q.poem.join('，')}
@@ -63,7 +63,7 @@
     id: 'qian',
     icon: Icons.svg('qian'),
     title: '求籤',
-    desc: '先擲筊問能不能求，再抽籤、擲筊確認是不是這一支。六十籤，趕時間也可以直接看。',
+    desc: '先擲筊問能不能求，再抽籤、擲筊確認是不是這一支。六十籤是本站自己寫的，趕時間也可以直接看。',
     render(el) {
       let mode; try { mode = localStorage.getItem(LS_MODE); } catch (e) { /* 沒開儲存就算了 */ }
       if (!MODES.some(m => m[0] === mode)) mode = 'one';
@@ -71,7 +71,7 @@
         <div class="panel" style="text-align:center">
           <h3>誠心默念所求之事</h3>
           <div class="field" style="margin:0 auto 14px;max-width:420px">
-            <input class="qq-q" placeholder="心中所問（可留空）" aria-label="心中所問" style="width:100%;text-align:center">
+            <label>想問的事（可留空）</label><input class="qq-q" aria-label="想問的事" style="width:100%;text-align:center">
           </div>
           <div class="qq-modes" role="group" aria-label="求籤的方式">${MODES.map(m => `<button data-m="${m[0]}" aria-pressed="${m[0] === mode}">${m[1]}</button>`).join('')}</div>
           <div class="qq-stage">
@@ -85,7 +85,7 @@
           <div><button class="qq-skip">不擲了，直接看籤</button></div>
         </div>
         <div id="qq-result"></div>
-        <p class="muted" style="margin-top:14px">一平一凸是聖筊，兩個平面是笑筊，兩個凸面是陰筊。行天宮擲到聖筊就算這支籤，龍山寺要連三個聖筊。</p>`;
+        <p class="muted" style="margin-top:14px">一平一凸是聖筊，兩個平面是笑筊，兩個凸面是陰筊。行天宮擲到聖筊就算這支籤，龍山寺要連三個聖筊（平均要擲十四次左右）。<br>籤詩和解讀是本站自己寫的，不是哪間廟的籤。</p>`;
       const $ = s => el.querySelector(s);
       const tube = $('#qq-tube'), btn = $('#qq-draw'), jiao = $('.qq-jiao'), msg = $('.qq-msg'), num = $('.qq-num'), dots = $('.qq-dots'), skip = $('.qq-skip'), resEl = $('#qq-result');
       // step：ask 問能不能求 → draw 抽籤 → sure 擲筊確認 → done

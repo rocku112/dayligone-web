@@ -50,7 +50,7 @@
     const MAP = {
       soul: { name: '靈魂共鳴型', text: '日月相位主導這段關係，連結超越言語表面，常有「好像很久以前就認識」的熟悉感，是深層的情感共振。' },
       passion: { name: '熱情吸引型', text: '金星火星相位主導，肢體與情慾層面的吸引力強烈，來電感十足，適合把握主動靠近的心動時刻。' },
-      serious: { name: '穩重深刻型', text: '土星相位主導，帶著宿命感與責任感的關係，初期可能感覺沉重或有壓力，但一旦穩定會非常長久踏實。' },
+      serious: { name: '穩重深刻型', text: '土星相位主導，帶著責任感的關係，初期可能感覺沉重或有壓力，但一旦穩定會非常長久踏實。' },
       friend: { name: '知己溝通型', text: '水星相位主導，你們更像是聊不完的朋友，思想同頻、話題不斷是這段關係最大的資產。' }
     };
     return { key: topKey, ...MAP[topKey] };
@@ -126,10 +126,14 @@
 
     const relType = relationType(inter);
 
-    score = Math.max(10, Math.min(98, Math.round(score)));
-    const grade = score >= 85 ? '靈魂共振' : score >= 72 ? '天生合拍' : score >= 58 ? '互有吸引' : score >= 45 ? '需要磨合' : '挑戰型關係';
-    return { ca, cb, inter, score, grade, domA, domB, elemGood, modeA, modeB, modeInfo, relType };
+    const raw = Math.round(score);
+    score = Math.max(10, Math.min(98, raw));
+    const pct = Insight.percentile('synastry', raw);
+    const grade = pct >= 90 ? '靈魂共振' : pct >= 70 ? '天生合拍' : pct >= 40 ? '互有吸引' : pct >= 15 ? '需要磨合' : '挑戰型關係';
+    return { ca, cb, inter, raw, pct, score, grade, domA, domB, elemGood, modeA, modeB, modeInfo, relType };
   }
+
+  window.SynastryEngine = { synastry };
 
   App.register({
     id: 'synastry',
@@ -162,14 +166,15 @@
         const inHouse = (own, other, O, P) => own.cusps ? ['sun', 'moon', 'venus', 'mars'].map(id => { const p = other.find(x => x.id === id); const h = Astro.houseOf(p.lon, own.cusps); return { p, h, t: HOUSE_IN[id][h - 1].replace(/O/g, O).replace(/P/g, P) }; }) : null;
         const hA = inHouse(r.ca, r.cb, '你', '對方'), hB = inHouse(r.cb, r.ca, '對方', '你');
         const who = (n, b, c) => `${n} ${b.label.replace('國曆 ', '')}·${b.cityName}（${Icons.svg('sun', { size: 14 })}${signOf(c[0].lon)} ${Icons.svg('moon', { size: 14 })}${c.moonOff ? c.moonOff.join('或') : signOf(c[1].lon)}）`;
-        const goods = r.inter.filter(x => x.pts > 0).sort((a, b) => b.pts - a.pts);
-        const hards = r.inter.filter(x => x.pts <= 0).sort((a, b) => a.pts - b.pts);
-        const color = r.score >= 72 ? 'var(--gold-deep)' : r.score >= 45 ? 'var(--ink-dim)' : 'var(--cinnabar)';
+        const tense = (x) => x.text === ASTRO_TEXT.syn(x.pa.id, x.pb.id)[1]; // 說明文字是緊張的那句
+        const goods = r.inter.filter(x => !tense(x)).sort((a, b) => b.pts - a.pts);
+        const hards = r.inter.filter(tense).sort((a, b) => a.pts - b.pts);
+        const color = r.pct >= 70 ? 'var(--gold-deep)' : r.pct >= 15 ? 'var(--ink-dim)' : 'var(--cinnabar)';
 
         const row = (x) => `<div class="aspect" style="margin-top:8px;border-left:3px solid ${x.pts > 0 ? 'var(--gold-mid)' : 'var(--cinnabar)'}">
           <div style="display:flex;justify-content:space-between;gap:10px"><span><b style="display:inline">你的${planetIcon(x.pa)}${x.pa.name} ${aspectIcon(x.asp)} 對方的${planetIcon(x.pb)}${x.pb.name}</b>
           <span class="muted">（${x.asp.name}，差${x.orb}°）</span>
-          ${x.isLuminaryPair ? '<span class="tag gold">日月相位・靈魂級</span>' : ''}${x.isVenusMars ? '<span class="tag gold">金火相位・來電</span>' : ''}</span>
+          ${x.isLuminaryPair ? '<span class="tag gold">日月相位</span>' : ''}${x.isVenusMars ? '<span class="tag gold">金火相位・來電</span>' : ''}</span>
           <b style="color:${x.pts > 0 ? 'var(--gold-deep)' : 'var(--cinnabar)'}">${x.pts > 0 ? '+' : ''}${x.pts}</b></div>
           <p style="margin-top:3px">${x.text}</p></div>`;
 
@@ -178,7 +183,8 @@
           <div style="text-align:center">
             <div class="muted">${who('你', A, r.ca)}<br>${who('對方', B, r.cb)}</div>
             <div style="font-size:56px;font-weight:700;color:${color};line-height:1.4">${r.score}<span style="font-size:20px">分</span></div>
-            <span class="fortune-level ${r.score >= 72 ? 'good' : r.score >= 45 ? 'mid' : 'bad'}">${r.grade}</span>
+            <span class="fortune-level ${r.pct >= 70 ? 'good' : r.pct >= 15 ? 'mid' : 'bad'}">${r.grade}</span>
+            ${Insight.pctLine('synastry', r.raw, '隨便兩個人配的')}
             <div style="margin-top:6px"><span class="tag gold">${r.relType.name}</span><span class="tag">你主${r.domA}象 × 對方主${r.domB}象（${r.elemGood ? '相容' : '互異'}）</span><span class="tag">你${r.modeA}／對方${r.modeB}</span><span class="tag">${r.inter.length} 組交互相位</span></div>
           </div>
           <hr class="divider">
@@ -191,6 +197,7 @@
           ${hA ? `<h4 style="margin-top:16px">對方在你的生活裡</h4><p>${hA.map(x => `<b>對方的${x.p.name}在你的第${x.h}宮</b>：${x.t}。`).join('<br>')}</p>` : ''}
           ${hB ? `<h4>你在對方的生活裡</h4><p>${hB.map(x => `<b>你的${x.p.name}在對方的第${x.h}宮</b>：${x.t}。`).join('<br>')}</p>` : ''}
           ${[[A, r.ca, '你'], [B, r.cb, '對方']].filter(x => x[1].moonOff).map(x => `<p class="muted" style="color:var(--cinnabar)">※ ${x[2]}沒有出生時間，那天月亮從${x[1].moonOff[0]}換到${x[1].moonOff[1]}，跟月亮有關的先參考就好。</p>`).join('')}
+          ${A.noHour || B.noHour ? '<p class="muted">※ 有一方沒有出生時間，月亮最多差 7 度，分數可能差 5 到 10 分。</p>' : ''}
           <p class="muted" style="margin-top:12px">※ 張力相位不等於不合——沒有張力的關係往往也沒有火花；四分相是最容易「來電」的相位之一。</p>
         </div>`;
         resEl.appendChild(div);

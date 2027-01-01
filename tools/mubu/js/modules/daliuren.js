@@ -40,7 +40,7 @@
     '伏吟・自任': '天地盤不動，陽日。靠自己硬撐，走不開也放不下。守住現況，等時機自己動。',
     '伏吟・自信': '天地盤不動，陰日。心裡有想法但沒說出口，外面看不出來。先待在原地，把話講清楚。',
     '反吟・有剋': '天地盤對沖。來來回回、說好又變，去的會回來、來的會走。凡事做兩手準備。',
-    '反吟・無依': '天地盤對沖又無剋，取驛馬發用。沒有靠山，得自己跑。變動是必然的，早點動比被動好。'
+    '反吟・井欄射': '天地盤對沖又無剋，取驛馬發用。沒有靠山，得自己跑。變動是必然的，早點動比被動好。'
   };
   const methodInfo = (m) => METHOD_INFO[m] || '';
   // 十二天將：落在三傳、用神上時帶來的人與事
@@ -126,7 +126,7 @@
     }
     if (offset === 6) { // 反吟：有剋照剋取，無剋取日支驛馬，中傳支上、末傳干上
       if (hit) return chain('反吟・有剋', hit.t);
-      return done('反吟・無依', YIMA[dayZhi], u3, u1);
+      return done('反吟・井欄射', YIMA[dayZhi], u3, u1);
     }
     if (hit) return chain(hit.how ? hit.how + '課' : zei.length ? '重審課' : '元首課', hit.t);
     if (ji === dayZhi) { // 八專：剛日干上順數三位、柔日四課上逆數三位，中末都是干上
@@ -215,7 +215,7 @@
       } else {
         const x = ins[ins.length - 1], ss = Ganzhi.season(ZHI_WX[x.z], q.mp.zhiIdx), nm = ['初傳', '中傳', '末傳'][x.i];
         const strong = ss === '旺' || ss === '相';
-        if (isK(x.z)) add(bad ? 2 : -2, `${use}在${nm}（${ZHI[x.z]}）但逢空，${bad ? '問題虛張聲勢' : '現在是空的，要等出空才算數'}`);
+        if (isK(x.z)) add(bad ? 2 : -2, `${use}在${nm}（${ZHI[x.z]}）但逢空，${bad ? '問題沒有想像中嚴重' : '現在是空的，要等出空才算數'}`);
         else {
           add(bad ? -1 : 2, `${use}在${nm}（${ZHI[x.z]}），${bad ? '問題確實存在' : '所求的事有著落'}`);
           add(strong ? (bad ? -1 : 1) : (bad ? 1 : -1), `${use}在這個月屬「${ss}」，${strong ? '有力' : '力氣不夠'}`);
@@ -235,7 +235,7 @@
     if (isK(q.chu)) add(-1, '初傳逢空，起頭是虛的，先別當真');
     if (ch.every(isK)) add(-2, '三傳全空，事情多半不成形');
     const n = why.reduce((a, x) => a + x.n, 0);
-    const v = n >= 4 ? ['可以進行', 'good', '條件大致齊了，照計畫走。'] : n >= 1 ? ['有機會，要花力氣', 'good', '方向可行，把下面不利的地方先處理掉。']
+    const v = cat === '疾病' ? ['身體的事看醫生', 'mid', '課不能判斷病情，該看就去看，不要延後。'] : n >= 4 ? ['可以進行', 'good', '條件大致齊了，照計畫走。'] : n >= 1 ? ['有機會，要花力氣', 'good', '方向可行，把下面不利的地方先處理掉。']
       : n >= -2 ? ['還沒定', 'mid', '好壞各半，先問清楚、留後路，再決定。'] : ['先緩一緩', 'bad', '眼前阻力大於助力，勉強做會吃虧，換時間或換方法。'];
     return { n, why, label: v[0], cls: v[1], advice: v[2] };
   }
@@ -280,14 +280,14 @@
       <div class="panel">
         <h3>起課</h3>
         <div class="form-grid" style="margin-bottom:10px">
-          <div class="field" style="flex:1 1 220px"><label>所問之事</label><input class="dl-q" placeholder="例：這件事能成嗎？" style="width:100%"></div>
+          <div class="field" style="flex:1 1 220px"><label>所問之事</label><input class="dl-q" style="width:100%"></div>
           <div class="field"><label>問類</label><select class="dl-cat">${QCATS.map(c => `<option>${c}</option>`).join('')}</select></div>
           <div class="field"><label>性別</label><select class="dl-g" style="width:80px"><option value="M">男</option><option value="F">女</option></select></div>
-          <div class="field"><label>出生年（可留空）</label><input class="dl-by" type="number" inputmode="numeric" placeholder="如 1989" style="width:110px"></div>
+          <div class="field"><label>出生年（西元，可留空）</label><input class="dl-by" type="number" inputmode="numeric" style="width:110px"></div>
           ${wf.html}
         </div>
         <button class="btn" id="dl-go">${Icons.svg('daliuren')} 起 課</button>
-        <p class="muted" style="margin-top:10px">用月將加時辰排天地盤，看四課、三傳和十二天將。填出生年會多看本命和今年行年。</p>
+        <p class="muted" style="margin-top:10px">用月將加時辰排天地盤，看四課、三傳和十二天將。填出生年會多看本命和今年行年。涉害比深淺，貴人用甲戊庚牛羊，卯到申時算白天；晚上 11 點後仍算當天。加減分是本站自訂的。</p>
       </div>
       <div id="dl-result"></div>`;
     wf.bind(el);
@@ -349,7 +349,7 @@
           <div class="muted">${question ? `所問：${question}（${cat}） · ` : cat + ' · '}${w.text}</div>
           <div class="muted">${q.dp.name}日 ${ZHI[q.hourIdx]}時 · 月將${ZHI[q.yj.zhi]}（${q.yj.term}後）· ${q.dayHours ? '晝貴' : '夜貴'} · 旬空${q.kong.map(k => ZHI[k]).join('')}</div>
           <span class="fortune-level ${J.cls}">${J.label}</span>
-          <p>${J.advice}</p>
+          ${cat === '疾病' ? '<p><b>身體的事以醫生說的為準，該看就去看，不要因為這一課延後。</b></p>' : `<p>${J.advice}</p>`}
         </div>
         <ul class="why">${J.why.map(x => `<li class="${x.n > 0 ? 'up' : x.n < 0 ? 'down' : ''}">${x.t}</li>`).join('')}</ul>
         <p><b>時間：</b>${when}${seek ? `<br><b>方位：</b>${seek}` : ''}</p>

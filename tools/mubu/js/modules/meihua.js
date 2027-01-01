@@ -82,11 +82,11 @@
     const lines = [...lower.lines, ...upper.lines];
     const ben = hexFromLines(lines);
     // 互卦：2,3,4 爻為下、3,4,5 爻為上
-    const hu = hexFromLines([lines[1], lines[2], lines[3], lines[2], lines[3], lines[4]]);
     // 變卦：動爻變
     const bianLines = [...lines];
     bianLines[dong - 1] = 1 - bianLines[dong - 1];
     const bian = hexFromLines(bianLines);
+    const hu = hexFromLines([lines[1], lines[2], lines[3], lines[2], lines[3], lines[4]]);
     // 體用：動爻所在之卦為用
     const dongInUpper = dong >= 4;
     const ti = dongInUpper ? lower : upper;
@@ -124,7 +124,7 @@
       <h4>卦辭</h4><p class="poem" style="font-size:16px">${h.ci}</p>
       <p style="margin-top:8px">${h.duan}</p>
       ${App.aspectGrid([['事業', h.aspects.career], ['感情', h.aspects.love], ['財運', h.aspects.wealth], ['健康', h.aspects.health], ['建議', h.aspects.advice]])}`;
-      if (hu.data) html += `<hr class="divider"><h4>過程 → 互卦${hu.data.name}</h4><p>${hu.data.duan}</p>`;
+      if (hu.data) html += `<hr class="divider"><h4>過程 → 互卦${hu.data.name}</h4><p>${hu.data.duan}</p>${hu.data === h ? '<p class="muted">乾、坤兩卦的互卦還是自己。《梅花易數》另有一說：這時改看變卦的互卦。</p>' : ''}`;
       if (bian.data) {
         html += `<hr class="divider"><h4>結果 → 變卦${bian.data.name}</h4><p>${bian.data.duan}</p>`;
       }
@@ -161,20 +161,20 @@
           <h3>起卦</h3>
           <div class="form-grid" style="margin-bottom:12px">
             <div class="field" style="flex:1 1 220px"><label>所問之事（可留空）</label>
-            <input class="mh-q" placeholder="例：這份工作值得換嗎？" style="width:100%"></div>
+            <input class="mh-q" style="width:100%"></div>
             ${wf.html}
           </div>
           <div class="form-grid">
             <button class="btn" id="mh-time">⏰ 用時間起卦</button>
-            <div class="field"><label>或輸入兩個數字</label>
+            <div class="field"><label>或輸入兩個數字（前面定上卦，後面定下卦）</label>
               <div style="display:flex;gap:8px">
-                <input type="number" class="mh-n1" placeholder="上卦數" style="width:100px">
-                <input type="number" class="mh-n2" placeholder="下卦數" style="width:100px">
+                <input type="number" class="mh-n1" aria-label="第一個數" style="width:100px">
+                <input type="number" class="mh-n2" aria-label="第二個數" style="width:100px">
                 <button class="btn ghost small" id="mh-num">數字起卦</button>
               </div>
             </div>
           </div>
-          <p class="muted" style="margin-top:10px">時間起卦：農曆年支數＋月＋日之和取八為上卦，再加時辰數取八為下卦，總數取六為動爻（邵雍法）。</p>
+          <p class="muted" style="margin-top:10px">時間起卦：農曆年支數＋月＋日之和取八為上卦，再加時辰數取八為下卦，總數取六為動爻。數字起卦：兩個數相加取六為動爻（書上聲音、物數起卦會再加時辰數）。晚上 11 點後仍算當天。加減分是本站自訂的。</p>
         </div>
         <div id="mh-result"></div>`;
 

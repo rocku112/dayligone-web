@@ -195,7 +195,7 @@ const AI = (() => {
       </div>
       <div class="ai-thread"></div>
       <div class="ai-followup" style="display:none;margin-top:12px;gap:8px;align-items:center">
-        <input class="ai-q" placeholder="追問：例如「那我下個月適合換工作嗎？」" style="flex:1;background:#fff;border:1px solid var(--panel-border);border-radius:8px;padding:8px 12px;font-family:inherit;font-size:14px">
+        <input class="ai-q" aria-label="追問" style="flex:1;background:#fff;border:1px solid var(--panel-border);border-radius:8px;padding:8px 12px;font-family:inherit;font-size:14px">
         <button class="btn small ai-ask">追問</button>
       </div>`;
     container.appendChild(box);
@@ -286,12 +286,12 @@ const AI = (() => {
         <div class="field" id="ai-gemini-hint" style="display:${provider === 'gemini' ? '' : 'none'}">
           <p class="muted" style="margin:0">Gemini 免費 Key 申請：到 <b>aistudio.google.com/apikey</b> 登入 Google 帳號 → 建立 API 金鑰 → 複製貼到下方。模型留空預設用 <b>gemini-flash-lite-latest</b>（免費、繁中佳）。</p></div>
         <div class="field" id="ai-key-row" style="display:${needsKeyFields ? '' : 'none'}"><label>API Key</label>
-          <input id="ai-key" type="password" placeholder="${provider === 'gemini' ? 'AIza...' : 'sk-...'}" value="${cfg.apiKey || ''}"></div>
+          <input id="ai-key" type="password" value="${cfg.apiKey || ''}"></div>
         <div class="field" id="ai-model-row" style="display:${needsKeyFields ? '' : 'none'}"><label>模型（可留空用預設）</label>
-          <input id="ai-model" placeholder="${provider === 'gemini' ? 'gemini-flash-lite-latest / gemini-flash-latest' : 'claude-sonnet-5-6 / gpt-6-luna'}" value="${cfg.model || ''}"></div>
+          <input id="ai-model" value="${cfg.model || ''}"></div>
         <div class="field" id="ai-base-row" style="display:${provider === 'openai' ? '' : 'none'}">
           <label>API 端點（OpenAI 相容服務可改，留空用官方）</label>
-          <input id="ai-base" placeholder="https://api.openai.com/v1" value="${cfg.baseUrl || ''}"></div>
+          <input id="ai-base" value="${cfg.baseUrl || ''}"></div>
         <div style="display:flex;gap:10px;margin-top:16px">
           <button class="btn small" id="ai-save">儲存</button>
           <button class="btn small ghost" id="ai-cancel">取消</button>

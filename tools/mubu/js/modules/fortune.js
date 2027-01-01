@@ -24,22 +24,22 @@
     return ({ 六合: 5, 三合: 5, 同支: 4, 平: 3, 六害: 2, 相刑: 2, 自刑: 2, 六沖: 1 })[rel.type] || 3;
   }
   const starBar = (n) => Icons.starBarHTML(n);
-  const lucky = { 1: '大凶', 2: '小凶', 3: '平', 4: '吉', 5: '大吉' };
+  const lucky = { 1: '多留心', 2: '先緩緩', 3: '平', 4: '不錯', 5: '順利' };
 
   // 依分數（1-5）給四面向短語（deterministic，用星等挑）
   const ADVICE = {
     career: {
-      5: '諸事順遂，主動出擊有斬獲，適合提案、面試、簽約。今天的氣場站在你這邊，猶豫不決反而會錯過稍縱即逝的好機會，該說的話大方說出口。',
+      5: '諸事順遂，主動出擊有斬獲，適合提案和談事情，該說的話大方說出口。合約照樣看清楚再簽。',
       4: '穩中有進，按計畫推進即可見效。不需要臨時打亂步調或求快，穩紮穩打的態度今天特別容易被上位者看見與肯定。',
-      3: '平順無波，守成為主，勿強求突破。適合處理例行事務、整理進度，把心力留給明後天更有利的時機再出手。',
+      3: '平順無波，守成為主，勿強求突破。適合處理例行事務、整理進度，今天先把手邊的做完。',
       2: '易有阻滯與雜音，低調行事、避免衝突。若遇到意見不合，先聽再說，今天搶著表態容易把小事變成需要花更多力氣收拾的局面。',
-      1: '沖犯較重，重大決定暫緩，明日再議。若有非做不可的事，盡量拆解成最小步驟謹慎進行，避免一次性投入太多資源。'
+      1: '今天跟你的生肖相沖，大決定可以緩一天。若有非做不可的事，盡量拆解成最小步驟謹慎進行，避免一次性投入太多資源。'
     },
     wealth: {
-      5: '正偏財皆旺，把握機會但仍量力而為。適合談合作分潤或業外收入的機會，但下手前仍要設好停損點，別被氣勢沖昏頭。',
+      5: '錢的事比較順，適合談合作。投資照平常的計畫，不用因為今天加碼。',
       4: '財運和順，正財穩定可期。薪資、業績等既定收入都能如期入帳，適合檢視預算、規劃儲蓄，把多出的餘裕轉為長期累積。',
       3: '收支平平，理性消費即可。沒有意外之財也沒有破財之憂，適合記帳盤點、比較大額採買的必要性，避免情緒性消費。',
-      2: '易有破財或糾紛，勿借貸、勿衝動投資。簽約付款前務必多看一次條款，親友借貸、代墊款項今天都容易有去無回，能拖就拖。',
+      2: '今天借錢、代墊先緩一緩，付款前多看一次條款。',
       1: '慎防漏財與被騙，錢包看緊。不明來電、投資訊息與陌生連結今天都提高警覺，密碼與帳戶資訊收好，非必要不刷卡、不轉帳。'
     },
     love: {
@@ -53,7 +53,7 @@
       5: '精神飽滿，適合運動與戶外。體力與專注力都在高點，安排一次流汗運動或戶外踏青，睡眠品質也會跟著提升。',
       4: '身心和諧，作息規律即佳。按平常的時間吃飯睡覺，不需要額外進補或勉強自己挑戰，維持節奏就是最好的養生。',
       3: '狀態平平，留意小疲勞。適合安排一次伸展或按摩，久坐久站中間記得起身走動，別讓小痠痛累積成大問題。',
-      2: '易疲倦或小恙，早睡少熬夜。提前結束今天的行程、少喝含咖啡因的飲料，感冒或腸胃不適今天特別容易找上門，飲食宜清淡。',
+      2: '易疲倦或小恙，早睡少熬夜。今天比較容易累，早點休息、吃清淡一點。',
       1: '氣場受沖，注意飲食與情緒、勿逞強。身體發出的疲累訊號別硬撐，激烈運動、生食冷飲今天都盡量避免，情緒低落時找人說說話比悶著好。'
     }
   };
@@ -82,15 +82,18 @@
   function zodiacYear(zhiIdx, year) {
     const taiZhi = ((year - 4) % 12 + 12) % 12; // 流年太歲支
     const rel = zhiRel(zhiIdx, taiZhi);
+    const PO = [9, 4, 11, 6, 1, 8, 3, 10, 5, 0, 7, 2]; // 破：子酉 丑辰 寅亥 卯午 巳申 未戌
     let title, text;
     if (zhiIdx === taiZhi) { title = '值太歲（本命年）'; text = '本命年犯太歲，運勢起伏較大，凡事宜低調穩健，可佩戴紅色或安太歲以求安順。'; }
     else if ((zhiIdx + 6) % 12 === taiZhi) { title = '沖太歲'; text = '沖太歲之年，變動最大——工作、居所、感情易有轉折。變動中藏機會，但需謹慎決策、注意安全。'; }
     else if (rel.type === '六害') { title = '害太歲'; text = '害太歲之年，易有小人與是非口舌，人際上多留心，凡事留書面憑據。'; }
     else if (rel.type === '相刑') { title = '刑太歲'; text = '刑太歲之年，易有壓力與內耗，注意健康與情緒，避免官非與爭訟。'; }
+    else if (zhiIdx + taiZhi === 13 && Math.abs(zhiIdx - taiZhi) === 3) { title = '刑太歲（也算合）'; text = '跟太歲又合又刑，有人幫忙，也容易有摩擦，說好的事留個紀錄。'; } // 巳申
     else if (rel.type === '六合') { title = '合太歲'; text = '與太歲相合，貴人運佳、諸事較順，適合把握機會拓展。'; }
     else if (rel.type === '三合') { title = '三合太歲'; text = '與太歲三合，整體順遂、助力多，是積極進取的好年份。'; }
+    else if (PO[zhiIdx] === taiZhi) { title = '破太歲'; text = '多數宮廟只看值太歲和沖太歲，有些老師會把你也算進來。今年花錢和約定多確認一次就好。'; }
     else { title = '平順之年'; text = '與太歲無沖無合，運勢平穩，按部就班經營即可有成。'; }
-    return { title, text, good: rel.good };
+    return { title, text, good: /值|刑|破/.test(title) ? false : rel.good };
   }
 
   // 星座每日：以今日月亮所在星座 vs 你的太陽星座（相位）
@@ -153,12 +156,12 @@
           <div class="field"><label>出生年（西元）</label>
             <input type="number" class="ft-y" value="${saved ? saved.y : now.getFullYear() - 30}" min="1901" max="2099" style="width:110px"></div>
           <div class="field"><label>國曆生日（月／日）</label>
-            <span><input type="number" class="ft-m" value="${saved ? saved.m : 1}" min="1" max="12" style="width:64px" placeholder="月" aria-label="月">
-            <input type="number" class="ft-d" value="${saved ? saved.d : 1}" min="1" max="31" style="width:64px" placeholder="日" aria-label="日"></span></div>
+            <span><input type="number" class="ft-m" value="${saved ? saved.m : 1}" min="1" max="12" style="width:64px" aria-label="月">
+            <input type="number" class="ft-d" value="${saved ? saved.d : 1}" min="1" max="31" style="width:64px" aria-label="日"></span></div>
           <div class="field"><label>看哪一天</label><input type="date" class="ft-day" value="${iso(now)}"></div>
           <button class="btn small" id="ft-go" style="align-self:flex-end">${Icons.svg('fortune')} 看運勢</button>
         </div>
-        <p class="muted" style="margin-top:8px">生肖以立春為界，星座看出生那天太陽的實際位置。同一天結果固定。</p>
+        <p class="muted" style="margin-top:8px">生肖以立春為界，星座看出生那天太陽的實際位置。同一天結果固定。星等是用生肖和當天地支的合沖換算的，本站自訂。</p>
       </div>
       <div id="ft-result"></div>`;
 
@@ -223,7 +226,7 @@
         <p>${zy.text}</p>`; }).join('')}
         ${ay.map(a => `<h4>${Icons.svg('astrology')} ${a.yy} 星座流年（${sign.name}）</h4>
         ${a.segs.map((s, i) => `<p>${starBar(s.star)}　<span class="muted">${i ? `${s.from} 起，` : a.segs.length > 1 ? `${a.segs[1].from} 以前，` : ''}木星在${zodiacIcon(s.jupSign)}${s.jupSign.name}</span><br>${s.note}</p>`).join('')}`).join('')}
-        <p class="muted" style="margin-top:10px">※ 這裡只看生肖和星座，想看自己的細節請用八字或紫微。</p>
+        <p class="muted" style="margin-top:10px">※ 宮廟多半只看值太歲和沖太歲（同生肖、差六歲），刑、害、破是命理老師的算法。這裡只看生肖和星座，想看自己的細節請用八字或紫微。</p>
       </div>`;
       resEl.appendChild(div);
 

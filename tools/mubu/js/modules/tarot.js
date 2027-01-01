@@ -39,13 +39,14 @@
       title: `大阿爾克那 ${major.length}/${n}`,
       good: null,
       text: mr >= 0.6
-        ? `牌陣中大牌佔多數（${major.map(p => p.card.name).join('、')}）——這件事的層級<b>超出日常瑣事</b>，是人生階段性的重要課題，背後有較大的命運推力，往往不完全由你單方面掌控，宜順勢而非硬抗。`
+        ? `牌陣中大牌佔多數（${major.map(p => p.card.name).join('、')}）——這件事的層級<b>超出日常瑣事</b>，是人生階段性的重要課題，外在因素比較多，先看清大方向再動。`
         : mr === 0
           ? '牌陣全為小阿爾克那——這件事屬於<b>日常可掌控</b>的層面，變數多在細節與人為努力，只要調整具體做法就能影響結果，不必往命運層次去想。'
           : `大小牌並見——這件事<b>既有大方向的必然，也有你能著力的細節</b>：大牌處是趨勢、需順應，小牌處是具體做法、可主動調整。`
     });
     // 花色分布
-    if (suitTop && suitTop[1] >= 2) {
+    const need = { 3: 2, 5: 3, 7: 3, 10: 4 }[n] || Math.ceil(n * .4);
+    if (suitTop && suitTop[1] >= need && Object.values(suits).filter(v => v === suitTop[1]).length === 1) {
       const d = SUIT_DOMAIN[suitTop[0]];
       out.push({
         title: `${suitTop[0]}偏多（${suitTop[1]} 張・${d ? d.elem : ''}元素）`,
@@ -67,7 +68,7 @@
       title: `逆位 ${rev.length}/${n}`,
       good: null,
       text: rr >= 0.6
-        ? '逆位過半——整體能量偏向<b>內在、受阻或尚未展開</b>：事情多半卡在內心糾結、時機未到或方向需要修正，此時宜向內檢視而非向外強求。'
+        ? (n <= 5 ? '逆位過半（三張、五張時一半機率會這樣）' : '逆位過半') + '——整體能量偏向<b>內在、受阻或尚未展開</b>：事情多半卡在內心糾結、時機未到或方向需要修正，此時宜向內檢視而非向外強求。'
         : rr === 0
           ? '全為正位——能量<b>順暢外顯</b>，事情走在明朗的軌道上，該做什麼相對清楚，可放心依牌義行動。'
           : '正逆交錯——事情<b>有推進也有阻滯</b>：正位處是可施力的順風面，逆位處是需要先處理的內在功課或現實阻礙。'
@@ -83,11 +84,12 @@
     寶劍: [1, 0, -2, 0, -2, 1, -1, -2, -2, -2, 0, 0, 0, 1],
     錢幣: [2, 0, 1, 0, -2, 1, 0, 1, 2, 2, 1, 1, 1, 2]
   };
+  const EASE = [15, 40, 52, 54, 57, 58, 59, 68]; // 逆位講的是好轉，不判「否」
   const COURT_AT = { page: 10, knight: 11, queen: 12, king: 13 };
   function yesno(p) {
     const c = p.card, v = c.arcana === 'major' ? YESNO.major[c.id] : YESNO[c.suitName][COURT_AT[c.rank] ?? c.rank - 1];
     // 逆位：好牌打折，壞牌緩和
-    const s = p.reversed ? (v > 0 ? v - 2 : v < 0 ? v + 1 : 0) : v;
+    const s = p.reversed ? (EASE.includes(c.id) ? 0 : v > 0 ? v - 2 : v < 0 ? v + 1 : 0) : v;
     const why = p.reversed ? (v > 0 ? '這張正位是好牌，逆位表示時機或做法還差一點。' : v < 0 ? '這張正位偏凶，逆位表示壓力正在鬆開。' : '這張本來就看情況，逆位更要先想清楚。') : (v > 0 ? '這張正位是好牌。' : v < 0 ? '這張正位就在提醒你有阻礙。' : '這張要你先弄清楚再決定。');
     return { s, why, label: s > 0 ? '是' : s < 0 ? '否' : '還不一定', cls: s > 0 ? 'good' : s < 0 ? 'bad' : 'mid', tag: s >= 2 ? '強烈傾向肯定' : s === 1 ? '傾向肯定' : s === 0 ? '條件還沒到' : s === -1 ? '傾向否定' : '強烈傾向否定' };
   }
@@ -253,7 +255,7 @@ ${picked.map((p, i) => `${i + 1}. ${slots[i]}：${p.card.name}（${p.card.nameEn
           <h3>選擇牌陣</h3>
           <div class="field" style="margin-bottom:12px">
             <label>想問的問題（可留空）</label>
-            <input class="tr-q" placeholder="例：我和他的關係會如何發展？" style="width:100%">
+            <input class="tr-q" style="width:100%">
           </div>
           <div class="form-grid">
             <div class="field"><label>牌陣</label>
@@ -261,8 +263,8 @@ ${picked.map((p, i) => `${i + 1}. ${slots[i]}：${p.card.name}（${p.card.nameEn
             </div>
           </div>
           <div class="tr-choice-inputs form-grid" style="display:none;margin-top:8px">
-            <div class="field"><label>選項 A</label><input class="tr-opt-a" placeholder="例：留在現職" style="width:100%"></div>
-            <div class="field"><label>選項 B</label><input class="tr-opt-b" placeholder="例：換新工作" style="width:100%"></div>
+            <div class="field"><label>選項 A</label><input class="tr-opt-a" style="width:100%"></div>
+            <div class="field"><label>選項 B</label><input class="tr-opt-b" style="width:100%"></div>
           </div>
           <button class="btn" id="tr-go" style="margin-top:12px">${Icons.svg('tarot')} 洗牌抽牌</button>
         </div>
@@ -299,7 +301,7 @@ ${picked.map((p, i) => `${i + 1}. ${slots[i]}：${p.card.name}（${p.card.nameEn
         const panel = document.createElement('div');
         panel.className = 'panel result';
         panel.innerHTML = `<h3>${spread.name}</h3>
-          <p class="muted">${question ? `所問：${App.esc(question)} · ` : ''}點擊牌背翻牌，全部翻開後顯示解讀。</p>
+          <p class="muted">${question ? `所問：${App.esc(question)} · ` : ''}點牌背翻牌，全部翻開後顯示解讀。</p>
           <div class="tarot-spread"></div>
           <div class="tr-readings"></div>`;
         resEl.appendChild(panel);
@@ -329,20 +331,20 @@ ${picked.map((p, i) => `${i + 1}. ${slots[i]}：${p.card.name}（${p.card.nameEn
             html += `<div style="text-align:center;margin-bottom:12px">
               <div style="font-size:48px;font-weight:700;color:${yn.s > 0 ? 'var(--gold-deep)' : yn.s < 0 ? 'var(--cinnabar)' : 'var(--ink-dim)'}">${yn.label}</div>
               <span class="fortune-level ${yn.cls}">${yn.tag}</span>
-              <p style="margin-top:8px">${yn.why}</p>
+              <p style="margin-top:8px">${yn.why}</p><p class="muted">每張牌偏是或偏否，是本站照牌義分的，各家不一樣。</p>
             </div>`;
           }
           if (picked.length >= 3) {
             const ana = spreadAnalysis(picked);
             html += `<h4>牌陣結構分析</h4>
-              <p class="muted" style="margin-top:-2px">實務解牌先看整體組成再讀單張——大小牌比例定「事情的層級」，花色定「落在哪個領域」，宮廷牌指「牽涉的人」，逆位比例看「能量順逆」。</p>
+              <p class="muted" style="margin-top:-2px">實務解牌先看整體組成再讀單張——大小牌比例定「事情的層級」，花色定「落在哪個領域」，宮廷牌指「牽涉的人」，逆位比例看「能量順逆」。大牌、逆位多一點少一點很常見，十張裡大牌 2 到 4 張、逆位 4 到 6 張都算平常。</p>
               ${ana.map(a => `<div class="aspect" style="margin-top:6px"><b>${a.title}</b><p style="margin-top:3px">${a.text}</p></div>`).join('')}
               <hr class="divider">`;
           }
           if (spread.choice) {
             const v = (a, b, c) => yesno(picked[a]).s + yesno(picked[b]).s * 0.5 + yesno(picked[c]).s * 2;
             const a = v(0, 2, 4), b = v(1, 3, 5), d = a - b;
-            html += `<h4>兩邊比一比</h4><p>${Math.abs(d) < 1.5 ? '兩邊差不多，看最後一張「內心真正的建議」。' : `牌面偏向<b>「${App.esc(d > 0 ? optA : optB)}」</b>${Math.abs(d) >= 4 ? '，差距明顯' : '，差距不大'}。`}</p><p class="muted">結果那張算最重，現在的能量其次，尚未察覺的事最輕。</p><hr class="divider">`;
+            html += `<h4>兩邊比一比</h4><p>${Math.abs(d) < 1.5 ? '兩邊差不多，看最後一張「內心真正的建議」。' : `牌面偏向<b>「${App.esc(d > 0 ? optA : optB)}」</b>${Math.abs(d) >= 4 ? '，差距明顯' : '，差距不大'}。`}</p><p class="muted">結果那張算最重，現在的能量其次，尚未察覺的事最輕。這個算法是本站自訂的。</p><hr class="divider">`;
           }
           picked.forEach((p, i) => {
             html += readingHTML(p, slots[i]);

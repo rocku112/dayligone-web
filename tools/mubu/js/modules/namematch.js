@@ -61,16 +61,17 @@
     }
 
     score = Math.max(5, Math.min(98, score));
-    const grade = score >= 85 ? '天作之合' : score >= 72 ? '上等速配' : score >= 58 ? '中上之配' : score >= 45 ? '中等・需磨合' : '差異較大・重在經營';
-    return { gA, gB, items, score, grade };
+    const pct = Insight.percentile('namematch', score); // 等級看落點，不看分數本身
+    const grade = pct >= 90 ? '天作之合' : pct >= 70 ? '上等速配' : pct >= 40 ? '中上之配' : pct >= 15 ? '中等・需磨合' : '差異較大・重在經營';
+    return { gA, gB, items, score, pct, grade };
   }
 
   function personForm(label) {
     return `<div style="flex:1;min-width:240px">
       <h4 style="margin-top:0">${label}</h4>
       <div class="form-grid">
-        <div class="field"><label>姓氏</label><input class="nm2-sur" placeholder="陳" style="width:70px"></div>
-        <div class="field"><label>名字</label><input class="nm2-name" placeholder="美玲" style="width:100px"></div>
+        <div class="field"><label>姓氏</label><input class="nm2-sur" style="width:70px"></div>
+        <div class="field"><label>名字</label><input class="nm2-name" style="width:100px"></div>
       </div>
     </div>`;
   }
@@ -99,13 +100,14 @@
         return;
       }
       const r = match(A, B);
-      const color = r.score >= 72 ? 'var(--gold-deep)' : r.score >= 45 ? 'var(--ink-dim)' : 'var(--cinnabar)';
+      const color = r.pct >= 70 ? 'var(--gold-deep)' : r.pct >= 15 ? 'var(--ink-dim)' : 'var(--cinnabar)';
       const div = document.createElement('div');
       div.innerHTML = `<div class="panel result">
         <div style="text-align:center">
           <div class="muted">${A.surname}${A.given}（人格${r.gA.ren}・總格${r.gA.zong}） × ${B.surname}${B.given}（人格${r.gB.ren}・總格${r.gB.zong}）</div>
           <div style="font-size:56px;font-weight:700;color:${color};line-height:1.4">${r.score}<span style="font-size:20px">分</span></div>
-          <span class="fortune-level ${r.score >= 72 ? 'good' : r.score >= 45 ? 'mid' : 'bad'}">${r.grade}</span>
+          <span class="fortune-level ${r.pct >= 70 ? 'good' : r.pct >= 15 ? 'mid' : 'bad'}">${r.grade}</span>
+          ${Insight.pctLine('namematch', r.score, '隨便兩個名字配的')}
         </div>
         <hr class="divider">
         ${r.items.map(it => `<div class="aspect" style="margin-top:10px;border-left:3px solid ${it.good === false ? 'var(--cinnabar)' : it.good ? 'var(--gold-mid)' : 'var(--panel-border)'}">

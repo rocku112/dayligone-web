@@ -4,14 +4,14 @@
   const JI = new Set([1, 3, 5, 6, 7, 8, 11, 13, 15, 16, 17, 18, 21, 23, 24, 25, 29, 31, 32, 33, 35, 37, 39, 41, 45, 47, 48, 52, 57, 61, 63, 65, 67, 68, 81]);
   const BAN = new Set([26, 27, 30, 38, 42, 49, 50, 51, 53, 55, 58, 71, 73, 75, 77, 78]);
   const SHULI = {
-    1: '宏業榮昌', 2: '一身孤節', 3: '進取如意', 4: '身遭凶變', 5: '福祿長壽', 6: '安穩餘慶', 7: '剛毅果斷', 8: '意志剛健', 9: '興盡凶始', 10: '萬事終局',
-    11: '穩健吉順', 12: '意志薄弱', 13: '智略超群', 14: '淪落天涯', 15: '福壽圓滿', 16: '貴人相助', 17: '突破萬難', 18: '有志竟成', 19: '風雲蔽日', 20: '非業破運',
+    1: '宏業榮昌', 2: '一身孤節', 3: '進取如意', 4: '易遇變動', 5: '福祿長壽', 6: '安穩餘慶', 7: '剛毅果斷', 8: '意志剛健', 9: '興盡凶始', 10: '告一段落',
+    11: '穩健吉順', 12: '意志薄弱', 13: '智略超群', 14: '奔波在外', 15: '福壽圓滿', 16: '貴人相助', 17: '突破萬難', 18: '有志竟成', 19: '風雲蔽日', 20: '非業破運',
     21: '明月中天', 22: '秋草逢霜', 23: '旭日東昇', 24: '家門餘慶', 25: '資性英敏', 26: '變怪奇異', 27: '欲望無止', 28: '闊水浮萍', 29: '智謀兼備', 30: '吉凶參半',
-    31: '智勇得志', 32: '僥倖多望', 33: '家門隆昌', 34: '破家亡身', 35: '溫和平靜', 36: '波瀾重疊', 37: '權威顯達', 38: '磨鐵成針', 39: '富貴榮華', 40: '謹慎保安',
+    31: '智勇得志', 32: '僥倖多望', 33: '家門隆昌', 34: '起伏較大', 35: '溫和平靜', 36: '波瀾重疊', 37: '權威顯達', 38: '磨鐵成針', 39: '富貴榮華', 40: '謹慎保安',
     41: '德望高大', 42: '寒蟬悲鳴', 43: '外祥內苦', 44: '愁眉難展', 45: '順風揚帆', 46: '羅網繫身', 47: '開花結果', 48: '德智兼備', 49: '吉凶難分', 50: '一成一敗',
-    51: '盛衰交加', 52: '先見之明', 53: '外榮內憂', 54: '多難悲運', 55: '外美內苦', 56: '浪裡行舟', 57: '寒雪青松', 58: '先苦後甘', 59: '寒蟬悲風', 60: '無謀之災',
-    61: '名利雙收', 62: '基礎虛弱', 63: '富貴繁榮', 64: '骨肉分離', 65: '富貴長壽', 66: '內外不和', 67: '通達順遂', 68: '發明奏功', 69: '非業精神', 70: '家運衰退',
-    71: '養神耐勞', 72: '先甘後苦', 73: '志高力微', 74: '秋葉落寞', 75: '守則可安', 76: '傾覆離散', 77: '先苦後甜', 78: '晚境淒涼', 79: '挽回乏力', 80: '凶星入度', 81: '還元復始'
+    51: '盛衰交加', 52: '先見之明', 53: '外榮內憂', 54: '考驗較多', 55: '外美內苦', 56: '浪裡行舟', 57: '寒雪青松', 58: '先苦後甘', 59: '寒蟬悲風', 60: '無謀之災',
+    61: '名利雙收', 62: '基礎虛弱', 63: '富貴繁榮', 64: '聚少離多', 65: '富貴長壽', 66: '內外不和', 67: '通達順遂', 68: '發明奏功', 69: '非業精神', 70: '家運衰退',
+    71: '養神耐勞', 72: '先甘後苦', 73: '志高力微', 74: '秋葉落寞', 75: '守則可安', 76: '根基要穩', 77: '先苦後甜', 78: '晚年要先準備', 79: '挽回乏力', 80: '凶星入度', 81: '還元復始'
   };
   const luckOf = (n) => { n = ((n - 1) % 81) + 1; return JI.has(n) ? '吉' : BAN.has(n) ? '半吉' : '凶'; };
   const luckTag = (n) => {
@@ -81,8 +81,10 @@
       NAME_CHARS.forEach(c => { charMap[c.c] = c; });
     }
   }
+  const NUM_CHAR = { 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 }; // 數字字取字義數
   function strokeOf(ch) {
     ensureMap();
+    if (NUM_CHAR[ch]) return NUM_CHAR[ch];
     if (typeof SURNAME_STROKES !== 'undefined' && SURNAME_STROKES[ch]) return SURNAME_STROKES[ch];
     if (charMap[ch]) return charMap[ch].k;
     if (typeof KangxiStrokes !== 'undefined') return KangxiStrokes.of(ch); // 康熙筆劃大表 fallback（分析用）
@@ -91,6 +93,10 @@
 
   // 五格計算：surStrokes 陣列（1-2字）、nameStrokes 陣列（1-2字）
   function fiveGrids(surStrokes, nameStrokes) {
+    // 三字以上：姓取首字與末字、名取首字與其餘合計，外格仍等於 總格－人格
+    const sum = (a) => a.reduce((x, y) => x + y, 0);
+    if (surStrokes.length > 2) surStrokes = [sum(surStrokes.slice(0, -1)), surStrokes[surStrokes.length - 1]];
+    if (nameStrokes.length > 2) nameStrokes = [nameStrokes[0], sum(nameStrokes.slice(1))];
     const s1 = surStrokes[0], s2 = surStrokes[1] || 0;
     const n1 = nameStrokes[0], n2 = nameStrokes[1] || 0;
     const tian = surStrokes.length === 2 ? s1 + s2 : s1 + 1;
@@ -110,7 +116,7 @@
     return { 5: '大吉', 4: '吉', 3: '半吉', 1: '凶', 0: '大凶' }[SANCAI_TABLE[i]];
   }
   // 有兩種算法的字：[字典筆畫或另一種算法]
-  const DUAL = { 蕭: 18, 妍: 7, 珏: 9, 熙: 14, 姬: 10, 璐: 18, 潞: 17, 為: 12, 羲: 16 };
+  const DUAL = { 蕭: 19, 節: 13, 妍: 7, 珏: 9, 熙: 14, 姬: 10, 璐: 18, 潞: 17, 為: 12, 羲: 16 };
 
   function gridScore(g) {
     let s = 0;
@@ -128,8 +134,9 @@
     const str = Ganzhi.strength(p);
     const wxCount = Ganzhi.wuxingCount(p);
     const th = Ganzhi.tiaohou(p.day.ganIdx, p.month.zhiIdx);
+    const z = BaziEngine.ziping(p); // 喜忌跟八字頁同一套，兩頁才不會說相反的話
     return {
-      like: str.like, avoid: str.avoid, label: str.label, strong: str.label === '偏強',
+      like: z.like, avoid: z.avoid, label: str.label, strong: str.label === '偏強',
       tiaohou: th, pillars: p, wxCount,
       missing: Object.entries(wxCount).filter(([, v]) => v === 0).map(([k]) => k)
     };
@@ -195,7 +202,7 @@
   const SURNAME_PY = {
     陳: 'chen2', 林: 'lin2', 黃: 'huang2', 張: 'zhang1', 李: 'li3', 王: 'wang2', 吳: 'wu2', 劉: 'liu2', 蔡: 'cai4', 楊: 'yang2',
     許: 'xu3', 鄭: 'zheng4', 謝: 'xie4', 郭: 'guo1', 洪: 'hong2', 邱: 'qiu1', 曾: 'zeng1', 廖: 'liao4', 賴: 'lai4', 徐: 'xu2',
-    周: 'zhou1', 葉: 'ye4', 蘇: 'su1', 莊: 'zhuang1', 呂: 'lu3', 江: 'jiang1', 何: 'he2', 蕭: 'xiao1', 羅: 'luo2', 高: 'gao1',
+    周: 'zhou1', 葉: 'ye4', 蘇: 'su1', 莊: 'zhuang1', 呂: 'lv3', 江: 'jiang1', 何: 'he2', 蕭: 'xiao1', 羅: 'luo2', 高: 'gao1',
     潘: 'pan1', 簡: 'jian3', 朱: 'zhu1', 鍾: 'zhong1', 游: 'you2', 彭: 'peng2', 詹: 'zhan1', 胡: 'hu2', 施: 'shi1', 沈: 'shen3',
     余: 'yu2', 盧: 'lu2', 梁: 'liang2', 趙: 'zhao4', 顏: 'yan2', 柯: 'ke1', 孫: 'sun1', 翁: 'weng1', 魏: 'wei4', 戴: 'dai4',
     范: 'fan4', 方: 'fang1', 宋: 'song4', 鄧: 'deng4', 杜: 'du4', 傅: 'fu4', 侯: 'hou2', 曹: 'cao2', 温: 'wen1', 薛: 'xue1',
@@ -230,7 +237,8 @@
     if (new Set(ze).size === 1 && ze.length >= 2) { penalty += 2; notes.push(`全${ze[0]}聲、缺乏抑揚頓挫`); }
     // 不雅諧音
     const joined = all.map(a => a.body).join('');
-    const bad = BAD_HOMO.find(b => joined.includes(b));
+    const joined2 = '|' + all.map(a => a.body).join('|') + '|';
+    const bad = BAD_HOMO.find(b => { for (let i = 1; i < b.length; i++) if (joined2.includes(`|${b.slice(0, i)}|${b.slice(i)}|`)) return true; return false; });
     if (bad) { penalty += 20; notes.push('疑似不雅諧音'); }
     return { ok: penalty < 6, penalty, notes, syllables: all, pingze: ze };
   }
@@ -258,15 +266,15 @@
     孤獨數: { set: [4, 10, 12, 14, 22, 28, 34], t: '較重個人世界、六親助力淡，宜主動經營人際與親情。' },
     剛情數: { set: [7, 17, 18, 25, 27, 37, 47], t: '意志剛強、不服輸，貫徹力佳但稍嫌固執急躁。' },
     溫和數: { set: [5, 6, 11, 24, 31, 35], t: '性情溫厚圓融、人緣好，處世和諧得貴人。' },
-    女德數: { set: [5, 6, 11, 13, 15, 16, 24, 32, 35], t: '（女性）賢淑溫良、旺夫益子之數。' },
-    薄弱數: { set: [2, 4, 9, 10, 12, 19, 20], t: '健康或意志略偏弱，宜養生、定心、循序漸進。' }
+    溫和數: { set: [5, 6, 11, 13, 15, 16, 24, 32, 35], t: '待人溫和，和家人相處融洽。' },
+    薄弱數: { set: [2, 4, 9, 10, 12, 19, 20], t: '做事容易累或猶豫，先顧好作息，一步一步來。' }
   };
   function specialHTML(g, gender) {
     const grids = [['人格', g.ren], ['總格', g.zong], ['地格', g.di], ['外格', g.wai]];
     const hits = [];
     for (const [name, kind] of Object.entries(SPECIAL_NUM)) {
       if (kind === undefined) continue;
-      if (name === '女德數' && gender !== 'F') continue;
+      if (name === '溫和數' && gender !== 'F') continue;
       const where = grids.filter(([, v]) => kind.set.includes(((v - 1) % 81) + 1)).map(([n]) => n);
       if (where.length) hits.push(`<div class="aspect"><b>${name}（${where.join('・')}）</b>${kind.t}</div>`);
     }
@@ -279,8 +287,8 @@
     return `<h4>格間關係（人際與家庭）</h4>
       <div class="aspect-grid">
         <div class="aspect"><b>人格 × 地格：${rel(renWx, diWx)}</b>主你與配偶、子女、部屬、家庭的相處。${wxSheng[renWx] === diWx || renWx === diWx || wxSheng[diWx] === renWx ? '家庭關係融洽、相互扶持。' : '家庭互動較有張力，需多體諒磨合。'}</div>
-        <div class="aspect"><b>人格 × 外格：${rel(renWx, waiWx)}</b>主你與外界、朋友、社會的緣分。${wxSheng[renWx] === waiWx || renWx === waiWx || wxSheng[waiWx] === renWx ? '外緣佳、貴人多、人際順。' : '人際需主動經營，慎防小人是非。'}</div>
-        <div class="aspect"><b>人格 × 總格：${rel(renWx, zongWx)}</b>主你前半生（人格）與後半生（總格）的連貫。${wxSheng[renWx] === zongWx || renWx === zongWx || wxSheng[zongWx] === renWx ? '一生運勢連貫、漸入佳境。' : '中晚年轉折較大，宜及早布局。'}</div>
+        <div class="aspect"><b>人格 × 外格：${rel(renWx, waiWx)}</b>主你與外界、朋友、社會的緣分。${wxSheng[renWx] === waiWx || renWx === waiWx || wxSheng[waiWx] === renWx ? '外緣佳、貴人多、人際順。' : '人際要自己多主動一點。'}</div>
+        <div class="aspect"><b>人格 × 總格：${rel(renWx, zongWx)}</b>主你前半生（人格）與後半生（總格）的連貫。${wxSheng[renWx] === zongWx || renWx === zongWx || wxSheng[zongWx] === renWx ? '一生運勢連貫、漸入佳境。' : '中年以後常會換跑道，早點想好備案。'}</div>
       </div>`;
   }
 
@@ -290,7 +298,7 @@
     const t = cs.filter(Boolean).map(c => NameFreq.tier(c.c));
     if (!t.length) return null;
     const avg = t.reduce((a, b) => a + b, 0) / t.length;
-    if (avg <= 2) return { t: '菜市場名', c: 'var(--cinnabar)' };
+    if (avg <= 2) return { t: '用字很常見', c: 'var(--ink-dim)' };
     if (avg <= 3.2) return { t: '常見', c: 'var(--ink-dim)' };
     if (avg <= 4.2) return { t: '較獨特', c: 'var(--gold-deep)' };
     return { t: '很獨特', c: 'var(--gold-deep)' };
@@ -308,7 +316,7 @@
     const up = { sheng: '得長輩祖上蔭助、成長順遂', beSheng: '需付出照顧長輩、少得庇蔭', ke: '早年受環境壓抑、須自立', beKe: '不服環境、力爭上游有成', same: '與長輩同心、承襲家風' }[th];
     const down = { sheng: '有付出、旺子女部屬但略洩己力', beSheng: '得子女部屬與根基之助', ke: '對下較強勢、掌控力足', beKe: '基礎受制、須穩固根本', same: '根基同氣、上下一體' }[th === 'x' ? 'same' : hd];
     const overall = (th === 'ke' || th === 'beKe' || hd === 'ke' || hd === 'beKe')
-      ? (th === 'beKe' && hd === 'sheng' ? '先抑後揚，中年後開展。' : '三才有剋，一生較多波折起伏，宜修心養氣、以柔化剛。')
+      ? (th === 'beKe' && hd === 'sheng' ? '先抑後揚，中年後開展。' : '三才有相剋，起步比較費力，一步一步來就好。')
       : '三才相生流通，運勢平順、貴人多助，屬吉配。';
     const lv = sancaiLevel([t, r, d]), okLv = lv.includes('吉');
     return `<h4>三才配置詳解 · ${t}${r}${d}</h4>
@@ -338,8 +346,9 @@
       s += hitsAvoid ? (hitsLike ? 5 : 0) : (hitsLike ? 10 : (chars.some(c => birth.missing.includes(c.wx)) ? 6 : 3));
     }
     const score = Math.round(s / max * 100);
-    const grade = score >= 88 ? '上上・大吉' : score >= 76 ? '上吉' : score >= 62 ? '中上' : score >= 48 ? '中平' : '偏弱・宜斟酌';
-    return { score, grade };
+    const pct = Insight.percentile(birth && chars.length ? 'nameB' : 'name', score); // 等級看落點
+    const grade = pct >= 90 ? '上上・大吉' : pct >= 70 ? '上吉' : pct >= 40 ? '中上' : pct >= 15 ? '中平' : '偏弱・宜斟酌';
+    return { score, pct, grade };
   }
 
   // ---------- 五格陰陽配置 ----------
@@ -401,24 +410,24 @@
           <div class="form-grid" style="margin-bottom:12px">
             <div class="field"><label>模式</label>
               <select id="nm-mode"><option value="gen">幫寶寶／自己取名</option><option value="ana">分析現有姓名</option></select></div>
-            <div class="field"><label>姓氏</label><input id="nm-sur" placeholder="陳" maxlength="2" style="width:80px"></div>
-            <div class="field nm-ana" style="display:none"><label>名字</label><input id="nm-name" placeholder="美玲" maxlength="2" style="width:100px"></div>
+            <div class="field"><label>姓氏</label><input id="nm-sur" maxlength="2" style="width:80px"></div>
+            <div class="field nm-ana" style="display:none"><label>名字（一或兩個字）</label><input id="nm-name" maxlength="2" style="width:100px"></div>
             <div class="field nm-ana" style="display:none"><label>性別</label><select id="nm-ag" style="width:80px"><option value="N">不限</option><option value="M">男</option><option value="F">女</option></select></div>
             <div class="field nm-gen"><label>性別</label><select id="nm-g" style="width:80px"><option value="M">男</option><option value="F">女</option><option value="N">不限</option></select></div>
-            <div class="field nm-gen"><label>取名風格</label><select id="nm-style" style="width:110px">
+            <div class="field nm-gen"><label>取名風格</label><select id="nm-style" style="width:145px">
               <option value="tw">台灣常見</option><option value="cn">中國風</option><option value="kr">韓風</option><option value="all">不限（全庫）</option></select></div>
             <div class="field nm-gen"><label>字數</label><select id="nm-count" style="width:80px"><option value="2">雙名</option><option value="1">單名</option></select></div>
             <div class="field nm-gen"><label>氣質主題</label><select id="nm-theme" style="width:100px"><option value="">不限</option><option value="文雅">文雅</option><option value="陽光">陽光</option><option value="大氣">大氣</option><option value="清新">清新</option><option value="古典">古典</option><option value="現代">現代</option></select></div>
           </div>
           <div class="form-grid nm-gen" style="margin-bottom:12px">
-            <div class="field"><label>指定輩分字（生成含此字的名，可留空）</label><input id="nm-share" placeholder="如 宇" maxlength="1" style="width:120px"></div>
-            <div class="field"><label>排除用字（長輩名諱等，可多字）</label><input id="nm-exclude" placeholder="如 志明" maxlength="10" style="width:150px"></div>
+            <div class="field"><label>指定輩分字（可留空）</label><input id="nm-share" maxlength="1" style="width:120px"></div>
+            <div class="field"><label>不要用的字（可填多個，可留空）</label><input id="nm-exclude" maxlength="10" style="width:150px"></div>
           </div>
           <div class="form-grid">
-            <div class="field"><label>國曆出生年（算喜用五行與生肖，可留空）</label><input id="nm-y" type="number" min="1901" max="2099" placeholder="2026" style="width:110px"></div>
-            <div class="field"><label>月</label><input id="nm-m" type="number" min="1" max="12" placeholder="1" style="width:64px"></div>
-            <div class="field"><label>日</label><input id="nm-d" type="number" min="1" max="31" placeholder="1" style="width:64px"></div>
-            <div class="field"><label>時（0-23，可留空）</label><input id="nm-h" type="number" min="0" max="23" placeholder="12" style="width:64px"></div>
+            <div class="field"><label>國曆出生年（算喜用五行與生肖，可留空）</label><input id="nm-y" type="number" min="1901" max="2099" style="width:110px"></div>
+            <div class="field"><label>月</label><input id="nm-m" type="number" min="1" max="12" style="width:64px"></div>
+            <div class="field"><label>日</label><input id="nm-d" type="number" min="1" max="31" style="width:64px"></div>
+            <div class="field"><label>時（0-23，可留空）</label><input id="nm-h" type="number" min="0" max="23" style="width:64px"></div>
           </div>
           <button class="btn" id="nm-go" style="margin-top:14px">${Icons.svg('naming')} 開始</button>
           <p class="muted" style="margin-top:8px">五派合參：三才五格＋81 數理＋生肖字根＋八字喜用＋易卦＋音靈讀音（筆畫依康熙字典，氵=4、艹=6、阝左=8…）。取名模式自動避開拗口與不雅諧音、可選台灣/中國/韓風風格與單雙名、支援複姓（如歐陽）。${dbOk ? `取名精選庫 ${NAME_CHARS.length} 字；分析可查兩萬餘字康熙筆劃。` : '<b style="color:var(--cinnabar)">字庫載入失敗</b>'}</p>
@@ -450,7 +459,7 @@
 
         const birthNote = birth
           ? `<p>八字：${['year', 'month', 'day', 'hour'].filter(k => birth.pillars[k]).map(k => birth.pillars[k].name).join(' ')}${birth.pillars.hour ? '' : '（沒填時辰，只看三柱）'}，日主${birth.pillars.day.gan}${birth.pillars.day.ganWx}身${birth.label}${birth.missing.length ? `，五行缺${birth.missing.join('、')}` : ''}${birth.tiaohou ? `，調候先取${birth.tiaohou.split('').join('、')}` : ''}。
-             取名喜用五行：<b style="color:var(--gold-bright)">${birth.like}</b>${birth.missing.length && birth.missing[0] !== birth.like ? `（兼顧補${birth.missing.join('、')}）` : ''}${birth.avoid ? `；忌神 <b style="color:var(--cinnabar)">${birth.avoid}</b>（宜避開此五行用字）` : ''}；生肖屬<b>${Ganzhi.SHENGXIAO[zodiacIdx]}</b>。</p>`
+             取名喜用五行（程式粗判）：<b style="color:var(--gold-bright)">${birth.like}</b>${birth.missing.length && birth.missing[0] !== birth.like ? `（兼顧補${birth.missing.join('、')}）` : ''}${birth.avoid ? `；忌神 <b style="color:var(--cinnabar)">${birth.avoid}</b>（宜避開此五行用字）` : ''}；生肖屬<b>${Ganzhi.SHENGXIAO[zodiacIdx]}</b>。</p>`
           : '<p class="muted">未填生日——以數理與三才為主，未連動八字喜用與生肖。</p>';
 
         if (modeSel.value === 'ana') {
@@ -464,21 +473,22 @@
           const chars = [...name].map(c => charMap[c]).filter(Boolean);
           const fullMeta = chars.length === [...name].length; // 全部字都在精選庫（有五行/寓意/拼音）
           const sc = nameScore(g, chars, birth);
-          const wxList = chars.length ? chars.map(c => `${c.c}（${c.wx}）`).join('、') : '（此名部分字取自擴充筆劃表，僅有筆畫、無五行寓意資料）';
+          const wxList = chars.length ? [...name].map(c => charMap[c] ? `${c}（${charMap[c].wx}）` : `${c}（無五行資料）`).join('、') : '（此名部分字取自擴充筆劃表，僅有筆畫、無五行寓意資料）';
           let zodiacNote = '';
           if (zt) {
             const likes = chars.filter(c => c.tags.some(t => zt.like.includes(t))).map(c => c.c);
             const dislikes = chars.filter(c => c.tags.some(t => zt.dislike.includes(t))).map(c => c.c);
             zodiacNote = `<p>生肖${Ganzhi.SHENGXIAO[zodiacIdx]}：${likes.length ? `「${likes.join('、')}」含喜用字根 ✓` : ''}${dislikes.length ? `　<span style="color:var(--cinnabar)">「${dislikes.join('、')}」含忌用字根</span>` : ''}${!likes.length && !dislikes.length ? '名字字根與生肖無明顯宜忌。' : ''}</p>`;
           }
-          const wxMatch = birth ? chars.some(c => c.wx === birth.like) : null;
+          const wxHit = birth ? chars.some(c => c.wx === birth.like) : null;
+          const wxMatch = wxHit || fullMeta ? wxHit : null; // 有字沒五行資料時，不能說「未含喜用」
           const wxAvoidHit = birth && birth.avoid ? chars.some(c => c.wx === birth.avoid) : false;
           const div = document.createElement('div');
           div.innerHTML = `<div class="panel result">
             <div style="text-align:center;font-size:34px;letter-spacing:.2em;color:var(--navy);font-weight:700">${surname}${name}</div>
             <div class="muted" style="text-align:center">${[...surname + name].map(c => `${c} ${strokeOf(c)}劃`).join('　')}（康熙筆畫）${[...surname + name].filter(c => DUAL[c]).map(c => `<br>「${c}」也有人算 ${DUAL[c]} 劃，這裡用 ${strokeOf(c)} 劃`).join('')}</div>
-            <div style="text-align:center;margin-top:8px"><span style="font-size:42px;font-weight:700;color:${sc.score >= 76 ? 'var(--gold-deep)' : sc.score >= 48 ? 'var(--ink-dim)' : 'var(--cinnabar)'}">${sc.score}</span><span class="muted">分</span>　<span class="fortune-level ${sc.score >= 76 ? 'good' : sc.score >= 48 ? 'mid' : 'bad'}">${sc.grade}</span></div>
-            ${(typeof TW_COMMON_NAMES !== 'undefined' && TW_COMMON_NAMES.includes(name)) ? '<p style="text-align:center;color:var(--cinnabar);margin-top:4px">⚠ 此名列入內政部統計「台灣最常見名字（菜市場名）」之一</p>' : ''}
+            <div style="text-align:center;margin-top:8px"><span style="font-size:42px;font-weight:700;color:${sc.pct >= 70 ? 'var(--gold-deep)' : sc.pct >= 15 ? 'var(--ink-dim)' : 'var(--cinnabar)'}">${sc.score}</span><span class="muted">分</span>　<span class="fortune-level ${sc.pct >= 70 ? 'good' : sc.pct >= 15 ? 'mid' : 'bad'}">${sc.grade}</span>${Insight.pctLine(birth && chars.length ? 'nameB' : 'name', sc.score, '常用取名字隨機拼的名字')}</div>
+            ${(typeof TW_COMMON_NAMES !== 'undefined' && TW_COMMON_NAMES.includes(name)) ? '<p style="text-align:center;color:var(--cinnabar);margin-top:4px">⚠ 這是台灣常見的菜市場名</p>' : ''}
             <hr class="divider">
             ${gridsHTML(g, surname, name)}
             <h4>五格詳批</h4>
@@ -492,7 +502,7 @@
               <p>以天格起上卦、地格起下卦、動爻取第 ${nh.dong} 爻，得 <b style="color:var(--navy)">${nh.hex.symbol} ${nh.hex.name}</b>（${nh.upper}上${nh.lower}下）。</p>
               <p class="muted">${nh.hex.duan} 此卦象徵姓名所帶的先天氣場趨勢。</p>` : ''; })()}
             ${birthNote}
-            <p>名字五行：${wxList}${wxMatch !== null ? wxMatch ? '——<b style="color:var(--gold-deep)">符合喜用五行 ✓</b>' : `——<span style="color:var(--cinnabar)">未含喜用五行「${birth.like}」</span>` : ''}${wxAvoidHit ? `　<span style="color:var(--cinnabar)">⚠ 含忌神「${birth.avoid}」，與八字調候方向相左</span>` : ''}</p>
+            <p>名字五行：${wxList}${wxMatch !== null ? wxMatch ? '——<b style="color:var(--gold-deep)">符合喜用五行 ✓</b>' : `——<span style="color:var(--cinnabar)">未含喜用五行「${birth.like}」</span>` : ''}${wxAvoidHit ? `　<span style="color:var(--cinnabar)">⚠ 含忌神「${birth.avoid}」，跟八字格局的喜忌相反</span>` : ''}${birth ? '<br><span class="muted">喜忌以格局為主；跟調候要的五行不一樣時，兩派看法本來就不同。</span>' : ''}</p>
             ${zodiacNote}
             ${(() => { if (!fullMeta) return ''; const ph = phonetics(surname, chars); return ph.unknown ? '' : `<h4>音韻（音靈五行＋讀音）</h4>${yinlingHTML(ph.syllables)}${ph.notes.length ? `<p class="muted">讀音提醒：${ph.notes.join('、')}。</p>` : '<p class="muted">讀音順口，無明顯拗口或諧音問題。</p>'}`; })()}
             ${chars.length ? `<p>寓意：${chars.map(c => `${c.c}＝${c.m}`).join('；')}。</p>` : ''}
@@ -567,7 +577,7 @@ ${birth ? `八字：${['year', 'month', 'day', 'hour'].filter(k => birth.pillars
 
         // 輩分共用字（指定一字必出現於名中；雙名有效）
         const shareData = (shareChar && nameCount === 2)
-          ? (charMap[shareChar] || { c: shareChar, k: strokeOf(shareChar), wx: '土', m: '（指定輩分字）', py: '', g: 'N' })
+          ? (charMap[shareChar] || { c: shareChar, k: strokeOf(shareChar), wx: '', m: '（指定輩分字）', py: '', g: 'N' })
           : null;
         if (shareChar && nameCount === 2 && (!shareData || !shareData.k)) { warn(`輩分字「${shareChar}」查無康熙筆劃`); return; }
 
@@ -680,7 +690,7 @@ ${birth ? `八字：${['year', 'month', 'day', 'hour'].filter(k => birth.pillars
           <div class="aspect-grid">
             ${results.map(r => `<div class="aspect">
               <div style="font-size:26px;letter-spacing:.15em;color:var(--navy);font-weight:700;text-align:center">${surname}${r.c1.c}${r.c2 ? r.c2.c : ''}</div>
-              <div class="muted" style="text-align:center;font-size:12px">${r.c1.c}${r.c1.k}劃(${r.c1.wx})${r.c2 ? `・${r.c2.c}${r.c2.k}劃(${r.c2.wx})` : ''}</div>
+              <div class="muted" style="text-align:center;font-size:12px">${r.c1.c}${r.c1.k}劃${r.c1.wx ? `(${r.c1.wx})` : ''}${r.c2 ? `・${r.c2.c}${r.c2.k}劃${r.c2.wx ? `(${r.c2.wx})` : ''}` : ''}</div>
               <div style="text-align:center;margin:4px 0"><span class="tag gold" style="font-size:12px">三才${r.g.sancai.join('')}</span>
                 <span class="tag" style="font-size:12px">人格${r.g.ren}${luckOf(r.g.ren)}</span><span class="tag" style="font-size:12px">總格${r.g.zong}${luckOf(r.g.zong)}</span>${r.ph && !r.ph.unknown && r.ph.penalty === 0 ? '<span class="tag" style="font-size:12px;color:var(--gold-deep)">讀音順</span>' : ''}${commonNames && commonNames.has(r.c1.c + (r.c2 ? r.c2.c : '')) ? '<span class="tag" style="font-size:12px;color:var(--cinnabar)">⚠菜市場名</span>' : (() => { const cm = commonness([r.c1, r.c2]); return cm ? `<span class="tag" style="font-size:12px;color:${cm.c}">${cm.t}</span>` : ''; })()}</div>
               ${r.c1.py ? `<div style="text-align:center;font-size:13px;color:var(--gold-deep);letter-spacing:.05em">${surPy(surname[0]) ? pyToZhuyin(surPy(surname[0])) + ' ' : ''}${pyToZhuyin(r.c1.py)}${r.c2 ? ' ' + pyToZhuyin(r.c2.py) : ''}</div>

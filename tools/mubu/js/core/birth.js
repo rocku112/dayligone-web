@@ -22,9 +22,9 @@ const Birth = (() => {
     let off = nominal, std = nominal;
     if (tz) {
       try {
-        // 鐘往回撥的那一小時會出現兩次，取前一次（夏令）；往前撥跳過的那一小時照撥後算
+        // 鐘往回撥的那一小時會出現兩次，取前一次（夏令）；往前撥跳過的那一小時照撥前算
         const a = offsetAt(wall - (nominal + 120) * 60000, tz), c = offsetAt(wall - (nominal - 60) * 60000, tz);
-        off = offsetAt(wall - a * 60000, tz) === a ? a : offsetAt(wall - c * 60000, tz) === c ? c : Math.max(a, c);
+        off = offsetAt(wall - a * 60000, tz) === a ? a : offsetAt(wall - c * 60000, tz) === c ? c : Math.min(a, c);
         const ms = wall - off * 60000;
         // 日光節約：前後 11 個月內都有比較慢的時差，才算暫時撥快
         let lo1 = off, lo2 = off;
@@ -34,6 +34,7 @@ const Birth = (() => {
           if (n < lo2 && lo2 === off) lo2 = n;
         }
         std = (lo1 < off && lo2 < off) ? Math.max(lo1, lo2) : off;
+        if (/^(America\/|Europe\/London)/.test(tz) && b.y >= 1940 && b.y <= 1945) std = nominal; // 二戰期間整年撥快，也算日光節約
         if (tz === 'Asia/Taipei') std = 480; // 台灣一律換回東經 120 度的中原標準時間
       } catch (e) { off = std = nominal; }
     }

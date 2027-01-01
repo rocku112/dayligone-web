@@ -37,3 +37,18 @@ table.yr td { white-space:normal; text-align:left; } table.yr td:first-child { t
 .aspect > b:not(:first-child) { display:inline; margin:0; }
 table.fit td:first-child, table.fit th:first-child { white-space:nowrap; }
 @media (max-width:360px) { table.ly-tbl th, table.ly-tbl td { padding:8px 1px; font-size:12.5px; } .ly-line span { width:20px; } .ly-line b { margin-left:2px; } }
+/* 統整分析：五件事、少見度、十年對照、盲測 */
+.iv-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0; }
+.iv-3 .aspect { padding:10px; }
+.iv-side { display:block; font-weight:700; color:var(--ink-dim); } .iv-side.up { color:var(--gold-deep); } .iv-side.dn { color:var(--navy); }
+.panel h4.iv-h > span { margin-left:6px; font-weight:700; color:var(--ink); }
+.iv-pct { margin-top:6px; font-size:15px; } .iv-pct .muted { display:block; font-size:13px; }
+.iv-dec .iv-side.dn { color:var(--cinnabar); } .iv-dec td .muted { font-size:12.5px; line-height:1.5; display:block; }
+.iv-dec tr.same td { background:#fdefdc; } .iv-dec td:first-child b { font-size:12.5px; color:var(--navy); }
+.iv-pick { display:block; width:100%; text-align:left; margin-top:10px; font:inherit; color:var(--ink); cursor:pointer; }
+.iv-pick span { display:block; margin-top:4px; font-size:14.5px; } .iv-pick:disabled { cursor:default; }
+.iv-pick:not(:disabled):hover, .iv-pick:focus-visible { border-color:var(--st-c); } .iv-pick.picked { border-color:var(--navy); border-width:2px; } .iv-pick.mine { background:#fdefdc; }
+@media (max-width:520px) { .iv-3 .aspect { padding:8px 6px; font-size:13px; } .iv-3 .muted { font-size:12px; } table.iv-dec td, table.iv-dec th { padding:6px 3px; } table.iv-dec td .muted { font-size:12px; } }
+.oc { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; } .oc .btn.on { background:var(--st-c); color:#fff; } .oc-note { width:100%; }
+#cb-blind { margin:14px 0 0 8px; } @media (max-width:760px) { #cb-blind { margin-left:0; } }
+.oc-err:not(:empty) { width:100%; color:var(--cinnabar); font-weight:700; font-size:14px; }

@@ -3,71 +3,6 @@
   const SIGNS = ['牡羊座', '金牛座', '雙子座', '巨蟹座', '獅子座', '處女座', '天秤座', '天蠍座', '射手座', '摩羯座', '水瓶座', '雙魚座'];
   const signOf = (lon) => SIGNS[Math.floor(Astro.norm360(lon) / 30)];
 
-  // ---------- 三盤交叉印證：以「外向主動 ⇄ 內向沉靜」為共同軸線，看三套系統是否指向同一底色 ----------
-  const ZW_DONG = new Set(['紫微', '太陽', '武曲', '七殺', '破軍', '貪狼', '廉貞']); // 剛／主動星
-  const ZW_JING = new Set(['天機', '天同', '太陰', '天府', '天相', '天梁', '巨門']); // 柔／內斂星
-  // 八字：日主陰陽＋身強弱＋最旺五行 三票
-  function baziVote(p, str, mostWx) {
-    const yang = ['甲', '丙', '戊', '庚', '壬'].includes(p.day.gan);
-    const strong = str.label === '偏強';
-    const wxScore = { 火: 1, 木: 1, 金: 0.5, 土: 0, 水: 0 }[mostWx];
-    const score = (yang ? 1 : 0) + (strong ? 1 : 0) + wxScore;
-    return { dir: score >= 1.5 ? '動' : '靜', why: `日主${p.day.gan}（${yang ? '陽' : '陰'}）、身${str.label}、${mostWx}最旺` };
-  }
-  // 紫微：命宮主星動靜歸類
-  function ziweiVote(mingStars) {
-    let d = 0, j = 0;
-    mingStars.forEach(s => { if (ZW_DONG.has(s)) d++; else if (ZW_JING.has(s)) j++; });
-    const dir = d > j ? '動' : j > d ? '靜' : '中';
-    return { dir, why: mingStars.length ? `命宮${mingStars.join('、')}` : '命宮無主星' };
-  }
-  // 占星：太陽星座陰陽（火風=陽=動、土水=陰=靜；SIGNS 偶數索引為陽性）
-  function astroVote(sunSign) {
-    const idx = SIGNS.indexOf(sunSign);
-    const yang = idx % 2 === 0;
-    return { dir: yang ? '動' : '靜', why: `太陽${sunSign}（${yang ? '陽性火風象' : '陰性土水象'}）` };
-  }
-  const DIR_LABEL = { 動: '外向主動', 靜: '內向沉靜', 中: '剛柔並存' };
-  function crossVerdict(votes) {
-    const d = votes.filter(v => v.dir === '動').length;
-    const j = votes.filter(v => v.dir === '靜').length;
-    if (d === 3) return { good: true, text: '三盤一致指向<b>外向主動</b>——這是你最核心、最可信的人格底色：行動力強、樂於表現、能量向外發散。' };
-    if (j === 3) return { good: true, text: '三盤一致指向<b>內向沉靜</b>——這是你最核心、最可信的人格底色：沉穩內斂、重感受與思考、能量向內收斂。' };
-    if (d >= 2) return { good: null, text: '三盤多數指向<b>外向主動</b>，但有一套系統偏向沉靜——你整體活躍外放，內在卻藏著較安靜、需要獨處的一面，這種「外動內靜」的反差正是你可整合的地方。' };
-    if (j >= 2) return { good: null, text: '三盤多數指向<b>內向沉靜</b>，但有一套系統偏向主動——你外表沉穩，內在其實藏著不安於室、想衝想闖的能量，這種「外靜內動」的反差值得你正視。' };
-    return { good: null, text: '三盤在動靜之間分歧較大——代表你是個多面向、剛柔並存的人，不同情境會展現截然不同的樣貌，難以被單一標籤定義。' };
-  }
-
-  // ---------- 第二軸：人生節奏「安穩守成 ⇄ 開創起伏」——各取本門派格局判定 ----------
-  const BAZI_STABLE = new Set(['正官', '正印', '偏印', '正財', '食神', '建祿']);   // 順用守成之格
-  const BAZI_DYNAMIC = new Set(['七殺', '傷官', '偏財', '陽刃', '月劫']);          // 開創起伏之格
-  function baziRhythm(ge) {
-    if (ge.special) return { dir: '變', why: `${ge.name}（順勢從強／專旺，人生大開大闔）` };
-    if (BAZI_DYNAMIC.has(ge.key)) return { dir: '變', why: `${ge.name}·${ge.成敗}` };
-    if (BAZI_STABLE.has(ge.key)) return { dir: ge.成敗color === 'bad' ? '中' : '穩', why: `${ge.name}·${ge.成敗}` };
-    return { dir: '中', why: ge.name };
-  }
-  const ZW_STABLE_GE = ['機月同梁', '府相朝垣', '紫府同宮'];
-  function ziweiRhythm(geNames) {
-    if (geNames.includes('殺破狼')) return { dir: '變', why: '殺破狼·開創起伏' };
-    const s = geNames.find(n => ZW_STABLE_GE.includes(n));
-    if (s) return { dir: '穩', why: `${s}·安穩守成` };
-    return { dir: '中', why: geNames[0] || '無明顯正格' };
-  }
-  function astroRhythm(modeCount) {
-    const top = Object.entries(modeCount).sort((a, b) => b[1] - a[1])[0][0];
-    if (top === '固定') return { dir: '穩', why: '固定星座為主·穩定持久' };
-    if (top === '本位') return { dir: '變', why: '本位星座為主·開創行動' };
-    return { dir: '中', why: '變動星座為主·靈活適應' };
-  }
-  const RHYTHM_LABEL = { 穩: '安穩守成', 變: '開創起伏', 中: '動靜相濟' };
-  function rhythmVerdict(votes) {
-    const s = votes.filter(v => v.dir === '穩').length, c = votes.filter(v => v.dir === '變').length;
-    if (s >= 2 && c === 0) return { good: true, text: '三盤偏向<b>安穩守成</b>——人生節奏傾向穩健累積、按部就班，適合守成深耕、專精一業，最忌躁進求快。' };
-    if (c >= 2 && s === 0) return { good: true, text: '三盤偏向<b>開創起伏</b>——人生節奏大開大闔、於變動中求機會，適合主動出擊、掌握一技闖蕩，安穩反而綁住你。' };
-    return { good: null, text: '三盤在穩定與變動之間各有訊號——你兼具守成的耐力與開創的衝勁，關鍵在因時制宜、動靜有據，順勢者得利。' };
-  }
-
   const ascendant = (jdUT, latDeg, lonDeg) => Astro.ascMc(jdUT, latDeg, lonDeg).asc; // 共用 Astro 引擎
 
   // 八字格局在三件事上的說法（依月令取的格）
@@ -86,6 +21,39 @@
     special: ['一股氣特別旺，順著專長做到底最好。', '個性鮮明，找合得來的人比改變自己快。', '順著旺的方向賺，逆著來會很累。']
   };
 
+  // ---------- 盲測：一段照你的生日，兩段照亂數生日，看你認不認得出來 ----------
+  const LS_BLIND = 'mubu.blind';
+  const cut = (t) => t.slice(t.indexOf('，') + 1); // 拿掉「甲木為參天大樹」「帝座之星」這種會洩題的開頭
+  const PLAIN = [['屬於安靜的燃燒者', '安靜但有熱度'], ['日夜生人旺弱有別，防過勞', '容易忙過頭'], ['情緒起伏隨月盈虧', '情緒有起伏'], ['照耀他人', '照顧別人'], ['人緣佳享受生活', '人緣好、會享受生活'], ['貪多務得是雙面刃', '什麼都想要，好壞都在這裡'], ['敢破敢立、不破不立', '敢打掉重來'], ['但也需眾星拱照方能成事', '但需要好幫手才成得了事'], ['防先破後成的陣痛', '轉換時會辛苦一陣']];
+  function portrait(b) {
+    const c = Insight.charts(b), say = (t) => PLAIN.reduce((x, [m, n]) => x.replace(m, n), t);
+    return { lines: [cut(BaziEngine.GAN_CHAR[c.p.day.gan]), ...c.ming.map(x => cut(ZiweiEngine.STAR_DESC[x])).slice(0, 1), AstroTools.MOON_TRAIT[c.at.moon.idx]].map(say) };
+  }
+  function blind(resEl, b) {
+    const me = portrait(b), list = [me], R = (n) => Math.floor(Math.random() * n);
+    for (let i = 0; i < 400 && list.length < 3; i++) {
+      const r = { y: Math.min(2099, Math.max(1901, b.raw.y + R(21) - 10)), m: 1 + R(12), d: 1 + R(28), hh: R(24), mi: R(60) };
+      const x = portrait({ ...Birth.convert(r, b.city, {}), gender: b.gender, lat: b.lat, lon: b.lon });
+      if (list.every(q => q.lines.every((t, k) => t !== x.lines[k]))) list.push(x); // 三樣都要不同，才分得出來
+    }
+    for (let i = list.length - 1; i > 0; i--) { const j = R(i + 1); [list[i], list[j]] = [list[j], list[i]]; } // 洗牌
+    let st = { n: 0, hit: 0, seen: [] };
+    try { const o = JSON.parse(localStorage.getItem(LS_BLIND) || '{}'); if (o && Array.isArray(o.seen)) st = { n: +o.n || 0, hit: +o.hit || 0, seen: o.seen }; } catch (e) { /* 重新算 */ }
+    let key = 7; for (const ch of [b.raw.y, b.raw.m, b.raw.d, b.raw.hh, b.gender].join('-')) key = (key * 31 + ch.charCodeAt(0)) % 1000003;
+    resEl.innerHTML = `<div class="panel result"><h3>哪一個是你</h3>
+      <p>三段裡只有一段是照你的生日排的，另外兩段是亂數生日。憑感覺選一段。已經看過自己命盤的人會認出來，測別人比較準。</p>
+      ${list.map((x, i) => `<button type="button" class="aspect iv-pick" data-i="${i}"><b>第 ${i + 1} 段</b>${x.lines.map(t => `<span>${t}</span>`).join('')}</button>`).join('')}
+      <div class="iv-ans" aria-live="polite"></div></div>`;
+    resEl.querySelectorAll('.iv-pick').forEach(btn => btn.addEventListener('click', () => {
+      const pick = list[+btn.dataset.i] === me, again = st.seen.includes(key);
+      if (!again) { st.n++; if (pick) st.hit++; st.seen = [...st.seen, key].slice(-200); try { localStorage.setItem(LS_BLIND, JSON.stringify(st)); } catch (e) { /* 存不了就只顯示這次 */ } }
+      resEl.querySelectorAll('.iv-pick').forEach((x, i) => { x.disabled = true; if (list[i] === me) x.classList.add('mine'); if (x === btn) x.classList.add('picked'); x.querySelector('b').textContent = `第 ${i + 1} 段${list[i] === me ? '：照你的生日排的' : '：亂數生日'}${x === btn ? '（你選的）' : ''}`; });
+      resEl.querySelector('.iv-ans').innerHTML = `<p><b>${pick ? '選中了。' : '沒選中。'}</b>${again ? '這個生日測過了，這次不算進統計。' : ''}這台裝置測過 ${st.n} 個生日，選中 ${st.hit} 個。用猜的，三次也會中一次，要多測幾個人才看得出差別。</p>
+        <p class="muted">1985 年有一個類似的實驗，請占星師從三份性格測驗裡挑出星盤的主人，挑對的約三成四，跟亂猜差不多。</p>`;
+    }));
+    resEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   function render(el) {
     const bf = App.birthForm({ gender: true, time: true, solar: true });
     el.innerHTML = `
@@ -93,10 +61,16 @@
         <h3>輸入出生資料</h3>
         ${bf.html}
         <button class="btn" id="cb-go" style="margin-top:14px">${Icons.svg('combo')} 三盤合參</button>
-        <p class="muted" style="margin-top:8px">一次排出八字、紫微、占星，看三套系統對同一件事怎麼說。</p>
+        <button class="btn ghost" id="cb-blind">先盲測：哪一段是你</button>
+        <p class="muted" style="margin-top:8px">一次排出八字、紫微、占星，看三套系統對同一件事怎麼說。想知道準不準，先做盲測再看結果。</p>
       </div>
       <div id="cb-result"></div>`;
     bf.bind(el);
+
+    el.querySelector('#cb-blind').addEventListener('click', () => {
+      const b = bf.read(el);
+      if (b) blind(el.querySelector('#cb-result'), b);
+    });
 
     el.querySelector('#cb-go').addEventListener('click', () => {
       const b = bf.read(el);
@@ -159,16 +133,25 @@
       const rulerSign = rulerId ? planetSign[rulerId] : null;
       const rulerName = rulerId ? { sun: '太陽', moon: '月亮', mercury: '水星', venus: '金星', mars: '火星', jupiter: '木星', saturn: '土星' }[rulerId] : null;
       const rulerDig = (AT && rulerId) ? AT.dignityOf(rulerId, rulerSign) : null;
-      const topMode = Object.entries(modeCount).sort((a, c) => c[1] - a[1])[0][0];
+      const topMode = Object.keys(modeCount).filter(k => modeCount[k] === Math.max(...Object.values(modeCount))).join('、');
 
-      // 三盤交叉印證（軸一：動靜；軸二：節奏穩變）
-      const mostWx = Object.entries(wx).sort((a, c) => c[1] - a[1])[0][0];
-      const vB = baziVote(p, str, mostWx), vZ = ziweiVote(mingStars), vA = astroVote(sunSign);
-      const verdict = crossVerdict([vB, vZ, vA]);
-      const rB = ge ? baziRhythm(ge) : { dir: '中', why: '—' };
-      const rZ = ziweiRhythm(zwGeNames);
-      const rA = astroRhythm(modeCount);
-      const rVerdict = rhythmVerdict([rB, rZ, rA]);
+      // 五件事對照、少見度、十年對照
+      const C = Insight.charts(b), five = Insight.five(C), rar = Insight.rarity(C), T = window.RARITY;
+      const thisYear = new Date().getFullYear(), dec = Insight.decade(C, thisYear);
+      const plain = (t) => { const x = t.replace(/^（借對宮）/, ''); return (x.match(/<b>/g) || []).length === 1 ? x.replace(/^<b>.*?<\/b>：/, '') : x; }; // 上一行已經寫了是哪顆星
+      const LV = { all: '三盤一致', two: '兩盤同向', split: '各說各話', none: '看不出偏向' };
+      const headOf = (r) => `${r.topic}：${LV[r.level]}${r.side ? `，${r.side}` : ''}`;
+      const allN = five.filter(r => r.level === 'all').length;
+      const topicOf = { 工作: topics[0], 感情: topics[1], 錢: topics[2] }, SYS = [['bazi', '八字'], ['ziwei', '紫微'], ['astrology', '占星']];
+      const fiveHTML = five.map(r => `<h4 class="iv-h">${r.topic} <span>${headOf(r).split('：')[1]}</span></h4>
+        <div class="${topicOf[r.topic] ? 'aspect-grid' : 'iv-3'}">${r.votes.map((v, i) => `<div class="aspect"><b>${Icons.svg(SYS[i][0])} ${SYS[i][1]}</b>
+          <p><span class="iv-side ${v.d > 0 ? 'up' : v.d < 0 ? 'dn' : ''}">${v.side}</span><span class="muted">${v.why}</span>${topicOf[r.topic] ? `<br>${plain(topicOf[r.topic][i + 1])}` : ''}</p></div>`).join('')}</div>`).join('');
+      const sayN = (n) => Insight.perMille(n);
+      const rareHTML = rar.rare.length ? `<ul class="why">${rar.rare.slice(0, 6).map(f => `<li><b>${f.name}</b>（${f.sys}）：1000 人裡${sayN(f.n)} 人。<span class="muted">${[f.why, f.say].filter(Boolean).join('。')}${f.why || f.say ? '。' : ''}</span></li>`).join('')}</ul>` : `<p>沒有特別少見的組合。這很平常，每 1000 人約有 ${T.meta.none} 人是這樣。</p>`;
+      const MARK = { 1: ['▲', '順', 'up'], 0: ['●', '平', ''], '-1': ['▼', '放慢', 'dn'] };
+      const decHTML = `<table class="chart fit iv-dec"><tr><th>年份</th>${SYS.map(x => `<th>${x[1]}</th>`).join('')}</tr>
+        ${dec.map(y => `<tr class="${y.sum ? 'same' : ''}"><td>${y.year}${y.sum ? `<br><b>三套都說${MARK[y.sum][1]}</b>` : ''}</td>${y.votes.map(v => `<td><b class="iv-side ${MARK[v.d][2]}">${MARK[v.d][0]} ${MARK[v.d][1]}</b><span class="muted">${v.why}</span></td>`).join('')}</tr>`).join('')}</table>`;
+      const same = dec.filter(y => y.sum);
 
       const div = document.createElement('div');
       div.innerHTML = `<div class="panel result">
@@ -189,10 +172,20 @@
             金星${venusSign} · 火星${marsSign}</p></div>
         </div>
         <hr class="divider">
-        ${topics.map(([t, x, y, w]) => `<h4>${t}</h4><div class="aspect-grid">
-          <div class="aspect"><b>${Icons.svg('bazi')} 八字</b><p><b>${ge.name}</b>：${x}</p></div>
-          <div class="aspect"><b>${Icons.svg('ziwei')} 紫微</b><p>${y}</p></div>
-          <div class="aspect"><b>${Icons.svg('astrology')} 占星</b><p>${w}</p></div></div>`).join('')}
+        <h3>五件事，三盤各在哪一邊</h3>
+        <p>五件事裡有 <b>${allN}</b> 件三盤一致。隨便一個生日平均是 ${T.meta.five} 件，所以有一致不代表比較準，像不像要你自己對。</p>
+        ${fiveHTML}
+        <p class="muted" style="margin-top:8px">※ 哪個格局、哪顆星算哪一邊，是本站照各門的說法歸的，不是古書上的方法。</p>
+        <hr class="divider">
+        <h3>你的盤哪裡少有</h3>
+        ${rareHTML}
+        ${rar.common.length ? `<p><b>很多人都有、不用太在意的：</b>${rar.common.map(f => `${f.name}（1000 人裡${sayN(f.n)} 人）`).join('、')}。</p>` : ''}
+        <p class="muted">※ 拿 ${T.meta.n.toLocaleString('en-US')} 個隨機生日（1950 到 2010 年）排盤數出來的，1000 人裡不到 ${Insight.RARE} 人才列。平均每人會有 ${T.meta.rare} 項，少見只代表排列少，不代表命好或命壞。行星擠在一起這類，同一年出生的人常常都有。</p>
+        <hr class="divider">
+        <h3>往後十年，三盤怎麼說</h3>
+        <p>${same.length ? `三套說法一樣的是 ${same.map(y => `<b>${y.year}</b>（${MARK[y.sum][1]}）`).join('、')}。` : '這十年沒有哪一年三套說法一樣。'}隨便一個生日，十年裡平均有 ${T.meta.dec} 年會剛好一樣。</p>
+        ${decHTML}
+        <p class="muted">※ 八字看流年五行是喜用還是忌神；紫微看流年化祿、化忌有沒有照到流年命宮；占星看木星（同度或隔 120 度）、土星（同度、隔 90 或 180 度）有沒有碰到出生時的太陽、月亮，差 3 度內才算。八字從立春、紫微從農曆初一換年，占星用國曆整年。「放慢」是提醒留餘裕，不是會出事。</p>
         <hr class="divider">
         <h4>三盤格局並陳（各依本門派）</h4>
         <p class="muted" style="margin-top:-2px">八字依《子平真詮》取格論成敗，紫微看命宮三方四正，占星看命主星旺弱。</p>
@@ -208,25 +201,6 @@
               <td>命主星 <b>${rulerName || '—'}</b>${rulerSign ? ` 於 ${rulerSign}` : ''}${rulerDig && rulerDig.key !== '平' ? ` <span class="tag ${rulerDig.good ? 'gold' : ''}" ${rulerDig.good === false ? 'style="color:var(--cinnabar)"' : ''}>${rulerDig.label}</span>` : ''}</td>
               <td class="muted">主導模式 ${topMode}</td></tr>
         </table>
-        <hr class="divider">
-        <h4>三盤性格印證 · 軸一：能量方向</h4>
-        <p class="muted" style="margin-top:-2px">以「外向主動 ⇄ 內向沉靜」為共同軸線，看八字、紫微、占星三套系統是否指向同一種底色——一致處最可信，分歧處就是內外反差。<b>（軸一、軸二為本站自訂的粗略跨系統對照，非任何單一傳統方法，僅供整合參考）</b></p>
-        <table class="chart fit">
-          <tr><th>系統</th><th>訊號</th><th>指向</th></tr>
-          <tr><td>${Icons.svg('bazi')} 八字</td><td class="muted">${vB.why}</td><td><b style="color:${vB.dir === '動' ? 'var(--cinnabar)' : 'var(--navy)'}">${DIR_LABEL[vB.dir]}</b></td></tr>
-          <tr><td>${Icons.svg('ziwei')} 紫微</td><td class="muted">${vZ.why}</td><td><b style="color:${vZ.dir === '動' ? 'var(--cinnabar)' : vZ.dir === '靜' ? 'var(--navy)' : 'var(--ink-dim)'}">${DIR_LABEL[vZ.dir]}</b></td></tr>
-          <tr><td>${Icons.svg('astrology')} 占星</td><td class="muted">${vA.why}</td><td><b style="color:${vA.dir === '動' ? 'var(--cinnabar)' : 'var(--navy)'}">${DIR_LABEL[vA.dir]}</b></td></tr>
-        </table>
-        <div class="aspect" style="margin-top:10px;border-left:3px solid ${verdict.good ? 'var(--gold-mid)' : 'var(--panel-border)'}"><p>${verdict.text}</p></div>
-        <h4 style="margin-top:16px">三盤性格印證 · 軸二：人生節奏</h4>
-        <p class="muted" style="margin-top:-2px">以「安穩守成 ⇄ 開創起伏」為軸線，各取本門派<b>格局</b>判定——八字看格局類型（如殺傷主變、官印主穩）、紫微看殺破狼／機月同梁、占星看星座三模式（本位開創、固定穩定、變動適應）。</p>
-        <table class="chart fit">
-          <tr><th>系統</th><th>格局訊號</th><th>指向</th></tr>
-          <tr><td>${Icons.svg('bazi')} 八字</td><td class="muted">${rB.why}</td><td><b style="color:${rB.dir === '變' ? 'var(--cinnabar)' : rB.dir === '穩' ? 'var(--navy)' : 'var(--ink-dim)'}">${RHYTHM_LABEL[rB.dir]}</b></td></tr>
-          <tr><td>${Icons.svg('ziwei')} 紫微</td><td class="muted">${rZ.why}</td><td><b style="color:${rZ.dir === '變' ? 'var(--cinnabar)' : rZ.dir === '穩' ? 'var(--navy)' : 'var(--ink-dim)'}">${RHYTHM_LABEL[rZ.dir]}</b></td></tr>
-          <tr><td>${Icons.svg('astrology')} 占星</td><td class="muted">${rA.why}</td><td><b style="color:${rA.dir === '變' ? 'var(--cinnabar)' : rA.dir === '穩' ? 'var(--navy)' : 'var(--ink-dim)'}">${RHYTHM_LABEL[rA.dir]}</b></td></tr>
-        </table>
-        <div class="aspect" style="margin-top:10px;border-left:3px solid ${rVerdict.good ? 'var(--gold-mid)' : 'var(--panel-border)'}"><p>${rVerdict.text}</p></div>
         <hr class="divider">
         <h4>三盤各看什麼</h4>
         <p>八字看的是<b>五行氣機與人生節奏</b>（日主 ${p.day.gan}${p.day.ganWx}），紫微看的是<b>人生劇本與舞台配置</b>（${mingStars.join('、') || '借對宮'}坐命），占星看的是<b>個性與天賦傾向</b>（太陽${sunSign}／月亮${moonSign}）。</p>
@@ -254,17 +228,23 @@
 · 紫微（三方四正）：${zwGeNames.join('、') || '無明顯正格（平常格局）'}
 · 占星（傳統尊貴）：命主星${rulerName || '—'}${rulerDig && rulerDig.key !== '平' ? '·' + rulerDig.label : ''}
 
-【內建交叉印證】
-· 軸一能量方向：八字${DIR_LABEL[vB.dir]}（${vB.why}）、紫微${DIR_LABEL[vZ.dir]}（${vZ.why}）、占星${DIR_LABEL[vA.dir]}（${vA.why}）——初判：${verdict.text.replace(/<[^>]+>/g, '')}
-· 軸二人生節奏：八字${RHYTHM_LABEL[rB.dir]}（${rB.why}）、紫微${RHYTHM_LABEL[rZ.dir]}（${rZ.why}）、占星${RHYTHM_LABEL[rA.dir]}（${rA.why}）——初判：${rVerdict.text.replace(/<[^>]+>/g, '')}
+【五件事對照（本站歸類）】
+${five.map(r => `· ${headOf(r)}：${r.votes.map((v, i) => `${SYS[i][1]}${v.side}（${v.why}）`).join('、')}`).join('\n')}
+隨機生日平均也有 ${T.meta.five} 件三盤一致，請不要把一致說成準確的證明。
+
+【少見的特徵（隨機生日每 1000 人裡幾人）】
+${rar.rare.slice(0, 6).map(f => `· ${f.name}：${sayN(f.n)} 人${f.why ? `（${f.why}）` : ''}`).join('\n') || '· 沒有特別少見的'}
+
+【往後十年】
+${dec.map(y => `${y.year}：${y.votes.map((v, i) => `${SYS[i][1]}${MARK[v.d][1]}（${v.why}）`).join('、')}`).join('\n')}
 
 請分析：
-1) 三盤共同指向的核心人格特質（重疊印證處，延伸上方兩軸初判）
+1) 三盤共同指向的特質（延伸上方五件事，只談有依據的）
 2) 三盤分歧處代表的內外反差或潛在課題
 3) 特別做「格局層級的跨系統印證」：八字格局、紫微格局、占星命主星旺弱三者是否在氣質上互相呼應或矛盾？彼此如何補充
 4) 事業財運方向（綜合三盤格局與喜用）
 5) 感情婚姻模式（綜合三盤）
-6) 給這個人的整體人生策略建議（呼應人生節奏是宜守成或宜開創）。`);
+6) 往後十年裡，三套說法一樣或相反的年份各代表什麼，用平常話說，不要嚇人。`);
     });
   }
 
@@ -272,7 +252,7 @@
     id: 'combo',
     icon: Icons.svg('combo'),
     title: '三合一綜合命盤',
-    desc: '八字＋紫微斗數＋西洋占星同時排盤，三個體系交叉印證，AI 整合解讀。',
+    desc: '八字、紫微、占星一起排，看五件事三盤各站哪邊、你的盤少見在哪、往後十年怎麼說，還能盲測準不準。',
     wide: true,
     render
   });

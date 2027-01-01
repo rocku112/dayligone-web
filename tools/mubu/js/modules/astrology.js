@@ -75,7 +75,7 @@
     大十字: '大十字（四星兩兩對分、環環四分）——四股能量互相拉扯，人生多挑戰考驗，但也賦予極強的韌性與行動力；學會平衡四個方向，正是這輩子的修煉。',
     星群: '星群（三顆以上行星聚於同一星座）——大量能量集中在該星座與其掌管的生命領域，使你在此處格外強烈、專注，也容易失衡；那是你人格的重心所在。'
   };
-  // ── 傳統七政必然尊貴（Ptolemaic essential dignity）：廟(domicile)／旺(exaltation)／陷(detriment)／弱(fall) ──
+  // ── 傳統七政必然尊貴（傳統 essential dignity）：廟(domicile)／旺(exaltation)／陷(detriment)／弱(fall) ──
   const DIGNITY = {
     sun:     { 廟: ['獅子座'], 旺: '牡羊座', 陷: ['水瓶座'], 弱: '天秤座' },
     moon:    { 廟: ['巨蟹座'], 旺: '金牛座', 陷: ['摩羯座'], 弱: '天蠍座' },
@@ -90,9 +90,9 @@
     if (!d) return null; // 天海冥為現代行星，不論傳統廟旺
     if (d.廟.includes(signName)) return { key: '廟', label: '入廟', good: true, note: '落於自己守護的星座，力量純粹而強盛，此領域天賦充沛、施展自如，是本命的一大優勢。' };
     if (d.旺 === signName) return { key: '旺', label: '曜升', good: true, note: '處於擢升（旺）星座，能量被抬升彰顯，表現亮眼、易受賞識，宜大方發揮。' };
-    if (d.陷.includes(signName)) return { key: '陷', label: '失勢', good: false, note: '落於守護的對宮（陷），力量受制、施展彆扭，此領域需後天刻意磨練方能轉為助力。' };
-    if (d.弱 === signName) return { key: '弱', label: '落陷', good: false, note: '處於擢升的對宮（弱），能量最受壓抑，是本命較費力的一環，宜正視並主動補強。' };
-    return { key: '平', label: '平勢', good: null, note: '於此星座無特殊尊貴或失格（平勢／peregrine），力量中性，端看相位與宮位如何引導。' };
+    if (d.陷.includes(signName)) return { key: '弱', label: '失勢', good: false, note: '落於守護的對宮（弱），力量受制、施展彆扭，此領域需後天刻意磨練方能轉為助力。' };
+    if (d.弱 === signName) return { key: '陷', label: '落陷', good: false, note: '處於擢升的對宮（陷），能量最受壓抑，是本命較費力的一環，宜正視並主動補強。' };
+    return { key: '平', label: '平勢', good: null, note: '於此星座無特殊尊貴或失格（平勢），力量中性，端看相位與宮位如何引導。' };
   }
   // 上升守護＝命主星（傳統守護星；天蠍/水瓶/雙魚另註現代共治）
   const SIGN_RULER = {
@@ -103,7 +103,7 @@
   // 臨界度數（傳統關鍵度）：29°臨界（anaretic）、0°初度
   function critDeg(lon) {
     const x = Astro.norm360(lon) % 30;
-    if (x >= 29) return { tag: '臨界29°', note: '落於星座最後一度（29°臨界度），該星議題帶著「時不我待、必須了結」的急迫張力，是今生反覆打磨、無法迴避的焦點。' };
+    if (x >= 29) return { tag: '臨界29°', note: '落於星座最後一度（29°臨界度），那顆星的主題會有一種「快點把它做完」的急，常是你反覆練習的地方。' };
     if (x < 1) return { tag: '初度0°', note: '落於星座起始度（0°），能量原始純粹、如白紙般直接坦率，帶有全新開展、尚未被馴化的特質。' };
     return null;
   }
@@ -113,7 +113,7 @@
 
   // 月相人格（Rudhyar 月相週期八分法：以日月夾角 elongation 判出生月相原型）
   const MOON_PHASES = [
-    { name: '新月', en: 'New Moon', trait: '出生於新月前後，人格帶著「開創、主觀、憑本能往前衝」的原型——如新芽破土，行動先於反省，一生不斷開啟新局，也需學會傾聽他人、看清方向。' },
+    { name: '新月', en: 'New Moon', trait: '出生在新月到之後三天多，人格帶著「開創、主觀、憑本能往前衝」的原型——如新芽破土，行動先於反省，一生不斷開啟新局，也需學會傾聽他人、看清方向。' },
     { name: '眉月', en: 'Crescent', trait: '娥眉月人帶著「掙脫過去、確立自我」的動能——想突破舊有束縛、開闢自己的路，過程常有拉扯掙扎，衝勁十足但最需要的是堅持到底、不半途而廢。' },
     { name: '上弦月', en: 'First Quarter', trait: '上弦月人是「行動的建造者」——充滿危機感與行動力，勇於打破現狀、當機立斷去建設，人生以「用行動解決問題、推倒重來也在所不惜」為主旋律。' },
     { name: '盈凸月', en: 'Gibbous', trait: '盈凸月人追求「完善與意義」——分析力強、精益求精，渴望把事情做到最好並找到其中的意義，天生的完美主義者，容易對自己與他人要求過高。' },
@@ -156,6 +156,15 @@
   // 中點：兩經度連線之近側中點
   function midpoint(a, b) { let d = Astro.norm360(b - a); if (d > 180) d -= 360; return Astro.norm360(a + d / 2); }
 
+  // 只要相位名稱時用（統整分析）
+  function aspectsOf(positions) {
+    const out = [];
+    for (let i = 0; i < positions.length; i++) for (let j = i + 1; j < positions.length; j++) {
+      const d = angSep(positions[i].lon, positions[j].lon), asp = ASPECTS.find(a => Math.abs(d - a.angle) <= a.orb);
+      if (asp) out.push({ a: positions[i], b: positions[j], asp });
+    }
+    return out;
+  }
   // 從相位清單與行星位置偵測相位格局（回傳 [{type, planets:[...], sign?}]）
   function detectPatterns(aspList, positions) {
     const rel = {};
@@ -282,9 +291,8 @@
       for (const p of PLANETS) {
         const calc = (t) => p.id === 'sun' ? Astro.sunLongitude(t) : p.id === 'moon' ? Astro.moonLongitude(t) : Astro.planetLongitude(p.id, t);
         const lonNow = calc(jde);
-        const lonPrev = calc(jde - 0.5);
         const lonNext = calc(jde + 0.05); // 用於入相位／出相位判定
-        const retro = p.id !== 'sun' && p.id !== 'moon' && Astro.norm360(lonNow - lonPrev) > 180;
+        const retro = p.id !== 'sun' && p.id !== 'moon' && Astro.norm360(calc(jde + 0.05) - calc(jde - 0.05)) > 180;
         positions.push({ ...p, lon: lonNow, lonNext, sign: signOf(lonNow), retro });
       }
       // 宮位（共用 Astro 引擎）
@@ -295,6 +303,8 @@
       // 沒有出生時間時，看月亮那天有沒有換星座
       const moon0 = signOf(Astro.moonLongitude(jde - 0.5)), moon1 = signOf(Astro.moonLongitude(jde + 0.5));
       const moonSure = !noTime || moon0 === moon1;
+      const sun0 = signOf(Astro.sunLongitude(jde - 0.5)), sun1 = signOf(Astro.sunLongitude(jde + 0.5));
+      const sunSure = !noTime || sun0 === sun1;
       // 北交點、福點（白天生用 上升＋月亮－太陽，晚上生反過來）
       const node = Astro.meanNode(jde);
       const dayBirth = Astro.houseOf(positions[0].lon, pc.cusps) >= 7;
@@ -304,7 +314,7 @@
       const eot = Astro.equationOfTime(jde);
       const meanOffsetMin = (lon - tz * 15) * 4; // 地方平時 − 標準時（分）
       const trueSolarMin = raw.hh * 60 + raw.mi + meanOffsetMin + eot;
-      const tsH = Math.floor(((trueSolarMin / 60) % 24 + 24) % 24), tsM = Math.round(((trueSolarMin % 60) + 60) % 60) % 60;
+      const tsT = ((Math.round(trueSolarMin) % 1440) + 1440) % 1440, tsH = Math.floor(tsT / 60), tsM = tsT % 60;
 
       // 相位
       const aspList = [];
@@ -327,7 +337,7 @@
       const patterns = detectPatterns(aspList, positions); // 相位格局（現代心理占星）
       const elemCount = { 火: 0, 土: 0, 風: 0, 水: 0 };
       positions.forEach(p => elemCount[p.sign.elem]++);
-      const domElem = Object.entries(elemCount).sort((x, y2) => y2[1] - x[1])[0][0];
+      const topEl = Object.keys(elemCount).filter(k => elemCount[k] === Math.max(...Object.values(elemCount)));
 
       // 七政必然尊貴＋命主星＋臨界度
       const dignified = positions.map(p => ({ p, dig: dignityOf(p.id, p.sign.name) })).filter(x => x.dig && x.dig.key !== '平');
@@ -388,13 +398,13 @@
 
       // 中點（Ebertin 宇宙生物學）：核心三組整合點，並找出被本命行星啟動者（緊容許度 1.5°）
       const MID_DEFS = [
-        { key: '日/月', a: positions[0].lon, b: positions[1].lon, mean: '意志與情感的整合點，代表你內在陰陽的匯流之處，也是親密關係與身心合一的核心議題。' },
-        { key: '金/火', a: pById.venus.lon, b: pById.mars.lon, mean: '愛與慾的整合點，代表你情感吸引力與行動熱情如何結合，是感情能量的引擎。' },
-        ...(noTime ? [] : [{ key: 'ASC/MC', a: pc.asc, b: pc.mc, mean: '個人與世界的整合點，代表你如何把自我形象轉化為社會定位與人生成就。' }])
+        { key: '日/月', ids: ['sun', 'moon'], a: positions[0].lon, b: positions[1].lon, mean: '意志與情感的整合點，代表你內在陰陽的匯流之處，也是親密關係與身心合一的核心議題。' },
+        { key: '金/火', ids: ['venus', 'mars'], a: pById.venus.lon, b: pById.mars.lon, mean: '愛與慾的整合點，代表你情感吸引力與行動熱情如何結合，是感情能量的引擎。' },
+        ...(noTime ? [] : [{ key: 'ASC/MC', ids: [], a: pc.asc, b: pc.mc, mean: '個人與世界的整合點，代表你如何把自我形象轉化為社會定位與人生成就。' }])
       ];
       const midpoints = MID_DEFS.map(md => {
         const lon = midpoint(md.a, md.b);
-        const hits = positions.filter(p => {
+        const hits = positions.filter(p => !md.ids.includes(p.id)).filter(p => {
           const d = angSep(p.lon, lon);
           return d <= 1.5 || Math.abs(d - 90) <= 1.5 || Math.abs(d - 180) <= 1.5; // 硬相位軸（合/刑/沖）啟動
         });
@@ -407,7 +417,7 @@
         <h3>本命星盤</h3>
         <div class="muted" style="text-align:center">${b.label}（UTC${tz >= 0 ? '+' : ''}${tz}）· ${cityName}（${lat.toFixed(2)}°, ${lon.toFixed(2)}°）<br>
         ${noTime ? '<b style="color:var(--cinnabar)">沒有出生時間</b>，上升、天頂和宮位不列。' : `真太陽時 ${String(tsH).padStart(2, '0')}:${String(tsM).padStart(2, '0')} · 宮位制：${pc.system}`}${b.notes.length ? `<br>${b.notes.join('。')}。` : ''}</div>
-        ${noTime ? `<div class="aspect" style="border-left:3px solid var(--cinnabar);margin:8px 0"><p>上升星座大約兩小時換一個，沒有時間就不能算。${moonSure ? `月亮那天整天都在${moon0.name}，月亮星座可以放心看。` : `月亮那天從${moon0.name}換到${moon1.name}，兩個都看看哪個像你。`}</p></div>` : ''}
+        ${noTime ? `<div class="aspect" style="border-left:3px solid var(--cinnabar);margin:8px 0"><p>上升星座大約兩小時換一個，沒有時間就不能算。${moonSure ? `月亮那天整天都在${moon0.name}，月亮星座可以放心看。` : `月亮那天從${moon0.name}換到${moon1.name}，兩個都看看哪個像你。`}${sunSure ? '' : `太陽那天也從${sun0.name}換到${sun1.name}，兩個都看看。`}月亮的度數最多差 7 度，跟月亮有關的相位、格局、中點和推運時間先參考就好。</p></div>` : ''}
         ${wheelSVG(positions, pc.cusps, noTime ? 0 : pc.asc, pc.mc, noTime)}
         <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px 0">
           <div class="aspect" style="text-align:center;min-width:130px"><b>${Icons.svg('sun', { size: 16 })} 太陽星座</b><span style="font-size:22px">${zodiacIcon(positions[0].sign, { size: 22 })} ${positions[0].sign.name}</span></div>
@@ -418,8 +428,8 @@
           <tr><th>行星</th><th>星座</th><th>度數</th><th>宮位</th><th>意涵</th></tr>
           ${positions.map(p => { const d = dignityOf(p.id, p.sign.name); const dm = d && d.key !== '平' ? ` <small style="color:${d.good ? 'var(--gold-bright)' : 'var(--cinnabar)'}">${d.key}</small>` : ''; return `<tr><td>${planetIcon(p)} ${p.name}${p.retro ? ' <b style="color:var(--cinnabar)">℞</b>' : ''}</td><td>${zodiacIcon(p.sign)} ${p.sign.name}${dm}</td><td>${degInSign(p.lon)}</td><td>${noTime ? '<span class="muted">—</span>' : `第${p.house}宮<span class="muted">（${HOUSE_MEAN[p.house - 1]}）</span>`}</td><td class="muted">${p.mean}</td></tr>`; }).join('')}
           ${noTime ? '' : `<tr><td>${Icons.svg('ascendant', { size: 14 })} 上升</td><td>${zodiacIcon(ascSign)} ${ascSign.name}</td><td>${degInSign(pc.asc)}</td><td>第1宮首</td><td class="muted">外在形象與人生舞台入口</td></tr>`}
-          ${noTime ? '' : `<tr><td>${Icons.svg('midheaven', { size: 14 })} MC 天頂</td><td>${zodiacIcon(mcSign)} ${mcSign.name}</td><td>${degInSign(pc.mc)}</td><td>第10宮首</td><td class="muted">事業志向與社會成就</td></tr>`}
-          <tr><td>☊ 北交點</td><td>${zodiacIcon(signOf(node))} ${signOf(node).name}</td><td>${degInSign(node)}</td><td>${noTime ? '<span class="muted">—</span>' : `第${Astro.houseOf(node, pc.cusps)}宮`}</td><td class="muted">這輩子要練習的方向</td></tr>
+          ${noTime ? '' : `<tr><td>${Icons.svg('midheaven', { size: 14 })} MC 天頂</td><td>${zodiacIcon(mcSign)} ${mcSign.name}</td><td>${degInSign(pc.mc)}</td><td>${pc.system === 'Placidus' ? '第10宮首' : '天頂'}</td><td class="muted">事業志向與社會成就</td></tr>`}
+          <tr><td>☊ 北交點（平均）</td><td>${zodiacIcon(signOf(node))} ${signOf(node).name}</td><td>${degInSign(node)}</td><td>${noTime ? '<span class="muted">—</span>' : `第${Astro.houseOf(node, pc.cusps)}宮`}</td><td class="muted">這輩子要練習的方向</td></tr>
           ${noTime ? '' : `<tr><td>⊗ 福點</td><td>${zodiacIcon(signOf(fortune))} ${signOf(fortune).name}</td><td>${degInSign(fortune)}</td><td>第${Astro.houseOf(fortune, pc.cusps)}宮<span class="muted">（${HOUSE_MEAN[Astro.houseOf(fortune, pc.cusps) - 1]}）</span></td><td class="muted">容易得到滿足和好處的地方</td></tr>`}
         </table>
         <hr class="divider">
@@ -430,7 +440,7 @@
         ${noTime ? '' : `<h4>${Icons.svg('midheaven', { size: 16 })} 天頂${mcSign.name}：適合的工作</h4><p>${ASTRO_TEXT.MC[SIGNS.indexOf(mcSign)]}</p>
         <h4>天王、海王、冥王落在你的哪裡</h4><p>${['uranus', 'neptune', 'pluto'].map(id => `<b>${pById[id].name}第${pById[id].house}宮</b>：${HT(id)}`).join('<br>')}</p>`}
         <h4>北交點${signOf(node).name}：這輩子要練習的</h4><p>${ASTRO_TEXT.NODE[Math.floor(node / 30)]}</p>
-        <p style="margin-top:8px">星盤元素以<b style="color:var(--gold-bright)">${domElem}象</b>為主（火${elemCount.火}・土${elemCount.土}・風${elemCount.風}・水${elemCount.水}）。${positions.filter(p => p.retro).length ? `逆行行星：${positions.filter(p => p.retro).map(p => p.name).join('、')}。` : ''}</p>
+        <p style="margin-top:8px">星盤元素${topEl.length > 1 ? `<b style="color:var(--gold-bright)">${topEl.join('、')}象</b>一樣多` : `以<b style="color:var(--gold-bright)">${topEl[0]}象</b>為主`}（火${elemCount.火}・土${elemCount.土}・風${elemCount.風}・水${elemCount.水}）。${positions.filter(p => p.retro).length ? `逆行行星：${positions.filter(p => p.retro).map(p => p.name).join('、')}。` : ''}</p>
         <hr class="divider">
         <h4>主要相位</h4>
         <p>${aspList.length ? aspList.map(x => `<span class="tag ${x.asp.good === true ? 'gold' : ''}" ${x.asp.good === false ? 'style="color:var(--cinnabar)"' : ''}>${planetIcon(x.a)}${x.a.name} ${aspectIcon(x.asp)} ${planetIcon(x.b)}${x.b.name}（差${x.orb}°）</span>`).join('') : '無明顯主要相位'}</p>
@@ -453,7 +463,7 @@
         ${dignified.length ? `<p style="margin-top:8px">七政旺弱：${dignified.map(x => `<span class="tag ${x.dig.good ? 'gold' : ''}" ${x.dig.good === false ? 'style="color:var(--cinnabar)"' : ''}>${x.p.name}${x.p.sign.name} ${x.dig.label}</span>`).join('')}</p>
         ${dignified.map(x => `<div class="aspect" style="margin-top:6px;border-left:3px solid ${x.dig.good ? 'var(--gold-mid)' : 'var(--cinnabar)'}"><b>${planetIcon(x.p)}${x.p.name}·${x.dig.label}（${x.p.sign.name}）</b><p style="margin-top:3px">${x.dig.note}</p></div>`).join('')}` : '<p class="muted" style="margin-top:6px">日月至土星七政均處平勢，無特別入廟或落陷，力量端看宮位與相位引導——這本身是一種均衡。</p>'}
         ${crits.length ? `<p style="margin-top:8px">臨界度數：${crits.map(x => `<span class="tag">${x.p.name} ${x.c.tag}</span>`).join('')}</p>${crits.map(x => `<p class="muted" style="margin-top:2px;font-size:12.5px">${x.p.name}${x.c.note}</p>`).join('')}` : ''}
-        <p class="muted" style="font-size:11.5px;margin-top:4px">※ 旺弱依<b>傳統七政必然尊貴</b>（廟旺陷弱／Ptolemaic essential dignity），僅適用日月至土星七政；天王星、海王星、冥王星為現代行星，只列守護不論廟旺。</p>
+        <p class="muted" style="font-size:11.5px;margin-top:4px">※ 旺弱依<b>傳統七政必然尊貴</b>（廟旺弱陷／essential dignity），僅適用日月至土星七政；天王星、海王星、冥王星為現代行星，只列守護不論廟旺。</p>
         <hr class="divider">
         <h4>${Icons.svg('moon', { size: 16 })} 出生月相 · ${mphase.name}（Rudhyar 月相人格）</h4>
         <div class="aspect" style="margin-top:6px;border-left:3px solid var(--navy)">
@@ -508,7 +518,7 @@
       AI.attach(div.querySelector('.panel'), () =>
         `請為以下西洋占星本命盤做深度解讀。
 出生：${b.label}（UTC${tz >= 0 ? '+' : ''}${tz}），${cityName}（${lat}°, ${lon}°）${noTime ? '' : `，宮位制：${pc.system}`}
-${noTime ? `【重要】本次未提供出生時間，行星位置以正午 12:00 推算。因此：上升、天頂、宮位、宮主星、命主星一律無法判定，請「絕對不要」臆測或提及上升星座與任何宮位落點；${moonSure ? '月亮那天沒有換星座，月亮星座可以確定。' : `月亮那天從${moon0.name}換到${moon1.name}，請兩種都說明。`}請只就行星星座、相位、相位格局、七政旺弱與推運等不受時間影響的部分作答。` : ''}
+${noTime ? `【重要】本次未提供出生時間，行星位置以正午 12:00 推算。因此：上升、天頂、宮位、宮主星、命主星一律無法判定，請「絕對不要」臆測或提及上升星座與任何宮位落點；${moonSure ? '月亮那天沒有換星座，月亮星座可以確定。' : `月亮那天從${moon0.name}換到${moon1.name}，請兩種都說明。`}${sunSure ? '' : `太陽那天從${sun0.name}換到${sun1.name}，請兩種都說明。`}請只就行星星座、沒有月亮的相位、七政旺弱作答；跟月亮有關的相位、格局、中點和推運月亮可能有約 7 度誤差，提到時要說不確定。` : ''}
 星盤已由程式精算，請直接採用，不要自己重算。
 行星位置（含宮位與逆行）：
 ${positions.map(p => `${p.name}：${p.sign.name} ${degInSign(p.lon)}${noTime ? '' : `，第${p.house}宮`}${p.retro ? '，逆行' : ''}`).join('\n')}
@@ -518,7 +528,7 @@ ${noTime ? '（上升、天頂、宮首：因出生時間未知，不予計算�
 主要相位：${aspList.map(x => `${x.a.name}${x.asp.name}${x.b.name}（容許度${x.orb}°，${x.applying ? '入相位' : '出相位'}）`).join('、') || '無'}
 相位格局：${patterns.map(pt => `${pt.type}${pt.sign ? '於' + pt.sign : ''}(${pt.planets.map(p => p.name).join('')})`).join('、') || '無明顯格局'}
 ${noTime ? '' : `命主星（上升守護）：${rulerP.name} 於 ${rulerP.sign.name} 第${rulerP.house}宮${rulerDig && rulerDig.key !== '平' ? '（' + rulerDig.label + '）' : ''}`}
-七政必然尊貴（傳統廟旺陷弱）：${dignified.length ? dignified.map(x => `${x.p.name}${x.dig.label}於${x.p.sign.name}`).join('、') : '七政皆平勢'}${crits.length ? `；臨界度：${crits.map(x => x.p.name + x.c.tag).join('、')}` : ''}
+七政必然尊貴（傳統廟旺弱陷）：${dignified.length ? dignified.map(x => `${x.p.name}${x.dig.label}於${x.p.sign.name}`).join('、') : '七政皆平勢'}${crits.length ? `；臨界度：${crits.map(x => x.p.name + x.c.tag).join('、')}` : ''}
 出生月相：${mphase.name}（${mphase.en}，日月相距${mphase.elong.toFixed(0)}°，${mphase.waxing ? '漸盈' : '漸虧'}）
 ${noTime ? '' : `宮主星飛宮：${houseRulers.map(r => `${r.house}宮主${r.rulerP.name}落${r.inHouse}宮`).join('、')}`}
 元素分布：火${elemCount.火} 土${elemCount.土} 風${elemCount.風} 水${elemCount.水}
@@ -531,7 +541,7 @@ ${noTime ? '請以現代心理占星取向分析（跳過所有需要上升與�
   }
 
   // 供三合一綜合命盤共用（傳統必然尊貴／命主星）
-  window.AstroTools = { dignityOf, SIGN_RULER, MODERN_CORULER, critDeg };
+  window.AstroTools = { PLANETS, detectPatterns, aspectsOf, MOON_TRAIT, dignityOf, SIGN_RULER, MODERN_CORULER, critDeg };
 
   App.register({
     id: 'astrology',

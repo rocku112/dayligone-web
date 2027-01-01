@@ -35,8 +35,8 @@
     3: ['表現', '人緣和創意都好，適合曝光、社交、作品發表。錢要抓緊。'],
     4: ['打基礎', '工作量大，適合考證照、存錢、整理健康，不適合冒險。'],
     5: ['變動', '搬家、轉職、旅行的機會多。變之前先留好退路。'],
-    6: ['家庭與責任', '家人和感情需要你，適合結婚、買房、照顧長輩。'],
-    7: ['沉澱', '適合進修、檢查身體、想清楚下一步，大投資先放著。'],
+    6: ['家庭與責任', '重心容易放在家裡。結婚、買房看你自己的狀況，不用趕。'],
+    7: ['沉澱', '適合進修、想清楚下一步，大筆錢的決定多想幾天、多問人。'],
     8: ['收成', '事業和財運最明顯的一年，該談的薪水和案子去談。'],
     9: ['收尾', '結束不合適的事，清理人和物，為下一輪騰出空間。']
   };
@@ -54,7 +54,7 @@
 
   // ---------- 手機號碼八星磁場（號碼能量學） ----------
   const FIELD = {
-    天醫: { luck: '吉', k: '財富・貴人・不勞而獲', d: '天醫磁場主錢財與貴人，心思細膩、賺錢輕鬆，人緣佳。' },
+    天醫: { luck: '吉', k: '財富・貴人・細心', d: '天醫磁場主錢財與貴人，心思細膩、財運順，人緣佳。' },
     延年: { luck: '吉', k: '領導・專業・毅力', d: '延年磁場主專業與領導，做事有始有終、責任心強。' },
     生氣: { luck: '吉', k: '貴人・樂觀・順遂', d: '生氣磁場主樂觀順遂，逢凶化吉、少煩惱、人緣好。' },
     伏位: { luck: '小吉', k: '蓄勢・穩定・專注', d: '伏位磁場主穩定與耐性，蓄勢待發、專注持久，但較保守。' },
@@ -76,7 +76,7 @@
   ['11', '22', '33', '44', '66', '77', '88', '99'].forEach(p => PAIR[p] = '伏位');
 
   function analyzePhone(raw) {
-    const digits = raw.replace(/\D/g, '');
+    const digits = raw.replace(/\D/g, '').replace(/^886(?=9\d{8}$|[2-8]\d{7,8}$)/, '0');
     if (digits.length < 4) return null;
     // 相鄰兩兩配對；0 和 5 本身不成磁場，夾在中間時往後找下一個數字配：有 5 力量加強，有 0 力量藏起來
     const pairs = [];
@@ -94,9 +94,12 @@
     // 末四碼權重最大（磁場學重尾數）
     const tail = pairs.slice(-3);
     const dominant = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+    const dominants = Object.keys(tally).filter(f => tally[f] === dominant[1]); // 一樣多就都列
     const score = Math.max(10, Math.min(98, 55 + (goodCount - badCount) * 7 + (tail.filter(p => p.field && ['天醫', '延年', '生氣', '伏位'].includes(p.field)).length) * 4));
-    return { digits, pairs, tally, goodCount, badCount, dominant, score, tail };
+    return { digits, pairs, tally, goodCount, badCount, dominant, dominants, score, tail };
   }
+
+  window.NumberEngine = { analyzePhone };
 
   function render(el) {
     const sv = App.savedBirth() || { y: 1995, m: 1, d: 1 };
@@ -114,11 +117,11 @@
           </div>
         </div>
         <div id="nu-phone-in" style="display:none">
-          <div class="field"><label>手機／電話號碼</label>
-            <input id="nu-phone" placeholder="0912345678" style="width:220px" inputmode="numeric"></div>
+          <div class="field"><label>手機或電話號碼（只填數字）</label>
+            <input id="nu-phone" style="width:220px" inputmode="numeric"></div>
         </div>
         <button class="btn" id="nu-go" style="margin-top:14px">${Icons.svg('numerology')} 分析</button>
-        <p class="muted" style="margin-top:8px">生命靈數＝出生年月日數字相加至個位（含大師數 11/22/33）；手機能量依河洛八星磁場配對，末碼影響最大。</p>
+        <p class="muted" style="margin-top:8px">生命靈數＝出生年月日數字相加至個位（含大師數 11/22/33；也有人年、月、日分開加，大師數會不同）；手機能量依河洛八星磁場配對，末碼影響最大。</p>
       </div>
       <div id="nu-result"></div>`;
 
@@ -167,14 +170,15 @@
       // 手機
       const raw = el.querySelector('#nu-phone').value;
       const r = analyzePhone(raw);
-      if (!r) { resEl.innerHTML = '<div class="panel result"><p style="color:var(--cinnabar)">號碼至少要有 4 個數字。</p></div>'; return; }
+      if (!r) { resEl.innerHTML = '<div class="panel result"><p style="color:var(--cinnabar)">號碼至少要有 4 個數字，而且要有兩個以上不是 0 和 5。</p></div>'; return; }
       const color = r.score >= 70 ? 'var(--gold-deep)' : r.score >= 45 ? 'var(--ink-dim)' : 'var(--cinnabar)';
       const div = document.createElement('div');
       div.innerHTML = `<div class="panel result">
         <div style="text-align:center">
           <div class="muted" style="letter-spacing:.15em;font-size:16px">${r.digits}</div>
           <div style="font-size:48px;font-weight:700;color:${color};line-height:1.4">${r.score}<span style="font-size:18px">分</span></div>
-          <div class="muted">主磁場：<b style="color:var(--navy)">${r.dominant ? r.dominant[0] : '—'}</b>（${r.goodCount} 吉場・${r.badCount} 凶場）</div>
+          ${/^09\d{8}$/.test(r.digits) ? Insight.pctLine('phone', r.score, '亂數的手機號碼') : ''}
+          <div class="muted">主磁場：<b style="color:var(--navy)">${r.dominants.join('、') || '—'}</b>（${r.goodCount} 吉場・${r.badCount} 凶場）</div>
         </div>
         <hr class="divider">
         <h4>磁場分佈</h4>
@@ -185,13 +189,13 @@
         <hr class="divider">
         ${Object.entries(r.tally).sort((a, b) => b[1] - a[1]).map(([f, n]) => `<div class="aspect" style="margin-top:8px;border-left:3px solid ${['天醫', '延年', '生氣', '伏位'].includes(f) ? 'var(--gold-mid)' : 'var(--cinnabar)'}">
           <b>${f} ×${n}（${FIELD[f].luck}）<span style="font-weight:400;color:var(--ink-dim)">${FIELD[f].k}</span></b>${FIELD[f].d}</div>`).join('')}
-        <p class="muted" style="margin-top:10px">※ 號碼能量學為民俗數字學說，僅供參考。0 和 5 夾在中間時，5 讓前後兩個數字的力量變明顯，0 讓力量變不明顯。</p>
+        <p class="muted" style="margin-top:10px">※ 號碼能量學為民俗數字學說，僅供參考。0 和 5 夾在中間時，5 讓前後兩個數字的力量變明顯，0 讓力量變不明顯；放在頭尾的不算。分數是本站自訂的，不用為了分數換門號。</p>
       </div>`;
       resEl.appendChild(div);
       AI.attach(div.querySelector('.panel'), () =>
         `請以號碼能量學（河洛八星磁場）解讀手機號碼 ${r.digits}。
-磁場分佈：${Object.entries(r.tally).map(([f, n]) => f + '×' + n).join('、')}，吉場${r.goodCount}、凶場${r.badCount}，主磁場${r.dominant ? r.dominant[0] : '無'}，尾數組${r.tail.map(p => p.pair + (p.field || '特殊')).join('、')}。
-請分析：1) 這個號碼帶給使用者的整體能量傾向 2) 對財運、事業、人際、感情的影響 3) 尾數磁場的重點 4) 若能量偏弱，給出選號或改善建議。`);
+磁場分佈：${Object.entries(r.tally).map(([f, n]) => f + '×' + n).join('、')}，吉場${r.goodCount}、凶場${r.badCount}，主磁場${r.dominants.join('、') || '無'}，尾數組${r.tail.map(p => p.pair + (p.field || '特殊')).join('、')}。
+請分析：1) 這個號碼帶給使用者的整體能量傾向 2) 對財運、事業、人際、感情的影響 3) 尾數磁場的重點 4) 平常可以怎麼用這個號碼的長處。不要叫使用者換門號或買號碼。`);
     });
   }
 

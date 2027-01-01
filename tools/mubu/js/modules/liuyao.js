@@ -143,7 +143,7 @@
     { id: 'sick', name: '疾病（自己）', god: '世' },
     { id: 'law', name: '官司・糾紛', god: '世' },
     { id: 'self', name: '問自身・綜合', god: '世' },
-    { id: 'lost', name: '尋人・失物', god: '妻財' }
+    { id: 'lost', name: '找東西', god: '妻財' }
   ];
 
   // 三錢起卦：每爻 6老陰動 7少陽 8少陰 9老陽動
@@ -166,23 +166,24 @@
     const kong = xunKong(dp.ganIdx, dp.zhiIdx), mz = mp.zhiIdx, dz = dp.zhiIdx, mW = ZHI_WX[mz], dW = ZHI_WX[dz];
     const why = [], add = (n, t) => why.push({ n, t });
     // 一爻自身的力量
-    const power = (y) => {
+    const power = (y, mv) => {
       let n = 0; const t = [];
       const ss = Ganzhi.season(y.wx, mz), broken = (mz + 6) % 12 === y.zhiIdx;
       if (y.zhiIdx === mz) { n += 3; t.push([3, '臨月建，這個月最有力']); }
-      else if (broken) { n -= 2; t.push([-2, '月破，被這個月沖散，過了這個月才會好轉']); }
+      else if (broken) { n -= 2; t.push([-2, '月破，被這個月沖散，過了這個月再看']); }
       else if (ss === '旺' || ss === '相') { n += 2; t.push([2, `在這個月「${ss}」，有底氣`]); }
       else if (ss === '死') { n -= 2; t.push([-2, '被這個月剋住，大環境不利']); }
       else if (ss === '囚') { n -= 1; t.push([-1, '在這個月沒力氣']); }
       if (y.zhiIdx === dz) { n += 3; t.push([3, '臨日辰，今天就有力量']); }
       else if ((dz + 6) % 12 === y.zhiIdx) {
-        if (n > 0) { n += 1; t.push([1, '被日辰沖而暗動，檯面下已經在動']); } else { n -= 2; t.push([-2, '日破，本來就弱又被沖散']); }
+        if (mv) t.push([0, '發動又被日辰沖，今天先受干擾，遇到它當值的日子才算數']); // 動爻不論日破（《增刪卜易》動散章）
+        else if (n > 0) { n += 1; t.push([1, '被日辰沖而暗動，檯面下已經在動']); } else { n -= 2; t.push([-2, '日破，本來就弱又被沖散']); }
       } else if (SHENG[dW] === y.wx) { n += 2; t.push([2, '日辰生它，有人幫']); }
       else if (dW === y.wx) { n += 1; t.push([1, '日辰跟它同氣']); }
       else if (KE[dW] === y.wx) { n -= 2; t.push([-2, '日辰剋它，眼前有阻力']); }
       return { n, t, broken, dark: (dz + 6) % 12 === y.zhiIdx && n > 0, kong: kong.includes(y.zhiIdx) };
     };
-    const P = ben.yaos.map(power), shi = ben.yaos[ben.info.world - 1], ying = ben.yaos[ben.info.resp - 1];
+    const P = ben.yaos.map((y, i) => power(y, moving[i])), shi = ben.yaos[ben.info.world - 1], ying = ben.yaos[ben.info.resp - 1];
 
     // 取用神：有兩個以上時，先取發動的，再取臨世的，再取有力且不空不破的
     let y0, fu = null, label = useGod === '世' ? '世爻' : useGod;
@@ -215,7 +216,8 @@
       if (jt) add(jt.good ? 2 : -2, `${label}${jt.t}，${jt.good ? '越來越好' : '會慢慢退回去'}`);
       else if (SHENG[by.wx] === y0.wx) add(2, `${label}變出來的爻回頭生它，後面有後援`);
       else if (KE[by.wx] === y0.wx) add(-3, `${label}變出來的爻回頭剋它，自己把事情弄壞`);
-      else add(1, `${label}自己在動，事情會有變化`);
+      else if (by.zhiIdx === y0.zhiIdx) add(-1, `${label}動了又變回同一個字（伏吟），想動動不了，要等沖開它的日子`);
+      else add(1, `${label}自己在動，事情會有變化${(by.zhiIdx + 6) % 12 === y0.zhiIdx ? '，但變出來的跟它相沖（反吟），容易反覆' : ''}`);
       if (kong.includes(by.zhiIdx)) add(-1, '變出來的爻逢空，後續要再等');
       if ((mz + 6) % 12 === by.zhiIdx) add(-1, '變出來的爻逢月破，承諾容易落空');
     }
@@ -235,16 +237,17 @@
     if (cat === 'sick') {
       // 世爻自己發動也要算，act 不含用神
       const on = ben.yaos.filter((y, i) => act.includes(y) || (y === y0 && (mv0 || p0.dark))), gui = on.filter(y => y.liuqin === '官鬼'), zi = on.filter(y => y.liuqin === '子孫');
-      if (gui.length) add(-2, '官鬼（病）在動，症狀正活躍，要去看醫生'); else add(1, '官鬼安靜，病情平穩');
-      if (zi.length) add(2, '子孫（藥）在動，治療會有效');
-      if (shi.liuqin === '官鬼') add(-1, '官鬼在自己身上，毛病會拖一陣子');
+      if (gui.length) add(-2, '官鬼（代表病）在動，這一項扣分'); else add(1, '官鬼（代表病）安靜，這一項加分');
+      if (zi.length) add(2, '子孫（代表藥）在動，這一項加分');
+      if (shi.liuqin === '官鬼') add(-1, '官鬼在世爻，這一項扣分');
     }
     const type = hexTypeOf(ben.name), t2 = moving.some(Boolean) ? hexTypeOf(bian.name) : null;
-    if (type) { const g = ['sick', 'law'].includes(cat) ? !type.good : type.good; add(g ? 1 : -1, `${type.t}，${type.good ? '黏得住、慢慢成' : '容易散、變得快'}`); }
-    if (t2 && !type) { const g = ['sick', 'law'].includes(cat) ? !t2.good : t2.good; add(g ? 1 : -1, `變成${t2.t}，${t2.good ? '最後合得起來' : '最後容易散掉'}`); }
+    if (cat === 'sick' && ((type || t2) || {}).t === '六沖卦') add(0, '六沖卦，古書說新病、舊病看法相反，這裡不加也不扣');
+    else if (type) { const g = ['sick', 'law'].includes(cat) ? !type.good : type.good; add(g ? 1 : -1, `${type.t}，${type.good ? '黏得住、慢慢成' : '容易散、變得快'}`); }
+    if (t2 && !type && !(cat === 'sick' && t2.t === '六沖卦')) { const g = ['sick', 'law'].includes(cat) ? !t2.good : t2.good; add(g ? 1 : -1, `變成${t2.t}，${t2.good ? '最後合得起來' : '最後容易散掉'}`); }
 
     const n = why.reduce((a, x) => a + x.n, 0);
-    const v = n >= 5 ? ['成的機會大', 'good', '照計畫走，把握下面的時間。'] : n >= 2 ? ['可以成，但要出力', 'good', '方向對，把不利的那幾條處理掉。']
+    const v = cat === 'sick' ? ['身體的事看醫生', 'mid', '卦不能判斷病情，該看就去看，不要因為這一卦延後。'] : n >= 5 ? ['成的機會大', 'good', '照計畫走，把握下面的時間。'] : n >= 2 ? ['可以成，但要出力', 'good', '方向對，把不利的那幾條處理掉。']
       : n >= -1 ? ['還沒定', 'mid', '關鍵還沒到位，先觀望，別押太重。'] : n >= -4 ? ['不容易', 'bad', '阻力比助力大，換方法或換時間。'] : ['先放下', 'bad', '現在勉強會吃虧，把力氣留給別的事。'];
     return { n, why, label: v[0], cls: v[1], advice: v[2], y0, fu, p0, mv0, fg, P, kong, god: label };
   }
@@ -286,7 +289,7 @@
     const mz = mp.zhiIdx, dz = dp.zhiIdx, dW = ZHI_WX[dz], yn = (y) => y.zhi + y.wx, no = (y) => `${y.pos}爻`;
     // 月令旺相休囚死、月破、日辰生剋沖合、旬空；跟日辰沒關係的不寫
     const state = (y, p) => [p.broken ? '月破' : y.zhiIdx === mz ? '臨月建' : Ganzhi.season(y.wx, mz),
-      y.zhiIdx === dz ? '臨日辰' : (dz + 6) % 12 === y.zhiIdx ? (!p.dark ? '日破' : moving[y.pos - 1] && y !== J.fu ? '日沖' : '日沖暗動') : SHENG[dW] === y.wx ? '日生' : dW === y.wx ? '日扶' : KE[dW] === y.wx ? '日剋' : '',
+      y.zhiIdx === dz ? '臨日辰' : (dz + 6) % 12 === y.zhiIdx ? (moving[y.pos - 1] && y !== J.fu ? '日沖' : !p.dark ? '日破' : '日沖暗動') : SHENG[dW] === y.wx ? '日生' : dW === y.wx ? '日扶' : KE[dW] === y.wx ? '日剋' : '',
       Ganzhi.LIUHE[dz] === y.zhiIdx ? '日合' : '', p.kong ? '旬空' : ''].filter(Boolean).join('、');
     const change = (y) => {
       const by = bian.yaos[y.pos - 1], jt = jinTui(y, by);
@@ -317,7 +320,7 @@
         <h3>搖卦</h3>
         <div class="form-grid" style="margin-bottom:12px">
           <div class="field" style="flex:1 1 220px"><label>所問之事</label>
-            <input class="ly-q" placeholder="例：這筆投資能獲利嗎？" style="width:100%"></div>
+            <input class="ly-q" style="width:100%"></div>
           <div class="field"><label>問事類型（定用神）</label>
             <select class="ly-cat">${QUESTIONS.map(q => `<option value="${q.id}">${q.name}</option>`).join('')}</select></div>
           <div class="field"><label>性別</label><select class="ly-g"><option value="M">男</option><option value="F">女</option></select></div>
@@ -392,7 +395,7 @@
             ${benHex.symbol} ${benHex.name}${bianHex ? ` <span class="muted" style="font-size:16px">變</span> ${bianHex.symbol} ${bianHex.name}` : ''}
           </div>
           <span class="fortune-level ${J.cls}">${J.label}</span>
-          <p>${J.advice}</p>
+          ${cat.id === 'sick' ? '<p><b>身體的事以醫生說的為準，該看就去看，不要因為這一卦延後。</b></p>' : `<p>${J.advice}</p>`}
         </div>
         <ul class="why">${J.why.map(x => `<li class="${x.n > 0 ? 'up' : x.n < 0 ? 'down' : ''}">${x.t}</li>`).join('')}</ul>
         <p><b>時間：</b>${when}</p>
@@ -406,6 +409,7 @@
         </table>
         <p class="muted">${ben.info.palace}宮${ben.info.wx}・世是你（${shi.zhi}${shi.wx}），應是對方或事情的另一頭（${ying.zhi}${ying.wx}）。</p>
         <h4>用神</h4>
+        <p class="muted">上面的加減分照《增刪卜易》的規則排，分數多少是本站自訂。晚上 11 點後仍算當天。</p>
         <p>問${cat.name}看<b>${J.god}</b>，取${J.fu ? `伏在第${J.fu.pos}爻底下的${J.fu.zhi}${J.fu.wx}` : `第${J.y0.pos}爻${J.y0.gan}${J.y0.zhi}${J.y0.wx}`}。幫它的是${J.fg.原神}，剋它的是${J.fg.忌神}。${J.fu ? '' : `它帶${lsUse}：${LS_TEXT[lsUse]}。`}</p>
         <h4>本卦・${benHex.name}</h4><p>${benHex.duan}</p>
         ${App.aspectGrid([['事業', benHex.aspects.career], ['感情', benHex.aspects.love], ['財運', benHex.aspects.wealth], ['健康', benHex.aspects.health], ['建議', benHex.aspects.advice]])}

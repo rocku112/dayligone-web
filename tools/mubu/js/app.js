@@ -27,11 +27,11 @@ const App = (() => {
         </div>
         <div style="flex:1;min-width:220px">
           <div><span class="tag gold">${info.jc.name}日</span><span class="tag">沖${Ganzhi.SHENGXIAO[info.chongZhi]}</span><span class="tag ${info.xiuGood ? 'gold' : ''}">${info.xiu}宿</span></div>
-          <div style="font-size:13.5px;margin-top:6px"><b style="color:var(--gold-deep)">宜</b> ${info.yi.slice(0, 6).join('、')}<br><b style="color:var(--cinnabar)">忌</b> ${info.ji.slice(0, 6).join('、')}</div>
+          <div style="font-size:13.5px;margin-top:6px"><b style="color:var(--gold-deep)">宜</b> ${info.yi.filter(t => t !== '求醫').slice(0, 6).join('、') || '沒有特別適合的事'}<br><b style="color:var(--cinnabar)">忌</b> ${info.ji.filter(t => t !== '求醫').slice(0, 6).join('、') || '沒有特別要避的事'}</div>
         </div>
         <div style="flex:1;min-width:220px;border-left:1px dashed var(--panel-border);padding-left:18px">
-          <div class="muted" style="font-size:12.5px">每日一籤 · 第${q.id}籤（${q.level}）</div>
-          <div style="font-size:14.5px;letter-spacing:.08em;line-height:1.9">${q.poem[0]}，${q.poem[1]}。</div>
+          <div class="muted" style="font-size:12.5px">每日一籤（本站自寫） · 第${q.id}籤（${q.level}）</div>
+          <div style="font-size:14.5px;letter-spacing:.08em;line-height:1.9">${(q.level === '下下' ? q.poem.slice(2) : q.poem.slice(0, 2)).join('，')}。</div>
           <a href="#/qian" style="color:var(--gold-deep);font-size:13px">想問事？誠心求一籤 →</a>
         </div>
       </div>
@@ -159,7 +159,11 @@ const App = (() => {
     // 排盤時間跟填的不一樣時，說明原因
     function why(r, c) {
       const t = [];
-      if (r.no) return t;
+      if (r.no) {
+        const mp = (h, i) => Ganzhi.monthPillar(r.sol.y, r.sol.m, r.sol.d, h, i).n;
+        if (opts.late !== false && mp(0, 0) !== mp(23, 59)) t.push(Ganzhi.yearPillar(r.sol.y, r.sol.m, r.sol.d, 0, 0).n !== Ganzhi.yearPillar(r.sol.y, r.sol.m, r.sol.d, 23, 59).n ? '這天剛好立春，時間不詳時年柱、月柱和生肖都可能不一樣' : '這天剛好換節氣，時間不詳時月柱可能差一個月');
+        return t;
+      }
       if (c.shifted) t.push(`${c.raw.y < 1946 && c.city[4] === 'Asia/Taipei' ? '當時台灣用日本時間' : '當時是日光節約時間'}，鐘快 ${c.shifted / 60} 小時，換回 ${Birth.hm(c.std)}${c.std.d !== c.raw.d ? '（前一天）' : ''}`);
       return t;
     }
@@ -174,9 +178,10 @@ const App = (() => {
       if (r.cal === 'l') lines.push(`國曆 ${r.sol.y}/${r.sol.m}/${r.sol.d}`);
       else if (r.roc) lines.push(`西元 ${r.y} 年`);
       lines.push(...why(r, c));
+      if (r.c === -1) lines.push('自訂地點不會自動換日光節約時間，當時有撥快的話，請先減 1 小時再填');
       let h = lines.length ? `<p>${lines.join('。')}。</p>` : '';
       if (opts.solar && !r.no && (c.solarDiffers || flags.solar)) h += `<label class="bf-check"><input type="checkbox" class="bf-solar"${flags.solar ? ' checked' : ''}> 改用真太陽時 ${Birth.hm(c.solar)} 排盤${c.solarDiffers ? '（時辰會不同）' : ''}</label>`;
-      if (opts.late !== false && !r.no && wantTime && c.hh === 23) h += `<label class="bf-check"><input type="checkbox" class="bf-late"${flags.late ? ' checked' : ''}> 晚上 11 點後算隔天</label>`;
+      if (opts.late !== false && !r.no && wantTime && c.hh === 23) h += `<label class="bf-check"><input type="checkbox" class="bf-late"${flags.late ? ' checked' : ''}> 晚上 11 點後算隔天</label><p class="muted">沒勾：日柱算當天，時柱用隔天的子時。</p>`;
       note.innerHTML = h;
       for (const k of ['solar', 'late']) { const e = note.querySelector('.bf-' + k); if (e) e.addEventListener('change', () => { flags[k] = e.checked; refresh(root); }); }
     }

@@ -2,8 +2,8 @@
 (() => {
   // 納音五行字
   const nayinWx = (nayin) => ['金', '木', '水', '火', '土'].find(w => nayin.includes(w));
-  // 喜用神粗判：與八字命理模組共用同一套強弱判斷（Ganzhi.strength）
-  const likeOf = (p) => Ganzhi.strength(p).like;
+  // 喜用神粗判：跟八字頁同一套（月令取格）
+  const likeOf = (p) => BaziEngine.ziping(p).like;
 
   // 十神正緣意涵：對方日主在我命中扮演的角色
   const GOD_TEXT = {
@@ -39,7 +39,7 @@
     六害: '夫妻宮相害，婚後容易在生活習慣、情緒需求上暗自消磨，宜保留各自的空間、避免過度黏膩，有不滿及時說出口。',
     相刑: '夫妻宮相刑，親密關係裡容易有說不清的壓力與拉扯，相處久了摩擦浮現，需要極大的耐心與包容。',
     自刑: '夫妻宮自刑，兩人在關係裡都容易悶著、自我內耗，特別需要練習坦誠溝通，別讓小情緒累積成大心結。',
-    六沖: '夫妻宮相沖，是合婚裡最需留意的一項——婚後生活習慣與情緒容易正面對撞，建議以聚少離多式（如各有事業、分房）或刻意保留個人空間的方式經營，反能長久。'
+    六沖: '夫妻宮相沖，是合婚裡最需留意的一項——婚後生活習慣與情緒容易正面對撞，各自留一點空間，有事當面講，反而能長久。'
   };
   // 日主（日干）逐關係解讀——本人元神、個性核心
   const GR_TEXT = {
@@ -59,8 +59,8 @@
     return `<h4 style="margin-top:0">${label}</h4>
       ${bf.html}
       <div class="form-grid" style="margin-top:6px">
-        <div class="field"><label>姓氏<span class="muted">（選填）</span></label><input class="hh-sur" placeholder="陳" style="width:70px"></div>
-        <div class="field"><label>名字<span class="muted">（選填）</span></label><input class="hh-name" placeholder="美玲" style="width:100px"></div>
+        <div class="field"><label>姓氏<span class="muted">（選填）</span></label><input class="hh-sur" style="width:70px"></div>
+        <div class="field"><label>名字<span class="muted">（選填）</span></label><input class="hh-name" style="width:100px"></div>
       </div>`;
   }
   function readPerson(root, bf) {
@@ -117,7 +117,7 @@
     }
     comp = Math.max(-6, Math.min(10, comp));
     add(comp, `五行互補（${comp >= 0 ? '+' : ''}${comp}）`,
-      compNotes.length ? compNotes.join('；') + '。' : '兩人五行俱全，各自氣場完整。', comp >= 0);
+      compNotes.length ? compNotes.join('；') + '。' : [...Object.values(wa), ...Object.values(wb)].every(v => v) ? '兩人五行都有，不缺。' : '有人缺某種五行，另一方也不算多，補得有限。', comp >= 0);
 
     // 5. 年柱納音
     const na = nayinWx(pa.year.nayin), nb = nayinWx(pb.year.nayin);
@@ -151,7 +151,7 @@
     const cross = Ganzhi.crossRelations(pa, pb)
       .filter(r => !(r.sameCol && (r.posA === '年' || r.posA === '日'))) // 排除已在項目1、2呈現的同位比對
       .map(r => ({ ...r, pts: Math.round(CROSS_PTS[r.type] * (r.posA === '日' || r.posB === '日' ? 1.3 : 1)) }))
-      .sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts))
+      .sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts) || a.pts - b.pts)
       .slice(0, 6);
     if (cross.length) {
       const crossTotal = Math.max(-14, Math.min(14, cross.reduce((s, r) => s + r.pts, 0)));
@@ -184,7 +184,7 @@
       const goodN = [jA, jB].filter(j => j.cls === 'good').length;
       const badN = [jA, jB].filter(j => j.cls === 'bad').length;
       let pts, txt;
-      if (goodN === 2) { pts = 8; txt = '兩人現階段<b>同行喜運</b>，運勢同頻向上——此時共同開展（結婚、置產、創業）阻力最小，是難得的順風期。'; }
+      if (goodN === 2) { pts = 8; txt = '兩人現階段<b>同行喜運</b>，運勢同頻向上——兩人步調比較合，適合一起討論未來計畫。'; }
       else if (badN === 2) { pts = -6; txt = '兩人現階段<b>同行忌運</b>，各自都在辛苦期——此時容易彼此消耗、把外在壓力帶回關係中，宜多體諒、少在此時做重大決定。'; }
       else if (goodN === 1 && badN === 1) { pts = 0; txt = '一方行喜運、一方行忌運——順的一方正好可以拉拔、支撐辛苦的一方，是考驗也是互補，關鍵在順的一方願不願意扶持。'; }
       else if (goodN === 1) { pts = 4; txt = '一方行喜運、一方運勢平穩，整體氣機偏順，可由行運較旺者主導推進。'; }
@@ -194,10 +194,15 @@
         pts >= 0);
     }
 
+    const raw = score;
     score = Math.max(5, Math.min(98, score));
-    const grade = score >= 85 ? '天作之合' : score >= 72 ? '上等婚配' : score >= 58 ? '中上之配' : score >= 45 ? '中等・需磨合' : '多有考驗・重在經營';
-    return { pa, pb, items, score, grade, wa, wb, dA, dB };
+    // 等級看落點，不看分數本身：隨便兩個人配，分數本來就偏高
+    const pct = Insight.percentile('hehun', raw);
+    const grade = pct >= 90 ? '天作之合' : pct >= 70 ? '上等婚配' : pct >= 40 ? '中上之配' : pct >= 15 ? '中等・需磨合' : '多有考驗・重在經營';
+    return { pa, pb, items, raw, pct, score, grade, wa, wb, dA, dB };
   }
+
+  window.HehunEngine = { match };
 
   App.register({
     id: 'hehun',
@@ -247,13 +252,14 @@
           }
         }
 
-        const color = r.score >= 72 ? 'var(--gold-deep)' : r.score >= 45 ? 'var(--ink-dim)' : 'var(--cinnabar)';
+        const color = r.pct >= 70 ? 'var(--gold-deep)' : r.pct >= 15 ? 'var(--ink-dim)' : 'var(--cinnabar)';
         const div = document.createElement('div');
         div.innerHTML = `<div class="panel result">
           <div style="text-align:center">
             <div class="muted">甲方 ${r.pa.year.name}年${r.pa.month.name}月${r.pa.day.name}日 × 乙方 ${r.pb.year.name}年${r.pb.month.name}月${r.pb.day.name}日</div>
             <div style="font-size:56px;font-weight:700;color:${color};line-height:1.4">${r.score}<span style="font-size:20px">分</span></div>
-            <span class="fortune-level ${r.score >= 72 ? 'good' : r.score >= 45 ? 'mid' : 'bad'}">${r.grade}</span>
+            <span class="fortune-level ${r.pct >= 70 ? 'good' : r.pct >= 15 ? 'mid' : 'bad'}">${r.grade}</span>
+            ${Insight.pctLine('hehun', r.raw, '隨便兩個人配的')}
           </div>
           <hr class="divider">
           ${r.items.map(it => `<div class="aspect" style="margin-top:10px;border-left:3px solid ${it.good === false ? 'var(--cinnabar)' : it.good ? 'var(--gold-mid)' : 'var(--panel-border)'}">
@@ -272,8 +278,8 @@
 甲方（${A.gender === 'M' ? '男' : '女'}）：${A.label}生，四柱：${r.pa.year.name} ${r.pa.month.name} ${r.pa.day.name} ${r.pa.hour ? r.pa.hour.name : '時柱不詳'}，五行：${Object.entries(r.wa).map(([k, v]) => k + v).join(' ')}
 乙方（${B.gender === 'M' ? '男' : '女'}）：${B.label}生，四柱：${r.pb.year.name} ${r.pb.month.name} ${r.pb.day.name} ${r.pb.hour ? r.pb.hour.name : '時柱不詳'}，五行：${Object.entries(r.wb).map(([k, v]) => k + v).join(' ')}
 ${r.dA && r.dB ? `現行大運：甲方 ${r.dA.cur.name}（${r.dA.cur.fromYear} 年起十年，今${r.dA.age}歲）、乙方 ${r.dB.cur.name}（${r.dB.cur.fromYear} 年起十年，今${r.dB.age}歲）
-` : ''}初步比對：${r.items.map(it => `${it.title}${it.pts >= 0 ? '+' : ''}${it.pts}`).join('；')}，總分 ${r.score}（${r.grade}）${nameForAI}
-請深入分析：1) 雙方日主強弱與喜用神是否互補（已知甲喜${likeOf(r.pa)}、乙喜${likeOf(r.pb)}，請結合合沖刑害精確判斷，可修正粗判）2) 彼此在對方命中扮演的十神角色（正緣程度，已知甲於乙為「${Ganzhi.tenGod(r.pb.day.ganIdx, r.pa.day.ganIdx)}」、乙於甲為「${Ganzhi.tenGod(r.pa.day.ganIdx, r.pb.day.ganIdx)}」）3) 性格與相處模式 4) 婚後家庭與財務互動 5) 需要注意與適合推進的年份（已算出：${ys.map(x => `${x.y}${x.name} ${[...x.good, ...x.bad].join('、')}`).join('；') || '十年內無明顯沖合'}）6) <b>兩人現行大運的同步性</b>——各自這十年行喜運或忌運、運勢是否合拍，以及現階段適不適合推進重大決定（結婚、生育、置產）7) 給這對組合的相處建議${nameForAI ? '，並可順帶一提姓名數理合參是否呼應八字結論（但以八字為主）' : ''}。`);
+` : ''}初步比對：${r.items.map(it => `${it.title}${it.pts >= 0 ? '+' : ''}${it.pts}`).join('；')}，總分 ${r.score}（${r.grade}，比隨便兩個人配的高過 ${r.pct}%，分數是本站自訂的）${nameForAI}
+請深入分析：1) 雙方日主強弱與喜用神是否互補（已知甲喜${likeOf(r.pa)}、乙喜${likeOf(r.pb)}，請結合合沖刑害精確判斷，可修正粗判）2) 彼此在對方命中扮演的十神角色（正緣程度，已知甲於乙為「${Ganzhi.tenGod(r.pb.day.ganIdx, r.pa.day.ganIdx)}」、乙於甲為「${Ganzhi.tenGod(r.pa.day.ganIdx, r.pb.day.ganIdx)}」）3) 性格與相處模式 4) 婚後家庭與財務互動 5) 需要注意與適合推進的年份（已算出：${ys.map(x => `${x.y}${x.name} ${[...x.good, ...x.bad].join('、')}`).join('；') || '十年內無明顯沖合'}）6) <b>兩人現行大運的同步性</b>——各自這十年行喜運或忌運、運勢是否合拍；結婚、生育、買房由他們自己決定，不要替他們下結論7) 給這對組合的相處建議${nameForAI ? '，並可順帶一提姓名數理合參是否呼應八字結論（但以八字為主）' : ''}。`);
       });
     }
   });
